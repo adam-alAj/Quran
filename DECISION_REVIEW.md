@@ -2,6 +2,8 @@
 
 # QRL Decision Review
 
+> **Owner decision update (2026-12-26):** The project owner explicitly approved D-17 with exactly two application roles, `ADMIN` and `LEARNER`. ADMIN owns all administrative and CMS operations; LEARNER has learner-facing functions and own-data access. No separate Content Manager, Reviewer, System Admin, publisher role, permission group, or mandatory multi-person approval is authorized. This decision supersedes the earlier four-role recommendation below. Qualified content verification remains a governance requirement; D-19's qualification/evidence and rejection details remain pending. See `D-17_TWO_ROLE_AUTHORIZATION_SPEC.md`.
+
 **Prepared:** 25 December 2026  
 **Purpose:** Owner review of the 31 pending entries in `implementation-prompts/02_DECISION_REGISTER.md`.  
 **Decision state:** Recommendations only. Nothing in this document approves a decision or edits the register.

@@ -68,13 +68,13 @@ A modular monolith fits one small team, one database and unspecified scale (NFR-
 |---|---|
 | `users` | id, email (unique), password_hash, status, created_at |
 | `user_profiles` | user_id, display_name, preferences (jsonb) |
-| `user_roles` | user_id, role, granted_by, granted_at |
+| `user_roles` | user_id, role (`ADMIN` or `LEARNER` only), granted_by, granted_at |
 | `sessions` | id, user_id, refresh_hash, expires_at, revoked_at |
 | `recovery_tokens` | user_id, token_hash, expires_at, used_at |
 | `audit_log` | id, actor_id, action, entity_type, entity_id, data, at (append only) |
 | `content_items` | id, type (STAGE, TOPIC, LESSON, TAJWEED_RULE, DICTIONARY_ENTRY, DISCLAIMER), published_version_id, retired_at |
 | `content_versions` | id, item_id, number, state (DRAFT, UNDER_REVIEW, APPROVED, PUBLISHED), payload (jsonb), content_hash, author_id, lock_version, timestamps |
-| `review_records` | id, version_id, reviewer_id, decision, comment, content_hash, at |
+| `review_records` | id, version_id, actor_id (ADMIN), decision, comment, content_hash, at |
 | `quran_sources` | id, name, edition, riwayah, checksum, imported_at, approval_ref |
 | `quran_verses` | id, source_id, surah_no, surah_name_ar, ayah_no, text (exact), text_sha256 |
 | `reciters` | id, name_ar, display_approved |
@@ -106,20 +106,22 @@ Qur’anic text is **never typed into a payload**; examples reference imported v
 ### Versioning and approval
 A submitted version is immutable. Its SHA-256 covers canonical JSON of the payload (stable key order, no Unicode normalization) plus referenced verse hashes and asset hashes. Approval records that hash. Publication recomputes and compares it. Any edit of Approved or Published content creates a new Draft.
 
-State transitions: `DRAFT → UNDER_REVIEW` (author), `UNDER_REVIEW → APPROVED` or `→ DRAFT` with rejection record (reviewer), `APPROVED → PUBLISHED` (publisher). Nothing else.
+State transitions are performed by `ADMIN`: `DRAFT → UNDER_REVIEW`, `UNDER_REVIEW → APPROVED` or `→ DRAFT` with a recorded rejection, `APPROVED → PUBLISHED`, and `PUBLISHED → RETIRED` subject to D-28's pending retirement semantics. There is no separate author, reviewer, or publisher role and no mandatory multi-person approval. A deliberate transition is required; bootstrap or import never auto-approves content. BR-003 still requires qualified verification before publication; ADMIN authorization does not itself attest to religious or educational qualification. Qualification and rejection governance that does not conflict with D-17 remains subject to D-19.
 
-## 6. Permission matrix (proposed, D-17)
+## 6. Authorization model (D-17, owner-approved 2026-12-26)
 
-| Permission | Learner | Content Manager | Reviewer | Sys Admin |
-|---|---|---|---|---|
-| Read published content, own progress and favorites | ✔ | ✔ | ✔ | ✔ |
-| `content.edit`, `media.manage`, `content.submit` | | ✔ | | |
-| `content.read_unpublished` | | ✔ | ✔ | ✔ |
-| `content.review` (approve/reject) | | | ✔ | |
-| `content.publish` | | ✔ | | ✔ |
-| `roles.manage`, `analytics.read`, `audit.read` | | | | ✔ |
+Exactly two user roles exist: `ADMIN` and `LEARNER`. This is not a set of assignable permission groups. Route/action constants may name operations, but they do not create more roles or grants.
 
-System Admin has no implicit edit or review right. A person holding two roles gets the union only by explicit assignment (FR-056).
+| Capability | ADMIN | LEARNER |
+|---|---|---|
+| All administrative APIs and CMS functions: user/account and role management, content authoring and organization, media, review/approval/publication/retirement, supported configuration, reports, analytics and audit viewing | ✔ | |
+| Access unpublished content in the administration workflow | ✔ | |
+| Learner-facing access to Published curriculum and lesson content | | ✔ |
+| Personal profile, preferences, progress, favorites and other `/me` data | Only where separately defined by an approved product/privacy requirement; no implicit access to another learner's private records | Own records only |
+
+Every `/admin/**` endpoint requires `ADMIN`, enforced on the backend. Learner-owned resources are checked against the authenticated subject on every operation; a client-supplied owner ID or role is never trusted. Learner catalog APIs return only Published content. Role assignments are read server-side per request so a removal takes effect on the next request. The bootstrap process must create `ADMIN` without an in-code default password and prevent removing or demoting the last active ADMIN. The user-role enum and database constraints may contain only these two values. Whether an account may carry both roles remains in D-19 and must not be guessed.
+
+Content accuracy and religious review are not encoded as a third role. ADMINs are responsible for the content lifecycle, while BR-003's qualified verification requirement remains a governance condition; the software does not infer qualification from the ADMIN role. D-19 remains pending for qualification/evidence and rejection workflow details. D-17 explicitly excludes mandatory multi-person approval.
 
 ## 7. Authentication and sessions (pending D-01)
 
@@ -138,7 +140,7 @@ Recommended: email and password issued by the backend; access token about 15 min
 | Rewards | `GET /me/achievements` |
 | Dictionary | `GET /dictionary?q=`, `GET /dictionary/{id}` |
 | Analytics | `POST /analytics/events` |
-| Admin | `/admin/items`, `/admin/items/{id}/versions`, `/admin/versions/{id}/(submit, approve, reject, publish)`, `/admin/review-queue`, `/admin/items/{id}/retire`, `/admin/verses`, `/admin/audio`, `/admin/reciters`, `/admin/users/{id}/roles`, `/admin/audit`, `/admin/analytics/summary` |
+| Admin (ADMIN only) | `/admin/items`, `/admin/items/{id}/versions`, `/admin/versions/{id}/(submit, approve, reject, publish)`, `/admin/review-queue`, `/admin/items/{id}/retire`, `/admin/verses`, `/admin/audio`, `/admin/reciters`, `/admin/users/{id}/roles`, `/admin/audit`, `/admin/analytics/summary` |
 
 Catalog responses carry `versionId` and ETags.
 

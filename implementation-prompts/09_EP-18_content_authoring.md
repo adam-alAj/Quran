@@ -8,7 +8,7 @@
 You are the senior full-stack engineer who owns EP-18 end to end: data, server, clients, integration and tests, as far as each applies.
 
 ## B. Objective
-Content managers can create, edit, order and retire the curriculum and attach verses, annotations, audio and resources, all saved as audited Draft versions.
+ADMINs can create, edit, order and retire the curriculum and attach verses, annotations, audio and resources, all saved as audited Draft versions.
 
 Success means every criterion in section D is met and verified, and section I passes.
 
@@ -21,22 +21,22 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-051 — Manage Stages, Topics, and Lessons
 
-- **Role:** Content Manager
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-050
 
-> As a content manager, I want to create, edit, organize, and retire stages, topics, and lessons, so that the curriculum reflects the approved educational plan.
+> As an ADMIN, I want to create, edit, organize, and retire stages, topics, and lessons, so that the curriculum reflects the approved educational plan.
 
 **Functional requirements**
 
-- **FR-051** (Must Have): The system shall allow authorized content managers to create, edit, organize, and retire stages, topics, and lessons. *Verification:* Changes are persisted with audit metadata.
+- **FR-051** (Must Have): The system shall allow ADMINs to create, edit, organize, and retire stages, topics, and lessons. *Verification:* Changes are persisted with audit metadata.
 
 **Acceptance criteria**
 
-- [ ] `US-051-AC1` Given that I have content management permission, when I create a stage, topic, or lesson, then the item is saved with its approved sequence and metadata.
+- [ ] `US-051-AC1` Given that I am authenticated as ADMIN, when I create a stage, topic, or lesson, then the item is saved with its approved sequence and metadata.
 - [ ] `US-051-AC2` Given that I edit an existing curriculum item, when I save, then the change is persisted with audit metadata identifying me and the time.
 - [ ] `US-051-AC3` Given that I retire an item, when learners next retrieve the curriculum, then it is no longer presented as available published content.
-- [ ] `US-051-AC4` Given that I lack the required permission, when I attempt a management action, then the system denies it.
+- [ ] `US-051-AC4` Given that I am not authenticated as ADMIN, when I attempt a management action, then the backend denies it.
 
 **Business rules and quality constraints**
 
@@ -46,15 +46,15 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-052 — Manage Qur’anic Examples and Annotations
 
-- **Role:** Content Manager
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-051
 
-> As a content manager, I want to manage Qur’anic examples, verse references, annotations, audio assets, and educational resources, so that each lesson contains complete and correctly associated material.
+> As an ADMIN, I want to manage Qur’anic example references, annotations, audio assets, and educational resources, so that each lesson contains complete and correctly associated material.
 
 **Functional requirements**
 
-- **FR-052** (Must Have): The system shall allow content managers to manage Qur’anic examples, verse references, annotations, audio assets, and educational resources. *Verification:* Assets and metadata are associated with relevant content.
+- **FR-052** (Must Have): The system shall allow ADMINs to manage Qur’anic examples, verse references, annotations, audio assets, and educational resources. *Verification:* Assets and metadata are associated with relevant content.
 
 **Acceptance criteria**
 

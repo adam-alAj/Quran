@@ -127,11 +127,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Functional requirements**
 
-- **FR-016** (Must Have): The system shall allow authorized content managers to update published lesson material without requiring a mobile application release. *Verification:* Updated content is delivered through content services.
+- **FR-016** (Must Have): The system shall allow ADMINs to update published lesson material without requiring a mobile application release. *Verification:* Updated content is delivered through content services.
 
 **Acceptance criteria**
 
-- [ ] `US-015-AC1` Given that an authorized content manager publishes an approved lesson update, when I next retrieve the lesson while connected, then the updated published version is displayed.
+- [ ] `US-015-AC1` Given that an ADMIN publishes an approved lesson update, when I next retrieve the lesson while connected, then the updated published version is displayed.
 - [ ] `US-015-AC2` Given that a lesson update has not completed review and approval, when I retrieve the lesson, then the previously approved version remains visible.
 - [ ] `US-015-AC3` Given that I have an older downloaded copy, when I reconnect, then the system identifies that a newer approved version exists according to the approved offline policy.
 

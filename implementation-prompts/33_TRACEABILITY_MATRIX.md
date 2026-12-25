@@ -21,7 +21,7 @@ Evidence is recorded by Codex in `docs/traceability/EVIDENCE.md`. “Prompt” n
 | FR-013 | The system shall present definitions, conditions, types, examples, and common mistakes when relevant to the lesson topic. | Must Have | US-012 | 14 |
 | FR-014 | The system shall distinguish educational explanation text from Qur’anic text in the lesson interface. | Must Have | US-013 | 14 |
 | FR-015 | The system shall display a lesson’s related references and approved external educational resources when provided. | Should Have | US-014 | 14 |
-| FR-016 | The system shall allow authorized content managers to update published lesson material without requiring a mobile application release. | Must Have | US-015 | 14 |
+| FR-016 | The system shall allow ADMINs to update published lesson material without requiring a mobile application release. | Must Have | US-015 | 14 |
 | FR-017 | The system shall provide a TTS control for reading eligible educational explanation text aloud. | Must Have | US-016 | 16 |
 | FR-018 | The system shall exclude Qur’anic verse text and recitation content from TTS input. | Must Have | US-017 | 16 |
 | FR-019 | The system shall provide playback controls appropriate to the selected TTS capability. | Should Have | US-018 | 16 |
@@ -56,12 +56,12 @@ Evidence is recorded by Codex in `docs/traceability/EVIDENCE.md`. “Prompt” n
 | FR-048 | The system shall provide a searchable or browsable Tajweed dictionary containing approved terms and definitions. | Should Have | US-048 | 23 |
 | FR-049 | The system shall allow a learner to access a term definition from relevant lesson content when term linking is configured. | Could Have | US-049 | 23 |
 | FR-050 | The system shall provide an administrative content management interface for authorized users. | Must Have | US-050 | 08 |
-| FR-051 | The system shall allow authorized content managers to create, edit, organize, and retire stages, topics, and lessons. | Must Have | US-051 | 09 |
-| FR-052 | The system shall allow content managers to manage Qur’anic examples, verse references, annotations, audio assets, and educational resources. | Must Have | US-052 | 09 |
+| FR-051 | The system shall allow ADMINs to create, edit, organize, and retire stages, topics, and lessons. | Must Have | US-051 | 09 |
+| FR-052 | The system shall allow ADMINs to manage Qur’anic examples, verse references, annotations, audio assets, and educational resources. | Must Have | US-052 | 09 |
 | FR-053 | The system shall support the content states Draft, Under Review, Approved, and Published. | Must Have | US-053 | 10 |
 | FR-054 | The system shall prevent publication of content that has not reached the Approved state. | Must Have | US-056 | 12 |
-| FR-055 | The system shall allow a qualified Tajweed reviewer to approve or reject submitted religious/educational content. | Must Have | US-054 | 10 |
-| FR-056 | The system shall distinguish content entry/organization permissions from religious review and approval permissions. | Must Have | US-055 | 10 |
+| FR-055 | The system shall allow an ADMIN to approve or reject submitted religious/educational content after the required qualified verification; the decision and actor are recorded. | Must Have | US-054 | 10 |
+| FR-056 | The system shall enforce the approved two-role boundary: ADMIN-only administrative operations and learner-owned access for LEARNER. | Must Have | US-055 | 10 |
 | FR-057 | The system shall allow approved content to be published or updated without requiring a new mobile application release. | Must Have | US-057, US-058 | 12 |
 | FR-058 | The system shall provide basic analytics for usage and learning activity. | Should Have | US-062 | 25 |
 | FR-059 | The system shall support advertisement display in designated non-disruptive interface areas. | Must Have | US-059 | 24 |
@@ -129,7 +129,7 @@ Evidence is recorded by Codex in `docs/traceability/EVIDENCE.md`. “Prompt” n
 | US-052 | Manage Qur’anic Examples and Annotations | Must Have | FR-052 | AC1–AC4 (4) | 09 |
 | US-053 | Submit Content for Review | Must Have | FR-053 | AC1–AC3 (3) | 10 |
 | US-054 | Review and Decide on Submitted Content | Must Have | FR-055 | AC1–AC4 (4) | 10 |
-| US-055 | Separate Content Entry from Religious Approval | Must Have | FR-056 | AC1–AC3 (3) | 10 |
+| US-055 | Enforce the Two-Role CMS Boundary | Must Have | FR-056 | AC1–AC3 (3) | 10 |
 | US-056 | Prevent Publication of Unapproved Content | Must Have | FR-054 | AC1–AC3 (3) | 12 |
 | US-057 | Publish Approved Content | Must Have | FR-057 | AC1–AC3 (3) | 12 |
 | US-058 | Update Published Content Without an App Release | Must Have | FR-057 | AC1–AC3 (3) | 12 |
@@ -178,7 +178,7 @@ Total: 65 stories, 205 criteria.
 | BR-002 | Qur’anic recitation must be represented by authentic human recordings; TTS is for educational explanations only. | 14, 16, 17 |
 | BR-003 | Qur’anic text and Tajweed educational content require qualified verification/review before publication. | 09, 10, 12, 15, 23 |
 | BR-004 | Only Approved content may transition to Published. | 10, 12 |
-| BR-005 | Content managers enter and organize content; qualified reviewers are responsible for religious/Tajweed accuracy. | 10, 11 |
+| BR-005 | ADMINs own content entry and the complete CMS lifecycle; qualified educational/religious verification remains required before publication and is not represented by a separate software role. | 10, 11 |
 | BR-006 | Advertisements must not interrupt recitation or cover Qur’anic text. | 24 |
 | BR-007 | Offline content is available only after successful download. | 18, 19 |
 | BR-008 | The questionnaire’s Q27 answer says no assessments in the first release; the brief requires mandatory assessments. Stakeholder resolution is mandatory before finalizing progression behavior. | 28, 26, 27 |
@@ -201,8 +201,8 @@ Total: 65 stories, 205 criteria.
 | AC-010 | A failed or incomplete download is not shown as available offline. | US-030, US-031 | 18 |
 | AC-011 | A learner can add and remove lessons from favorites. | US-045, US-046 | 22 |
 | AC-012 | The learner progress view reflects completed lessons and saved progress. | US-040, US-041, US-043 | 20 |
-| AC-013 | Content manager can create and submit content for review but cannot bypass required approval. | US-053, US-055, US-056 | 10, 12 |
-| AC-014 | A qualified reviewer can approve or reject content and the decision is recorded. | US-054 | 10 |
+| AC-013 | ADMIN can create and submit content, but publication remains blocked until the version is explicitly Approved. | US-053, US-055, US-056 | 10, 12 |
+| AC-014 | ADMIN can approve or reject after required qualified verification; actor, decision and time are recorded. | US-054 | 10 |
 | AC-015 | The system blocks publication of Draft or Under Review content. | US-056 | 12 |
 | AC-016 | The initial release does not present other riwāyāt as supported. | US-010 | 13 |
 | AC-017 | Assessment behavior matches the final signed-off decision resolving questionnaire Q27 versus the project brief. | US-039 | 28 |

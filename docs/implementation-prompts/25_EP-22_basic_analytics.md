@@ -21,11 +21,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-062 — Collect Basic Usage and Learning Analytics
 
-- **Role:** System Administrator
+- **Role:** ADMIN
 - **Priority:** Should Have
 - **Backlog dependencies:** US-040, US-063
 
-> As a system administrator, I want basic usage and learning activity analytics recorded, so that the team can understand adoption and learning progress.
+> As an ADMIN, I want approved basic usage and learning activity analytics to be available, so that the authorized team can understand adoption and learning progress.
 
 **Functional requirements**
 

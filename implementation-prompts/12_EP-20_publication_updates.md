@@ -21,11 +21,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-056 — Prevent Publication of Unapproved Content
 
-- **Role:** System Administrator
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-054
 
-> As a system administrator, I want the system to block publication unless content is Approved, so that learners never receive unverified religious or educational material.
+> As an ADMIN, I want the system to block publication unless content is Approved, so that learners never receive unverified religious or educational material.
 
 **Functional requirements**
 
@@ -46,11 +46,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-057 — Publish Approved Content
 
-- **Role:** Content Manager
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-056
 
-> As an authorized publisher, I want to publish an Approved content version, so that learners can access verified material.
+> As an ADMIN, I want to publish an Approved content version, so that learners can access verified material.
 
 **Functional requirements**
 
@@ -58,7 +58,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-057-AC1` Given that a content version is Approved and I have publication permission, when I publish it, then the approved version becomes available to learner clients.
+- [ ] `US-057-AC1` Given that a content version is Approved and I am authenticated as ADMIN, when I publish it, then the approved version becomes available to learner clients.
 - [ ] `US-057-AC2` Given that publication fails because the service is unavailable, when I retry, then the system does not mark the version as published until confirmation succeeds.
 - [ ] `US-057-AC3` Given that a published version is replaced, when learners retrieve the content, then the newly approved published version is served.
 
@@ -67,15 +67,15 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 - **BR-004**: Only Approved content may transition to Published.
 - **NFR-018** (Maintainability): Curriculum content and media shall be updateable independently of the mobile application binary.
 
-**Backlog notes:** Authorized publisher role is TBD (OQ-020).
+**Backlog notes:** D-17 assigns publication to ADMIN; no separate publisher role exists.
 
 ### US-058 — Update Published Content Without an App Release
 
-- **Role:** Content Manager
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-057
 
-> As a content manager, I want approved content updates to be delivered without a mobile app release, so that corrections and improvements reach learners quickly.
+> As an ADMIN, I want approved content updates to be delivered without a mobile app release, so that corrections and improvements reach learners quickly.
 
 **Functional requirements**
 

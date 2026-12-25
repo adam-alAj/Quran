@@ -36,7 +36,9 @@ No microservices, message broker or cache server without a recorded justificatio
 
 ## 4. Roles and permissions
 
-`LEARNER`, `CONTENT_MANAGER`, `REVIEWER` (qualified Tajweed reviewer), `SYSTEM_ADMIN`. Project Owner is a decision role outside the software. There is no guest role. Permission matrix: file 01 §6. Authorization is enforced **on the server** for every request, from roles read from the database, so revocation applies to the next action.
+The application has exactly two user roles: `ADMIN` and `LEARNER` (D-17, approved 2026-12-26). `ADMIN` has the full set of administrative and management capabilities. `LEARNER` has learner-facing capabilities and access only to the learner's own private data. There is no separate Content Manager, Reviewer, System Admin, publisher role, guest role, or assignable permission group. Operation permission constants describe route actions; they do not create additional roles or separately assignable groups. The Project Owner is a decision role outside the software.
+
+Every protected request is authorized on the server using current role assignments. All `/admin/**` operations require `ADMIN`; learner data operations enforce ownership; learner catalog responses expose Published content only. Content accuracy remains subject to qualified educational/religious verification (BR-003); the ADMIN role itself does not certify a person's qualifications or content accuracy. Reviewer qualification and rejection governance outside the two-role model remain subject to D-19.
 
 ## 5. Non-negotiable content rules
 

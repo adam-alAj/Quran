@@ -10,18 +10,15 @@ The project guide prohibits freehand Qur’anic text entry. The CMS therefore ac
 
 ## Roles and authorization
 
-The API is authoritative for permissions. The admin UI may hide unavailable actions, but each API request checks the user’s current role and permission. The role matrix and reviewer quorum depend on D-17 and D-19. Suggested permission capabilities, pending approval:
+The API is authoritative for authorization. D-17 is owner-approved: the only roles are `ADMIN` and `LEARNER`. Each administrative API checks the current server-side role; every `/admin/**` operation requires `ADMIN`. Learner-owned APIs check record ownership, and learner catalog responses contain Published content only. The admin UI may hide routes for usability but cannot grant access.
 
-| Capability | Suggested roles to map in D-17 |
+| Capability | D-17 authorization |
 |---|---|
-| Draft/edit content and run validation | Author/editor |
-| Submit a version for review | Author/editor |
-| Approve or reject a review | Qualified reviewer role; author self-approval policy awaits D-19 |
-| Publish/retire an approved version | Publisher |
-| Manage users and role assignments | Administrator, with audit |
-| Read audit history | Authorized reviewer/administrator |
+| All content authoring, media management, validation, submission, review, approval, rejection, publication, retirement, supported configuration, user/role management, reports, analytics and audit viewing | `ADMIN` |
+| Browse published learning content and access personal learner functions | `LEARNER`; private data is scoped to the authenticated learner |
+| Read or mutate another learner’s private data | Denied unless a separate approved SRS/privacy purpose explicitly defines it; no blanket ADMIN data-read permission is inferred |
 
-Do not assume that one person may hold multiple roles or that one approval is sufficient. Those are D-17/D-19 product decisions.
+Action constants may name API operations, but they are not separately assignable permission groups or roles. D-17 excludes mandatory multi-person approval and separate author, reviewer, or publisher roles. Whether a user account can hold both roles remains a D-19 question. Qualification and rejection governance remain pending under D-19; ADMIN status does not certify religious or educational expertise.
 
 ## Content model
 
@@ -56,7 +53,7 @@ The placeholder offsets above are not valid editorial data. The actual annotatio
 
 ## Version and review lifecycle
 
-Proposed lifecycle, subject to D-17/D-19/D-28 approval:
+Lifecycle roles are settled by D-17; retirement effects remain subject to D-28 and remaining review governance remains subject to D-19:
 
 ```text
 DRAFT -> UNDER_REVIEW -> APPROVED -> PUBLISHED -> RETIRED
@@ -66,7 +63,7 @@ DRAFT -> UNDER_REVIEW -> APPROVED -> PUBLISHED -> RETIRED
 ```
 
 - A submitted version is frozen. Edits create a new draft version.
-- A reviewer approves or rejects the exact canonical hash under review; rejection requires a comment if D-19 retains that proposed rule.
+- An `ADMIN` explicitly approves or rejects the exact canonical hash under review. Approval is not automatic and the decision, ADMIN actor, time, request ID, version and hash are audited. BR-003 still requires qualified verification before publication; ADMIN role membership does not itself establish that expertise. Rejection-comment behavior remains subject to D-19.
 - Publication points to an immutable approved version. Never mutate content behind a published version ID.
 - Every transition records actor, timestamp, request ID, version and hash in the audit log.
 - Retiring content creates an explicit tombstone/version event. What a disconnected device does with a downloaded version is a D-07/D-28 decision; immediate remote deletion is impossible while it is offline.
@@ -80,11 +77,11 @@ An approved Qur’anic source import must have a provenance record and a qualifi
 
 ## Audio upload and delivery
 
-1. Authorized editor requests an upload session from the API with declared type, size, checksum and rights/provenance fields.
+1. An `ADMIN` requests an upload session from the API with declared type, size, checksum and rights/provenance fields.
 2. API checks permission and constraints, then returns a short-lived signed PUT URL through the private object-storage adapter. A provider-specific key/URL stays behind that adapter. The URL is a bearer credential. It is never logged or stored in content.
 3. Client uploads directly to object storage.
 4. Client calls completion. API verifies object existence, size, allowed MIME, checksum and supplied metadata, then records a quarantined/unreviewed asset.
-5. Authorized reviewers check the asset and rights evidence; publishing references an immutable object key.
+5. An `ADMIN` checks the asset and rights evidence and performs the explicit workflow approval; the ADMIN role does not certify qualification or licensing. Publishing references an immutable object key.
 6. Learner API returns only published content and issues short-lived signed GET URLs through the object-storage adapter. Cache downloaded audio only according to approved D-07 behavior.
 
 Do not allow overwrite of a published asset key. Keep object operations behind a provider-neutral interface compatible with private S3-style storage where available; document differences in presigned URL, lifecycle, checksum and recovery behavior before selecting a provider. No storage vendor is approved by this spec. Upload limits and allowed formats are governed by D-12/D-18. No TTS is generated from or substituted for Qur’anic recitation (D-08/source-guide constraints). Rights and retention rules remain unresolved under D-11/D-25.
@@ -96,7 +93,7 @@ All routes are under `/api/v1`; OpenAPI is generated from the NestJS API. Use th
 | Route family | Access and behavior |
 |---|---|
 | `/admin/content-items`, `/versions` | Authorized editors list/create drafts and submit immutable versions |
-| `/admin/reviews/{id}/approve`, `/reject` | Reviewer permission; bind outcome to exact version hash |
+| `/admin/reviews/{id}/approve`, `/reject` | ADMIN role; bind outcome to exact version hash. Required qualified verification remains a governance condition, not a separate software role. |
 | `/admin/publish/{versionId}`, `/retire/{itemId}` | Publisher permission; only approved immutable version can publish |
 | `/admin/imports/validate`, `/commit` | Authorized editor; dry-run then atomic validated commit |
 | `/admin/media/upload-sessions`, `/complete` | Authorized editor; constrained short-lived upload session and verified completion |
@@ -121,6 +118,6 @@ Published curriculum is server-authoritative. On reconnect, the client checks ve
 
 ## Decisions and blockers
 
-This design depends on D-05 curriculum and segmentation; D-09 approved Qur’anic source; D-11 reciter and recording rights; D-12 audio limits; D-17 permissions; D-18 metadata; D-19 review quorum and qualifications; D-25 privacy/retention; D-28 retirement; D-29 annotation/highlighting; and D-30 authoring scope. No values in this spec approve those decisions. Content production cannot start until qualified owners supply the missing values.
+This design depends on D-05 curriculum and segmentation; D-09 approved Qur’anic source; D-11 reciter and recording rights; D-12 audio limits; D-18 metadata; D-19 qualification/evidence and rejection governance; D-25 privacy/retention; D-28 retirement; D-29 annotation/highlighting; and D-30 authoring scope. D-17's two-role model is approved and recorded in `D-17_TWO_ROLE_AUTHORIZATION_SPEC.md`; that approval does not settle the other decisions or approve any content. Content production cannot start until qualified owners supply the missing content inputs.
 
 The historical **US-066 dependency defect** was resolved on 2026-12-26 in the source backlog: US-050 depends on US-002; US-062 depends on US-040 and US-063. No new story was added. See `US_066_DEFECT_RESOLUTION.md` for the traceability analysis.

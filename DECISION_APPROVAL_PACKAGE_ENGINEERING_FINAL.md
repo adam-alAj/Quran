@@ -1,22 +1,23 @@
-﻿# QRL Decision Approval Package
+# QRL Decision Approval Package
 
 **Prepared:** 25 December 2026  
 **Purpose:** Group the pending project decisions by the type of input and validation they need.  
-**Approval state:** D-10, D-23 (software stack only) and D-27 have been approved by the project owner in chat on 2026-12-25. D-23 infrastructure-provider selection remains pending. Qualified review of Quranic font, Tajweed conventions and text presentation also remains pending. No other decisions are approved. Owner name was not supplied.
+**Approval state:** D-10, D-23 (software stack only), D-27, and D-17 have been approved by the project owner in chat. D-23 infrastructure-provider selection remains pending. Qualified review of Qur'anic font, Tajweed conventions and text presentation remains pending. Other decisions remain pending. Owner name was not supplied.
 
 ## Owner decisions recorded
 
-The following approvals supersede the blank approval fields in the original advisory entries below. The project owner approved these values in chat on 2026-12-25; no approver name was supplied.
+The following approvals supersede the blank approval fields in the original advisory entries below. The project owner approved D-10, D-23 and D-27 in chat on 2026-12-25 and D-17 on 2026-12-26; no approver name was supplied.
 
 - **D-10 — APPROVED:** `minSdk 26 (Android 8.0); target latest stable Google Play-compliant API at release (API 37 if stable and compliant); test API 26 small-width phone, API 33–35 mainstream phone, API 37 current phone, and API 35–37 tablet of 600dp+ width; test RTL and 1.3x/2.0x text scaling.`
 - **D-23 — APPROVED WITH AMENDMENTS, software stack only:** `Android Kotlin + Jetpack Compose; backend NestJS + TypeScript; database PostgreSQL + Prisma; admin CMS React + Vite; API documentation OpenAPI 3.` AWS is excluded. Almost-zero budget applies. Hosting, database and media provider selection remains pending; compare realistic free-tier limits and sustainable cost across Supabase, Cloudflare, Neon, Render and other suitable alternatives. Production email and deployment region remain pending. Use an email adapter and portable provider interfaces.
 - **D-27 — APPROVED WITH CONTENT-RELATED RESERVATIONS:** Calm, respectful, clear and encouraging identity; proposed light/dark palettes; Arabic-first scalable typography; Material 3; RTL-first layouts; restrained motion; high contrast and non-color state indicators. Quranic font selection, Tajweed color conventions and any visual treatment affecting Quranic text remain pending qualified review.
+- **D-17 — APPROVED:** Exactly two roles, `ADMIN` and `LEARNER`. `ADMIN` has all administrative/management capabilities, including content entry, review, approval, publication, user/role management, supported configuration, reports and audit viewing. `LEARNER` has learner-facing functions and own-data access. No separate Content Manager, Reviewer, System Admin, publisher role or separately assignable permission group. Backend authorization requires `ADMIN` for all administrative endpoints, enforces ownership on learner data and serves learners Published content only. No mandatory multi-person approval. Reviewer qualification/rejection governance and the other pending decisions remain outside D-17.
 
 The owner-approved values are not approval of any provider, deployment, procurement, or pending qualified-review item.
 
 ## How to use this package
 
-Each decision below appears once, in the category that should lead its review. Alternatives and recommendations are retained from `DECISION_REVIEW.md`. D-10, D-23 and D-27 have recorded owner outcomes in the section above; all other entries remain proposals. For any later decision, record the exact value, approver and date in the Decision Register.
+Each decision below appears once, in the category that should lead its review. Earlier alternatives and recommendations are retained as historical analysis. D-10, D-23, D-27 and D-17 have recorded owner outcomes in the section above; all other entries remain proposals or pending decisions. For any later decision, record the exact value, approver and date in the Decision Register.
 
 Some decisions require more than one kind of sign-off. A project owner remains the approver of record; qualified educational/religious reviewer and privacy/legal/financial/cloud review fields are included where needed. A recommendation is not an approval.
 
@@ -150,16 +151,16 @@ Approver name: ______________________________  Approval date: __________________
 
 **Meaning and importance.** Defines roles, authority to edit/review/publish, and admin interface. Errors here can expose unpublished religious content or allow unauthorized publication.
 
-**Alternatives.** The proposed four-role matrix is bounded and separates duties. One broad administrator role is simple but weakens separation and revocation control. More granular roles, such as a distinct publisher, can strengthen separation but add administration and test burden.
+**Alternatives considered before approval.** The earlier four-role recommendation separated duties. The owner selected the two-role model below. The earlier alternatives are historical and are superseded for D-17.
 
-**Recommendation and exact proposed value.** Adopt the proposed roles `LEARNER`, `CONTENT_MANAGER`, `REVIEWER`, `SYSTEM_ADMIN` and the permission matrix in architecture Â§6; use responsive web admin. Enforce authorization on the server on every request, reading current roles from the database so revocation affects the next action. No implicit edit/review power for System Admin; explicit role unions only. Content Manager and System Admin may publish as in the matrix; there is no separate publisher role.
+**Owner-approved value.** Exactly `ADMIN` and `LEARNER`. `ADMIN` has all administrative/management capabilities; `LEARNER` has learner-facing functions and own-data access. There are no separate Content Manager, Reviewer, System Admin, publisher roles or assignable permission groups. Use responsive web administration, backend checks on every request, current server-side role assignments, learner ownership checks, and Published-only learner catalog. D-17 excludes mandatory multi-person approval. Qualified verification remains a content governance requirement; the ADMIN role does not certify qualification.
 
-**Dependencies and risks.** Reviewer qualification and audit rules. Negative authorization tests are required for learners and unauthorized staff. Role assignment and revocation must be audited. Owner must affirm the absence of a distinct publisher role.
+**Dependencies and risks.** D-19 qualification/evidence and rejection workflow, D-25 privacy, and D-28 retirement semantics remain pending. Negative authorization tests are required. Role assignment and revocation must be audited. The signed decision is in the Decision Register and `D-17_TWO_ROLE_AUTHORIZATION_SPEC.md`.
 
-**Owner approval**  
-Proposed value: `Adopt the proposed four roles and architecture Â§6 permission matrix; responsive web admin; server-side checks against current database roles on every request; no implicit System Admin edit/review rights; explicit role unions; Content Manager and System Admin may publish; no separate publisher role.`  
-Approve: â˜ Yes  â˜ No  â˜ Amend  
-Approver name: ______________________________  Approval date: __________________
+**Owner approval recorded**
+Proposed value: `Exactly ADMIN and LEARNER; ADMIN has all administrative/management operations; learner has learner-facing functions and own-data access; no other role or assignable permission group; all admin endpoints require ADMIN; learner records are ownership-checked; learners receive Published content only; role changes apply next request; no mandatory multi-person approval; responsive web admin.`
+Status: APPROVED
+Approver: Project owner (explicit decision in chat; name not supplied)  Approval date: 2026-12-26
 
 ### D-28 â€” Retiring published content
 
@@ -365,9 +366,9 @@ Qualified reviewer name: _____________________  Approval date: _________________
 
 **Meaning and importance.** Defines qualification, quorum, rejection and dual-role rules for religious/educational content.
 
-**Alternatives.** One qualified reviewer reduces delay and cost but concentrates error risk. A two-person quorum increases independence but requires more reviewers and slows publication. An owner-defined risk-based quorum balances them but adds policy complexity.
+**Alternatives.** One qualified reviewer reduces delay and cost but concentrates error risk. A two-person quorum increases independence but requires more reviewers and slows publication. D-17 now explicitly excludes mandatory multi-person approval. The alternatives remain in this historical governance discussion; the qualification standard and rejection workflow remain pending.
 
-**Recommendation and exact proposed value.** Require a qualified reviewer; one approval for routine publication only after qualification is defined; rejection comment required; no self-approval; dual roles only through explicit assignment. The owner/reviewer must state which content classes need a second reviewer.
+**Remaining pending questions.** Define qualification/evidence and rejection workflow. D-17 does not create a reviewer role, separate permission group, or mandatory multi-person approval. No self-approval restriction is added by role-based authorization; ADMIN authorization still does not itself establish content accuracy or qualification.
 
 **Dependencies and risks.** Curriculum, verse source, reciters, roles and audit. Engineering must not define religious qualifications.
 

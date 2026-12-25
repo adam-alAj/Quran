@@ -10,7 +10,7 @@
 You are the senior full-stack engineer who owns EP-10 end to end: data, server, clients, integration and tests, as far as each applies.
 
 ## B. Objective
-**Only if D-00 includes assessments:** content managers author assessments that pass the review workflow, and learners take them.
+**Only if D-00 includes assessments:** ADMINs author assessments that pass the required qualified-verification workflow, and learners take them.
 
 Success means every criterion in section D is met and verified, and section I passes.
 
@@ -23,11 +23,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-033 — Author and Manage Lesson Assessments
 
-- **Role:** Content Manager
+- **Role:** ADMIN
 - **Priority:** Could Have
 - **Backlog dependencies:** US-052, US-041
 
-> As a content manager, I want to author and manage lesson assessments if assessments are approved for V1, so that learners can be evaluated on the lesson objectives.
+> As an ADMIN, I want to author and manage lesson assessments if assessments are approved for V1, so that learners can be evaluated on the lesson objectives.
 
 **Functional requirements**
 

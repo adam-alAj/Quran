@@ -8,7 +8,7 @@
 You are the senior full-stack engineer who owns EP-19 end to end: data, server, clients, integration and tests, as far as each applies.
 
 ## B. Objective
-Drafts are submitted, reviewed by qualified reviewers, and approved or rejected with a permanent record; content entry and religious approval are separate permissions.
+ADMINs manage the complete content lifecycle and explicitly submit, review, approve or reject content with a permanent record. The software has no separate author, reviewer or publisher role and no mandatory multi-person approval. Qualified verification before publication remains required by BR-003.
 
 Success means every criterion in section D is met and verified, and section I passes.
 
@@ -21,11 +21,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-053 — Submit Content for Review
 
-- **Role:** Content Manager
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-051, US-052
 
-> As a content manager, I want to submit completed content for qualified review, so that it can be verified before learners see it.
+> As an ADMIN, I want to submit completed content into the Review state, so that required verification is completed before learners see it.
 
 **Functional requirements**
 
@@ -41,59 +41,59 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 - **BR-004**: Only Approved content may transition to Published.
 
-**Backlog notes:** State-transition permissions are TBD (OQ-020).
+**Backlog notes:** D-17 is approved: all content lifecycle actions are performed by ADMIN; transition rules remain server-enforced.
 
 ### US-054 — Review and Decide on Submitted Content
 
-- **Role:** Qualified Tajweed Reviewer
+- **Role:** ADMIN (qualified verification is a governance condition, not a software role)
 - **Priority:** Must Have
 - **Backlog dependencies:** US-053
 
-> As a qualified Tajweed reviewer, I want to review submitted educational and religious content and approve or reject it, so that only accurate content can be published.
+> As an ADMIN, I want to review submitted educational and religious content and explicitly approve or reject it after required qualified verification, so that only accurate content can be published.
 
 **Functional requirements**
 
-- **FR-055** (Must Have): The system shall allow a qualified Tajweed reviewer to approve or reject submitted religious/educational content. *Verification:* Reviewer decision and status are recorded.
+- **FR-055** (Must Have): The system shall allow an ADMIN to approve or reject submitted religious/educational content after required qualified verification. *Verification:* ADMIN identity, decision and status are recorded.
 
 **Acceptance criteria**
 
-- [ ] `US-054-AC1` Given that content is Under Review and I have reviewer permission, when I open it, then I can inspect the explanation, Qur’anic text, rule, verse reference, and associated media.
+- [ ] `US-054-AC1` Given that content is Under Review and I am authenticated as ADMIN, when I open it, then I can inspect the explanation, Qur’anic text, rule, verse reference, and associated media.
 - [ ] `US-054-AC2` Given that the content is accurate, when I approve it, then the status changes to Approved and my identity, decision, and timestamp are recorded.
 - [ ] `US-054-AC3` Given that the content contains an error, when I reject it, then the status returns for correction with my recorded decision and comments.
-- [ ] `US-054-AC4` Given that I lack reviewer permission, when I attempt to approve or reject, then the action is denied.
+- [ ] `US-054-AC4` Given that I am not authenticated as ADMIN, when I attempt to approve or reject, then the backend denies the action.
 
 **Business rules and quality constraints**
 
 - **BR-003**: Qur’anic text and Tajweed educational content require qualified verification/review before publication.
-- **BR-005**: Content managers enter and organize content; qualified reviewers are responsible for religious/Tajweed accuracy.
+- **BR-005**: ADMINs own content entry and the full CMS lifecycle; qualified verification remains required before publication and is not a separate software role.
 - **NFR-022** (Auditability): Content approval and publication actions shall be attributable to authorized users.
 
-**Backlog notes:** Reviewer qualifications, quorum, and rejection workflow are TBD (OQ-022).
+**Backlog notes:** D-17 excludes a separate reviewer role and mandatory multi-person approval. Qualification/evidence and rejection workflow details remain pending under D-19/OQ-022.
 
-### US-055 — Separate Content Entry from Religious Approval
+### US-055 — Enforce the Two-Role CMS Boundary
 
-- **Role:** System Administrator
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-050, US-054
 
-> As a system administrator, I want content entry and religious approval permissions separated, so that a content manager cannot approve their own religious content unless separately authorized.
+> As an ADMIN, I want administrative content actions restricted to ADMIN and learner access limited to published content and my own data, so that the two-role boundary is enforced.
 
 **Functional requirements**
 
-- **FR-056** (Must Have): The system shall distinguish content entry/organization permissions from religious review and approval permissions. *Verification:* Content manager cannot self-approve unless separately authorized as reviewer.
+- **FR-056** (Must Have): The system shall enforce the approved two-role boundary: ADMIN-only administrative operations and learner-owned access for LEARNER. *Verification:* Backend role and ownership checks deny unauthorized access.
 
 **Acceptance criteria**
 
-- [ ] `US-055-AC1` Given that a user has only content management permission, when they attempt to approve content, then the system denies the action.
-- [ ] `US-055-AC2` Given that a user is separately authorized as a qualified reviewer, when they review content, then reviewer actions are available under that role.
+- [ ] `US-055-AC1` Given that I am authenticated only as LEARNER, when I attempt any CMS or administrative action, then the backend denies the action.
+- [ ] `US-055-AC2` Given that I am authenticated as ADMIN, when I perform a valid content lifecycle action, then the backend allows it and records the action under my identity.
 - [ ] `US-055-AC3` Given that role assignments change, when permissions are evaluated, then the updated authorization is enforced on the next protected action.
 
 **Business rules and quality constraints**
 
-- **BR-005**: Content managers enter and organize content; qualified reviewers are responsible for religious/Tajweed accuracy.
+- **BR-005**: ADMINs own content entry and the full CMS lifecycle; qualified verification remains required before publication and is not a separate software role.
 - **NFR-008** (Security): The system shall enforce authentication and role-based authorization for protected learner and administration functions.
 
-**Backlog notes:** Whether dual roles may be held by one person is TBD (OQ-022).
+**Backlog notes:** D-17 is approved. D-19 remains pending for qualification/evidence and rejection workflow; no separate reviewer role or mandatory multi-person approval may be added.
 
 ### Inherited criteria you must close
 
@@ -112,9 +112,9 @@ In this order:
 ## F. Technical Requirements
 
 - Payload of `UNDER_REVIEW` and `APPROVED` versions is immutable at service and database level. Editing creates a new draft.
-- Approve and reject require `content.review`; content management permission alone never suffices.
-- Apply D-19 for quorum and for self-review by dual-role users. Do not add a restriction or waiver that the decision does not state.
-- Rejection returns the version to `DRAFT` with reviewer, comment and time preserved and visible to the author.
+- All administrative transitions require `ADMIN`; no separately assignable `content.review` permission group is introduced. A valid ADMIN action remains subject to the state machine and required qualified verification before publication.
+- D-17 excludes mandatory multi-person approval and separate author/reviewer roles. Do not add an authorization-only self-review prohibition. Do not treat ADMIN status as proof of religious/educational qualification; preserve any D-19 governance requirement that does not conflict with D-17.
+- Rejection returns the version to `DRAFT` with the acting ADMIN, comment and time preserved and visible in the administrative workflow.
 
 Use the data model, API paths, permission names and error format of file 01. Locate actual files by inspecting the repository; the module names in file 01 §4 are the expected homes. Record any contract change in OpenAPI.
 
@@ -142,7 +142,7 @@ Use the data model, API paths, permission names and error format of file 01. Loc
 ## H. Testing Requirements
 
 - Full transition table, including every invalid pair.
-- Content manager approving gets 403; role removed mid-session is effective on the next request.
+- A LEARNER gets 403 on approve/reject; role removed mid-session is effective on the next request.
 - Two simultaneous decisions: exactly one wins.
 - Mutation of a frozen version is rejected even by direct service call.
 

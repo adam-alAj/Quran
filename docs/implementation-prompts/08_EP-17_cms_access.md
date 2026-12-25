@@ -13,7 +13,7 @@ A protected web administration interface exists that authorized staff can sign i
 Success means every criterion in section D is met and verified, and section I passes.
 
 ## C. Context
-Prompt 05 supplies RBAC enforcement, the permission constants, the audit service and the bootstrap command that creates the first `SYSTEM_ADMIN` and assigns roles (role-management UI comes in prompt 11). Traces FR-050, NFR-008. The source dependency correction is recorded in `US_066_DEFECT_RESOLUTION.md`.
+Prompt 05 supplies server-side role enforcement, the audit service and the bootstrap command that creates the first `ADMIN` (role-management UI comes in prompt 11). D-17 is approved with exactly `ADMIN` and `LEARNER`; ADMIN-only operations must not depend on another staff role or permission group. Traces FR-050, NFR-008. The source dependency correction is recorded in `US_066_DEFECT_RESOLUTION.md`.
 
 Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the handoff sections of prompts 05, 06.
 
@@ -21,11 +21,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-050 — Access the Administrative Content Interface
 
-- **Role:** Content Manager
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-002
 
-> As an authorized content manager, I want to access a protected administrative interface, so that I can manage educational content without exposing administration to learners.
+> As an ADMIN, I want to access the protected administrative interface, so that I can manage the application while keeping administration and unpublished content inaccessible to learners.
 
 **Functional requirements**
 
@@ -33,15 +33,15 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-050-AC1` Given that I am authenticated with an authorized administrative role, when I open the administration interface, then content management functions are available.
-- [ ] `US-050-AC2` Given that I am a learner without an administrative role, when I attempt to open administration, then access is denied.
+- [ ] `US-050-AC1` Given that I am authenticated with the `ADMIN` role, when I open the administration interface, then administrative and content-management functions are available.
+- [ ] `US-050-AC2` Given that I am authenticated only as `LEARNER`, when I attempt to open administration, then access is denied by the backend.
 - [ ] `US-050-AC3` Given that my administrative session expires, when I perform a protected action, then the system requires re-authentication.
 
 **Business rules and quality constraints**
 
 - **NFR-008** (Security): The system shall enforce authentication and role-based authorization for protected learner and administration functions.
 
-**Backlog notes:** Administrative platform and role model are TBD (OQ-020).
+**Backlog notes:** D-17 is approved: responsive web administration; exactly `ADMIN` and `LEARNER` roles.
 
 ## E. Implementation Tasks
 

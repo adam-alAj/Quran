@@ -1,4 +1,4 @@
-# 11 — EP-23: System Administration and Permissions
+# 11 — EP-23: ADMIN and LEARNER Access Controls
 
 **Stories:** US-063  
 **Depends on prompts:** 10  
@@ -8,7 +8,7 @@
 You are the senior full-stack engineer who owns EP-23 end to end: data, server, clients, integration and tests, as far as each applies.
 
 ## B. Objective
-A system administrator manages role assignments, and every protected action follows current permissions.
+An ADMIN manages assignments of the only two roles, `ADMIN` and `LEARNER`, while the backend enforces the approved role and ownership rules on every protected action.
 
 Success means every criterion in section D is met and verified, and section I passes.
 
@@ -21,11 +21,11 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### US-063 — Manage Administrative Access Controls
 
-- **Role:** System Administrator
+- **Role:** ADMIN
 - **Priority:** Must Have
 - **Backlog dependencies:** US-050, US-055
 
-> As a system administrator, I want role-based access controls for content and system operations, so that only authorized users can perform protected actions.
+> As an ADMIN, I want to manage ADMIN/LEARNER role assignments, so that protected actions remain limited to the approved two-role model.
 
 **Functional requirements**
 
@@ -33,8 +33,8 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-063-AC1` Given that a user has a defined role, when they attempt a protected action, then the system allows it only if the role permits that action.
-- [ ] `US-063-AC2` Given that a user has no administrative role, when they attempt an administrative operation, then access is denied and the attempt is handled securely.
+- [ ] `US-063-AC1` Given that a user has the `ADMIN` or `LEARNER` role, when they attempt a protected action, then the backend applies the approved role and ownership rules.
+- [ ] `US-063-AC2` Given that a user is authenticated only as `LEARNER`, when they attempt an administrative operation, then access is denied by the backend.
 - [ ] `US-063-AC3` Given that a role assignment is removed, when the user next performs a protected action, then the removed permission is no longer effective.
 
 **Business rules and quality constraints**
@@ -42,20 +42,20 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 - **NFR-008** (Security): The system shall enforce authentication and role-based authorization for protected learner and administration functions.
 - **NFR-022** (Auditability): Content approval and publication actions shall be attributable to authorized users.
 
-**Backlog notes:** Detailed administrator permissions and role list are TBD (OQ-020).
+**Backlog notes:** D-17 is approved: exactly `ADMIN` and `LEARNER`; all administrative operations belong to `ADMIN`. OQ-020 is resolved by D-17.
 
 ## E. Implementation Tasks
 
 In this order:
 
-1. **Backend:** find staff users, grant and revoke roles, list audit records.
+1. **Backend:** find accounts, grant/revoke only `ADMIN` or `LEARNER`, preserve at least one active ADMIN, and list authorized audit records.
 2. **Admin web:** users and roles screen, audit viewer.
-3. Encode the approved D-17 matrix in one place and generate authorization tests from it.
+3. Encode the approved D-17 two-role rules in one place and generate authorization tests from them. Do not add permission groups or a third staff role.
 4. Re-verify US-055-AC3 (role changes apply on the next action) through the new management screens.
 
 ## F. Technical Requirements
 
-- Only `roles.manage` may change roles. Prevent removal of the last active system administrator.
+- Only an authenticated `ADMIN` may change roles. Prevent removal, demotion, or deactivation of the last active ADMIN.
 - Roles are read from the database per request, so revocation applies to the next action.
 - Grants and revocations are audited; denied administrative attempts are logged without sensitive data.
 
@@ -84,7 +84,7 @@ Use the data model, API paths, permission names and error format of file 01. Loc
 
 ## H. Testing Requirements
 
-- Matrix test: every role against every protected endpoint.
+- Matrix test: `ADMIN` and `LEARNER` against every protected endpoint; assert the role set has exactly two values and learners cannot access unpublished content or another learner's private data.
 - Self-escalation by non-administrators fails; revocation takes effect with an unexpired token.
 
 Also required: at least one test tagged with each criterion ID (or recorded manual evidence where automation is not possible), negative and authorization cases for every new endpoint, and validation of every new input.
