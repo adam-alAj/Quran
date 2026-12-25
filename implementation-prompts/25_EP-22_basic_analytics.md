@@ -13,7 +13,7 @@ Only approved events are collected, without personal content and without ever af
 Success means every criterion in section D is met and verified, and section I passes.
 
 ## C. Context
-Traces FR-058, NFR-009, AC-019. The backlog dependency on US-066 is a defect (B-1).
+Traces FR-058, NFR-009, AC-019. US-063 is the existing role-controls story for administrator-only access; metric definitions, consent, and retention remain governed by OQ-024.
 
 Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the handoff sections of prompts 20, 11.
 
@@ -23,7 +23,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 - **Role:** System Administrator
 - **Priority:** Should Have
-- **Backlog dependencies:** US-040, US-066
+- **Backlog dependencies:** US-040, US-063
 
 > As a system administrator, I want basic usage and learning activity analytics recorded, so that the team can understand adoption and learning progress.
 

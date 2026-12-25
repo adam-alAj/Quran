@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend-and-web:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: qrl
+          POSTGRES_PASSWORD: qrl-local-only
+          POSTGRES_DB: qrl
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qrl -d qrl"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql://qrl:qrl-local-only@localhost:5432/qrl?schema=public
+      NODE_ENV: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Generate Prisma client and migrate an empty database
+        run: npm run db:generate && npm run db:migrate:deploy
+      - run: npm run build
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Backend health integration test
+        run: npm run test:e2e --workspace backend
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Admin web browser smoke test
+        run: npm run test:e2e --workspace admin-web
+      - run: npm run audit
+      - run: npm run format:check
+
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: android-actions/setup-android@v3
+      - name: Install Android API 37 platform and build tools
+        run: sdkmanager "platforms;android-37" "build-tools;36.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Android build and static checks
+        working-directory: android
+        run: ./gradlew clean :app:testDebugUnitTest :app:assembleDebug ktlintCheck detekt
+      - name: Android RTL instrumented smoke test
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 37
+          arch: x86_64
+          profile: pixel_2
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: cd android && ./gradlew :app:connectedDebugAndroidTest
+
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2.3.9
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

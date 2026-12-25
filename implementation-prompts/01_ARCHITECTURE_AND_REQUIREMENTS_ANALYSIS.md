@@ -20,7 +20,7 @@ Everything in §3 onward is an **implementation decision** made by the planner, 
 ### 2.2 Backlog defects (correct these in the backlog at its next revision)
 | # | Defect | Handling in this plan |
 |---|---|---|
-| B-1 | US-050 and US-062 depend on **US-066**, which does not exist | RBAC enforcement is built in prompt 05; role management stays in US-063. Owner to confirm the intended ID |
+| B-1 | Historical source defect: US-050 and US-062 listed undefined **US-066** | RESOLVED 2026-12-26. US-050 depends on US-002; US-062 depends on US-040 and US-063. US-050 already requires authorized access under FR-050/NFR-008; US-063 supplies the existing system-administration role controls. No story was added. |
 | B-2 | **Circular dependency**: US-034 → US-038 → US-036 → US-034 | Implement US-034 → US-036 → US-037 → US-038; unlocking is not a precondition for taking an assessment |
 | B-3 | US-015 lists US-017 and US-060 as dependencies (TTS and ad stories), which looks wrong | Treated as depending on publication (US-056 to US-058) |
 | B-4 | Traceability row FR-001 cites US-001 and US-064; §10.1 and the story metadata indicate US-001 (with US-002 for authentication) | Matrix uses story metadata |

@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">منصة تعلم التلاوة</string>
+    <string name="home_title">مرحباً بك</string>
+    <string name="home_description">ابدأ رحلة التعلم خطوة بخطوة</string>
+    <string name="loading">جارٍ التحميل</string>
+    <string name="empty_state">لا توجد عناصر للعرض الآن</string>
+    <string name="offline_state">أنت غير متصل بالإنترنت</string>
+    <string name="error_state">حدث خطأ. حاول مرة أخرى.</string>
+    <string name="retry">إعادة المحاولة</string>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <string name="state_loading">جارٍ التحميل</string>
+    <string name="state_empty">لا توجد عناصر للعرض الآن</string>
+    <string name="state_offline">أنت غير متصل بالإنترنت</string>
+    <string name="state_error">حدث خطأ. حاول مرة أخرى.</string>
+    <string name="state_retry">إعادة المحاولة</string>
+</resources>

@@ -1,0 +1,180 @@
+# 10 — EP-19: Content Review and Approval Workflow
+
+**Stories:** US-053, US-054, US-055  
+**Depends on prompts:** 09  
+**Decisions required:** D-19, D-17 (file 02)
+
+## A. Agent Role
+You are the senior full-stack engineer who owns EP-19 end to end: data, server, clients, integration and tests, as far as each applies.
+
+## B. Objective
+Drafts are submitted, reviewed by qualified reviewers, and approved or rejected with a permanent record; content entry and religious approval are separate permissions.
+
+Success means every criterion in section D is met and verified, and section I passes.
+
+## C. Context
+Builds on draft versions. Traces FR-053, FR-055, FR-056, BR-003, BR-005, NFR-006, NFR-022.
+
+Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the handoff sections of prompts 09.
+
+## D. Scope
+
+### US-053 — Submit Content for Review
+
+- **Role:** Content Manager
+- **Priority:** Must Have
+- **Backlog dependencies:** US-051, US-052
+
+> As a content manager, I want to submit completed content for qualified review, so that it can be verified before learners see it.
+
+**Functional requirements**
+
+- **FR-053** (Must Have): The system shall support the content states Draft, Under Review, Approved, and Published. *Verification:* Allowed state transitions are enforced.
+
+**Acceptance criteria**
+
+- [ ] `US-053-AC1` Given that content is in Draft and all required metadata is present, when I submit it, then its status changes to Under Review.
+- [ ] `US-053-AC2` Given that required metadata is missing, when I submit, then the transition is blocked and the missing fields are identified.
+- [ ] `US-053-AC3` Given that content is already Under Review, Approved, or Published, when I attempt an invalid transition, then the system enforces the allowed state model.
+
+**Business rules and quality constraints**
+
+- **BR-004**: Only Approved content may transition to Published.
+
+**Backlog notes:** State-transition permissions are TBD (OQ-020).
+
+### US-054 — Review and Decide on Submitted Content
+
+- **Role:** Qualified Tajweed Reviewer
+- **Priority:** Must Have
+- **Backlog dependencies:** US-053
+
+> As a qualified Tajweed reviewer, I want to review submitted educational and religious content and approve or reject it, so that only accurate content can be published.
+
+**Functional requirements**
+
+- **FR-055** (Must Have): The system shall allow a qualified Tajweed reviewer to approve or reject submitted religious/educational content. *Verification:* Reviewer decision and status are recorded.
+
+**Acceptance criteria**
+
+- [ ] `US-054-AC1` Given that content is Under Review and I have reviewer permission, when I open it, then I can inspect the explanation, Qur’anic text, rule, verse reference, and associated media.
+- [ ] `US-054-AC2` Given that the content is accurate, when I approve it, then the status changes to Approved and my identity, decision, and timestamp are recorded.
+- [ ] `US-054-AC3` Given that the content contains an error, when I reject it, then the status returns for correction with my recorded decision and comments.
+- [ ] `US-054-AC4` Given that I lack reviewer permission, when I attempt to approve or reject, then the action is denied.
+
+**Business rules and quality constraints**
+
+- **BR-003**: Qur’anic text and Tajweed educational content require qualified verification/review before publication.
+- **BR-005**: Content managers enter and organize content; qualified reviewers are responsible for religious/Tajweed accuracy.
+- **NFR-022** (Auditability): Content approval and publication actions shall be attributable to authorized users.
+
+**Backlog notes:** Reviewer qualifications, quorum, and rejection workflow are TBD (OQ-022).
+
+### US-055 — Separate Content Entry from Religious Approval
+
+- **Role:** System Administrator
+- **Priority:** Must Have
+- **Backlog dependencies:** US-050, US-054
+
+> As a system administrator, I want content entry and religious approval permissions separated, so that a content manager cannot approve their own religious content unless separately authorized.
+
+**Functional requirements**
+
+- **FR-056** (Must Have): The system shall distinguish content entry/organization permissions from religious review and approval permissions. *Verification:* Content manager cannot self-approve unless separately authorized as reviewer.
+
+**Acceptance criteria**
+
+- [ ] `US-055-AC1` Given that a user has only content management permission, when they attempt to approve content, then the system denies the action.
+- [ ] `US-055-AC2` Given that a user is separately authorized as a qualified reviewer, when they review content, then reviewer actions are available under that role.
+- [ ] `US-055-AC3` Given that role assignments change, when permissions are evaluated, then the updated authorization is enforced on the next protected action.
+
+**Business rules and quality constraints**
+
+- **BR-005**: Content managers enter and organize content; qualified reviewers are responsible for religious/Tajweed accuracy.
+- **NFR-008** (Security): The system shall enforce authentication and role-based authorization for protected learner and administration functions.
+
+**Backlog notes:** Whether dual roles may be held by one person is TBD (OQ-022).
+
+### Inherited criteria you must close
+
+- [ ] `US-052-AC4` (from prompt 09): Given that required verification metadata is missing, when I attempt to submit the content for review, then the system blocks submission and identifies the missing fields.
+
+## E. Implementation Tasks
+
+In this order:
+
+1. **Domain:** one state machine service; all transitions go through it, in a transaction with row locking.
+2. **Backend:** submit (runs completeness validator and freezes the version), review queue, version detail, approve, reject.
+3. **Database:** `review_records`, append only.
+4. **Admin web:** status badges, submit action, review queue, a review screen showing explanation, verses with highlights, rule, reference, audio player and resources, difference from the currently published version, approve and reject with comment.
+5. Store the content hash on approval.
+
+## F. Technical Requirements
+
+- Payload of `UNDER_REVIEW` and `APPROVED` versions is immutable at service and database level. Editing creates a new draft.
+- Approve and reject require `content.review`; content management permission alone never suffices.
+- Apply D-19 for quorum and for self-review by dual-role users. Do not add a restriction or waiver that the decision does not state.
+- Rejection returns the version to `DRAFT` with reviewer, comment and time preserved and visible to the author.
+
+Use the data model, API paths, permission names and error format of file 01. Locate actual files by inspecting the repository; the module names in file 01 §4 are the expected homes. Record any contract change in OpenAPI.
+
+## G. Execution Strategy
+
+1. Inspect the repository and run the existing tests to record a baseline.
+2. Understand what earlier prompts built; check their interfaces.
+3. Check the decisions listed above. If one is PENDING, report it and stop before dependent work.
+4. Write a short plan listing files to create or change.
+5. Implement the tasks in order, integrating with existing modules without duplicating them.
+6. Run tests after each layer and the full suite at the end; fix regressions.
+7. Update documentation.
+
+**Rules**
+
+1. You are the primary implementation owner; work directly in the repository.
+2. Inspect before changing. Never assume it is empty. Do not rewrite working code without written justification.
+3. Implement only approved scope. No mock data in production paths. No TODO placeholders for required behaviour.
+4. Never claim a test passed without running it; unrun checks are NOT RUN. Never suppress errors to get a pass.
+5. Follow the architecture and conventions of `00_PROJECT_MASTER_GUIDE.md`. Keep secrets out of source control.
+6. Never type, alter or generate Qur’anic text; TTS never receives it.
+7. Update documentation, `.env.example` and `IMPLEMENTATION_STATUS.md`.
+8. Do not start another Epic until this gate passes.
+
+## H. Testing Requirements
+
+- Full transition table, including every invalid pair.
+- Content manager approving gets 403; role removed mid-session is effective on the next request.
+- Two simultaneous decisions: exactly one wins.
+- Mutation of a frozen version is rejected even by direct service call.
+
+Also required: at least one test tagged with each criterion ID (or recorded manual evidence where automation is not possible), negative and authorization cases for every new endpoint, and validation of every new input.
+
+## I. Acceptance Gate
+
+- [ ] Every story’s criteria pass, except listed deferrals.
+- [ ] Inherited criteria are closed.
+- [ ] Full build, lint, type check and tests pass.
+- [ ] Required decisions are recorded as APPROVED.
+- [ ] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
+
+| Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
+|---|---|---|---|
+| US-053-AC1 | | | |
+| US-053-AC2 | | | |
+| US-053-AC3 | | | |
+| US-054-AC1 | | | |
+| US-054-AC2 | | | |
+| US-054-AC3 | | | |
+| US-054-AC4 | | | |
+| US-055-AC1 | | | |
+| US-055-AC2 | | | |
+| US-055-AC3 | | | |
+
+## J. Completion Report
+
+Report: implemented functionality; created and modified files; commands run with actual results; known limitations; unresolved issues; architectural decisions; every deviation from requirements; content or decisions still awaited.
+
+## K. Handoff to the Next Epic
+
+`ContentWorkflowService`, immutable approved versions with hashes, review records. Publication may only move `APPROVED → PUBLISHED`.
+
+Keep these interfaces stable. A breaking change needs a migration, updated tests and a note in the status file.

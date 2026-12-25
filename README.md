@@ -1,0 +1,79 @@
+# Quran Recitation Learning (QRL)
+
+Arabic-first Android learning application, administrative CMS and NestJS API. The repository is an npm + Gradle monorepo. Prompt 04 establishes buildable skeletons and local development services; it does not contain curriculum or Qur’anic source content.
+
+## Prerequisites
+
+- Node.js 26.15.1 LTS and npm 11.x (see `.nvmrc` and `package.json`).
+- JDK 17 or newer; JDK 21 is used in CI.
+- Android SDK Platform 37 and Build Tools 36.0.0 for API 37 builds; minSdk is 26.
+- Docker Compose v2 for local PostgreSQL, MinIO and Mailpit.
+
+No production cloud provider, region or email vendor is selected. AWS is excluded. Local object storage and email inbox are development-only.
+
+## Start local dependencies
+
+```powershell
+Copy-Item .env.example .env
+docker compose -f infra/compose.yaml up -d
+```
+
+The PostgreSQL database is `qrl` on `localhost:5432`; MinIO API/console are `localhost:9000`/`9001`; Mailpit UI is `http://localhost:8025` and SMTP is `localhost:1025`. Compose credentials are local-only examples. Do not reuse them elsewhere.
+
+## Install, migrate and run
+
+```powershell
+npm ci
+npm run db:generate
+npm run db:migrate:deploy
+npm run start:dev --workspace backend
+```
+
+In another terminal:
+
+```powershell
+npm run dev --workspace admin-web
+```
+
+API liveness: `http://localhost:3000/api/v1/health/live`  
+API readiness: `http://localhost:3000/api/v1/health/ready`  
+OpenAPI UI: `http://localhost:3000/api/v1/docs`  
+Admin: `http://localhost:5173` (Arabic RTL)
+
+`DATABASE_URL` must be set. The backend validates configuration and exits on an invalid/missing value. Copy `.env.example` to `.env` for the documented local defaults.
+
+## Quality commands
+
+```powershell
+npm run build
+npm run lint
+npm run typecheck
+npm test
+npm run test:e2e --workspace backend
+npm run test:e2e --workspace admin-web
+npm run audit
+npm run format:check
+```
+
+The backend e2e health test and migrations need PostgreSQL running. The Playwright test starts Vite and requires the Playwright Chromium browser (`npx playwright install chromium` once). CI installs it automatically.
+
+Android commands from the repository root:
+
+```powershell
+android\gradlew.bat -p android :app:assembleDebug
+android\gradlew.bat -p android :app:testDebugUnitTest
+android\gradlew.bat -p android :app:connectedDebugAndroidTest
+android\gradlew.bat -p android ktlintCheck detekt
+```
+
+The instrumented smoke test needs a running API 37 emulator/device. Android build and emulator commands are part of CI.
+
+## Structure
+
+- `android/` — Compose app, core modules and feature modules from the architecture.
+- `backend/` — NestJS modular monolith, Prisma schema/migrations, OpenAPI setup and health endpoints.
+- `admin-web/` — React/Vite Arabic RTL CMS shell with unit and Playwright tests.
+- `infra/compose.yaml` — local PostgreSQL, S3-compatible MinIO and Mailpit.
+- `docs/architecture/STACK.md` — pinned versions and compatibility notes.
+
+Read `AGENTS.md`, `implementation-prompts/00_PROJECT_MASTER_GUIDE.md`, `IMPLEMENTATION_STATUS.md` and `implementation-prompts/02_DECISION_REGISTER.md` before making project changes.

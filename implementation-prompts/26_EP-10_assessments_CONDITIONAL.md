@@ -49,7 +49,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 - **Role:** Registered Learner
 - **Priority:** Could Have
-- **Backlog dependencies:** US-033, US-038
+- **Backlog dependencies:** US-033
 
 > As a registered learner, I want to complete the assessment at the end of a lesson if assessments are approved, so that I can demonstrate my understanding before progressing.
 

@@ -1,0 +1,23 @@
+build:
+  maxIssues: 0
+  excludeCorrectable: false
+config:
+  validation: true
+comments:
+  active: true
+complexity:
+  active: true
+coroutines:
+  active: true
+empty-blocks:
+  active: true
+exceptions:
+  active: true
+naming:
+  active: true
+performance:
+  active: true
+potential-bugs:
+  active: true
+style:
+  active: true

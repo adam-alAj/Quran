@@ -1,0 +1,3 @@
+backend/src/generated/**
+node_modules/**
+android/**/build/**

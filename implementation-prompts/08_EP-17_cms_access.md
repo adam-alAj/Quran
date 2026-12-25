@@ -13,7 +13,7 @@ A protected web administration interface exists that authorized staff can sign i
 Success means every criterion in section D is met and verified, and section I passes.
 
 ## C. Context
-Prompt 05 supplies RBAC enforcement, the permission constants, the audit service and the bootstrap command that creates the first `SYSTEM_ADMIN` and assigns roles (role-management UI comes in prompt 11). Traces FR-050, NFR-008. The backlog’s reference to US-066 is a defect (B-1).
+Prompt 05 supplies RBAC enforcement, the permission constants, the audit service and the bootstrap command that creates the first `SYSTEM_ADMIN` and assigns roles (role-management UI comes in prompt 11). Traces FR-050, NFR-008. The source dependency correction is recorded in `US_066_DEFECT_RESOLUTION.md`.
 
 Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the handoff sections of prompts 05, 06.
 
@@ -23,7 +23,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 - **Role:** Content Manager
 - **Priority:** Must Have
-- **Backlog dependencies:** US-002, US-066
+- **Backlog dependencies:** US-002
 
 > As an authorized content manager, I want to access a protected administrative interface, so that I can manage educational content without exposing administration to learners.
 
