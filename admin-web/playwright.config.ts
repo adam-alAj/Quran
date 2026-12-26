@@ -16,10 +16,12 @@ export default defineConfig({
   use: { baseURL: "http://127.0.0.1:4173", trace: "retain-on-failure" },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: "npm run dev -- --host 127.0.0.1 --port 4173 --strictPort",
+    // Start Vite directly so Playwright can stop the process cleanly on Windows.
+    command: `"${process.execPath}" "${path.join(adminWebDir, "..", "node_modules", "vite", "bin", "vite.js")}" --host 127.0.0.1 --port 4173 --strictPort`,
     cwd: adminWebDir,
     url: "http://127.0.0.1:4173",
     reuseExistingServer: !process.env.CI,
+    gracefulShutdown: { signal: "SIGTERM", timeout: 1000 },
     timeout: 30_000,
   },
 });
