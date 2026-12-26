@@ -26,8 +26,9 @@ Prompt 04 foundation is implemented but its acceptance gate is **NOT PASSED**. D
 | Backend and admin unit tests | PASS — 4 tests across 2 files |
 | Prettier check | PASS — `npm run format:check` |
 | Compose file validation | PASS — `docker compose -f infra/compose.yaml config -q` |
-| Node dependency audit | NOT RUN; npm audit API request failed because registry access was unavailable |
+| Node dependency audit | PASS; `npm audit --audit-level=high` reports 0 vulnerabilities after pinning `effect` 3.22.1 and `mysql2` 3.25.0 through Prisma transitive overrides. Prisma remains 7.10.1. |
 | Backend PostgreSQL integration test and empty-database migration | NOT PASS; liveness returned 200, readiness returned 503; Docker daemon/PostgreSQL unavailable |
+| Playwright test discovery | PASS; both root `npx playwright test --list` and `npm run test:e2e --workspace admin-web -- --list` scope discovery to `admin-web/e2e` and list 1 test in 1 file |
 | Playwright Chromium smoke test | NOT PASS; Chromium test failed to start/complete; run was interrupted after it hung |
 | Android Gradle build/static checks | NOT RUN; Gradle user-cache write failed with `AccessDeniedException`; Android SDK variables/platform are not available |
 | Android emulator instrumentation | NOT RUN — no Android SDK/emulator available |

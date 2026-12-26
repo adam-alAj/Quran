@@ -42,9 +42,10 @@ The backend currently contains the Prompt 04 configuration, database probe, and 
 | Prettier format check | PASS |
 | Docker Compose configuration | PASS |
 | Backend integration/readiness and migration | NOT PASS: liveness returned 200, readiness returned 503 because the Docker daemon/PostgreSQL was unavailable |
+| Playwright test discovery | PASS for both root `npx playwright test --list` and `npm run test:e2e --workspace admin-web -- --list`; each lists 1 test in 1 file and excludes Vitest suites |
 | Playwright Chromium smoke test | NOT PASS: Chromium run failed to start/complete and was interrupted after hanging |
 | Android Gradle build and instrumentation | NOT RUN: Gradle cache write returned `AccessDeniedException`; Android SDK/emulator unavailable |
-| Dependency audit | NOT RUN: npm audit API request failed because registry access was unavailable |
+| Dependency audit | PASS: `npm audit --audit-level=high` reports 0 vulnerabilities after pinning `effect` 3.22.1 and `mysql2` 3.25.0 through Prisma transitive overrides. Prisma remains 7.10.1. |
 | Secret scan | NOT RUN locally |
 | CI | NOT RUN |
 

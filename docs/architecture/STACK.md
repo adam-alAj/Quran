@@ -14,7 +14,7 @@
 | TypeScript | 6.0.3 | Strict settings in both projects; within typescript-eslint 8.77 supported range. |
 | React / React DOM | 19.3.1 | Static Arabic RTL admin shell. |
 | Vite / React plugin | 8.4.6 / 6.4.0 | Vite 8 supports current Node LTS. |
-| Prisma ORM / client / PostgreSQL adapter | 7.10.1 | Stable maintained 7.x line selected for the initial skeleton; use generated client and PostgreSQL driver adapter. Re-evaluate the newly released Prisma 8 before upgrading due its new query API. |
+| Prisma ORM / client / PostgreSQL adapter | 7.10.1 | Stable maintained 7.x line selected for the initial skeleton; use generated client and PostgreSQL driver adapter. Root npm overrides pin Prisma's transitive `effect` to 3.22.1 and `mysql2` to 3.25.0 to clear current advisories. Keep overrides until Prisma's dependency pins include patched versions. Re-evaluate Prisma 8 separately due its new query API. |
 | Vitest | 5.1.2 | Backend unit and PostgreSQL integration tests; web component tests. |
 | Playwright | 1.66.1 | Browser test runner; CI installs Chromium. |
 | ESLint / Prettier | 10.17.0 / 3.10.3 | JavaScript/TypeScript lint and format. |
