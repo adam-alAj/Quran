@@ -1,8 +1,10 @@
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+﻿import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { randomUUID } from "node:crypto";
 import { Test, TestingModule } from "@nestjs/testing";
 import { INestApplication } from "@nestjs/common";
 import request from "supertest";
 import { AppModule } from "../src/app.module.js";
+import { DatabaseService } from "../src/database/database.service.js";
 
 describe("health endpoints (integration)", () => {
   let app: INestApplication;
@@ -37,5 +39,26 @@ describe("health endpoints (integration)", () => {
     await request(app.getHttpServer())
       .get("/api/v1/health/ready")
       .expect(200, { status: "ready" });
+  });
+
+  it("creates, reads, and deletes a database record", async () => {
+    const database = app.get(DatabaseService);
+    const id = randomUUID();
+
+    try {
+      const created = await database.client.serviceProbe.create({
+        data: { id },
+      });
+      expect(created.id).toBe(id);
+
+      const found = await database.client.serviceProbe.findUnique({
+        where: { id },
+      });
+      expect(found?.id).toBe(id);
+    } finally {
+      await database.client.serviceProbe.deleteMany({
+        where: { id },
+      });
+    }
   });
 });

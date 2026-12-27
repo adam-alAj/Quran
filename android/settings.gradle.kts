@@ -21,6 +21,6 @@ include(":feature:auth", ":feature:profile", ":feature:curriculum", ":feature:le
 
 listOf(
     ":core:model", ":core:network", ":core:database", ":core:datastore", ":core:audio",
-    ":feature:auth", ":feature:profile", ":feature:curriculum", ":feature:lesson",
+    ":feature:auth", ":feature:profile", ":feature:lesson",
     ":feature:downloads", ":feature:progress", ":feature:favorites", ":feature:dictionary", ":feature:ads",
 ).forEach { project(it).buildFileName = "../../android-library.gradle.kts" }

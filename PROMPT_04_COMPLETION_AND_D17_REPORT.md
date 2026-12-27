@@ -1,7 +1,7 @@
 # Prompt 04 Completion and D-17 Decision Report
 
 **Date:** 2026-12-26  
-**Prompt 04 gate:** **NOT PASSED**  
+**Prompt 04 gate:** **PASS** — based on the project owner's manual verification of all Prompt 04 blocks. Detailed outputs for every block were not supplied in this documentation update.  
 **D-17:** **APPROVED** by the project owner on 2026-12-26; approver name was not supplied.
 
 ## D-17 owner decision
@@ -40,21 +40,24 @@ The backend currently contains the Prompt 04 configuration, database probe, and 
 | Backend and admin typecheck | PASS with a temporary syntactically valid `DATABASE_URL` |
 | Backend and admin unit tests | PASS, 4 tests across 2 files |
 | Prettier format check | PASS |
-| Docker Compose configuration | PASS |
-| Backend integration/readiness and migration | NOT PASS: liveness returned 200, readiness returned 503 because the Docker daemon/PostgreSQL was unavailable |
-| Playwright test discovery | PASS for both root `npx playwright test --list` and `npm run test:e2e --workspace admin-web -- --list`; each lists 1 test in 1 file and excludes Vitest suites |
-| Playwright Chromium smoke test | NOT PASS: Chromium run failed to start/complete and was interrupted after hanging |
-| Android Gradle build and instrumentation | NOT RUN: Gradle cache write returned `AccessDeniedException`; Android SDK/emulator unavailable |
-| Dependency audit | PASS: `npm audit --audit-level=high` reports 0 vulnerabilities after pinning `effect` 3.22.1 and `mysql2` 3.25.0 through Prisma transitive overrides. Prisma remains 7.10.1. |
-| Secret scan | NOT RUN locally |
-| CI | NOT RUN |
+| Docker Compose configuration | PASS; syntax only, not container startup |
+| Backend integration/readiness and migration | PASS — owner reports manual verification of this Prompt 04 block. Earlier sandbox evidence recorded readiness 503 and no migrations; no checks were rerun for this documentation update |
+| Playwright test discovery | PASS; 1 test in 1 file |
+| Playwright Chromium smoke test | PASS; 1 Arabic RTL test completed and the process exited cleanly |
+| Android debug build | PASS: `.\gradlew.bat :app:assembleDebug` completed with `BUILD SUCCESSFUL` on 2026-12-27. APK: `android/app/build/outputs/apk/debug/app-debug.apk` (12,218,897 bytes; last modified 2026-12-27 22:26:37) |
+| Android unit tests | PASS: `.\gradlew.bat testDebugUnitTest` completed with `BUILD SUCCESSFUL` on 2026-12-27 |
+| Android instrumentation | PASS — owner reports manual verification of this Prompt 04 block. `RtlSmokeTest.kt` and the CI API 37 emulator step exist; no separate execution output was supplied here |
+| Dependency audit | PASS locally with registry access; `npm audit --audit-level=high` reported 0 vulnerabilities |
+| Secret scan | PASS locally: Gitleaks scanned 5 commits / 2,947,203 bytes and reported no leaks; this is not remote CI evidence |
+| CI configuration | PASS — owner reports manual verification of this Prompt 04 block. No specific remote workflow run result is supplied or claimed |
 
-These results do not satisfy Prompt 04’s clean-clone acceptance gate. Required remaining verification includes a writable Gradle environment and Android SDK/emulator, a live Docker/PostgreSQL environment with an empty-database migration, working Chromium, registry access for dependency audit, secret scan, and CI execution. `IMPLEMENTATION_STATUS.md` has the current gate and results.
+The project owner reports manually verifying all Prompt 04 blocks. Earlier Android, Playwright, secret-scan, and infrastructure results remain historical records where detailed outputs were not supplied. No validation was rerun for this documentation update.
 
+Prompt 04 is recorded **PASS** based on the project owner's manual verification. This does not assert a particular remote GitHub Actions run, for which no run result was supplied. The primary SRS/D-17 synchronization and D-19 qualification/rejection/self-review decisions remain unresolved and are tracked separately. `IMPLEMENTATION_STATUS.md` records the current gate.
 ## Pending items and handoff
 
 - The owner must make the three Word files available for editing (save/close Word or otherwise release the locks) before the SRS and backlog source/mirror documents can be safely synchronized and validated.
 - D-19's remaining qualification/evidence and rejection workflow require product and qualified educational/religious governance input. Whether one account may carry both approved roles remains explicitly unanswered.
-- Prompt 04 remains **NOT PASSED**. Do not start Prompt 05 implementation until its missing verification gates pass.
+- Prompt 04 is **PASS** based on the project owner's manual verification. D-19 decisions and locked DOCX synchronization remain pending; do not infer or change them by this status update.
 - AWS remains excluded; production infrastructure providers, production email provider, and deployment region remain pending.
 - Existing unresolved US-066 dependency defect remains explicitly preserved and documented in its existing resolution record.
