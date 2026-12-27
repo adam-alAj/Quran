@@ -35,14 +35,15 @@
 
 ## Local services
 
-PostgreSQL 17 Alpine, MinIO `RELEASE.2025-06-13T11-33-47Z`, and Mailpit `v1.29.2`. Credentials in Compose are explicitly local-only placeholders. These are not production provider choices.
+PostgreSQL 17 Alpine, PGSTY SILO `RELEASE.2026-12-26T00-00-00Z`, and Mailpit `v1.29.2`. SILO is an independent, community-maintained MinIO-derived S3 server and is not affiliated with, endorsed by, or sponsored by MinIO, Inc. Credentials in Compose are explicitly local-only placeholders. These are not production provider choices. See `infra/README.md` for compatibility and volume handling.
 
-## Sources checked on 2026-12-25
+## Sources checked on 2026-12-25; SILO references checked on 2026-12-28
 
 - [Node.js releases](https://nodejs.org/en/about/previous-releases)
 - [NestJS releases](https://github.com/nestjs/nest/releases), [Nest CLI](https://www.npmjs.com/package/%40nestjs/cli), [Nest configuration](https://github.com/nestjs/config/releases), [nestjs-pino](https://www.npmjs.com/package/nestjs-pino)
 - [React 19.3 release](https://react.dev/blog/2026/09/09/react-19-3), [Vite 8.4 announcement](https://vite.dev/blog), [TypeScript 6 release notes](https://www.typescriptlang.org/docs/handbook/release-notes/typescript-6-0.html), [Prisma ORM 7 releases](https://github.com/prisma/orm/releases)
 - [AGP 9.4.0 release notes/API compatibility](https://developer.android.com/build/releases/agp-9-4-0-release-notes), [Gradle/AGP compatibility](https://developer.android.com/build/releases/about-agp), [Kotlin releases](https://kotlinlang.org/releases.html), [Compose BOM setup](https://developer.android.com/develop/ui/compose/bom), [Hilt Gradle setup](https://dagger.dev/hilt/gradle-setup)
+- [PGSTY SILO project](https://github.com/pgsty/silo), [download/container guide](https://silo.pgsty.com/download/), [MinIO compatibility and migration notes](https://silo.pgsty.com/compatibility/), [native healthcheck](https://silo.pgsty.com/compatibility/feature/healthcheck/)
 
 ## Lockfiles
 

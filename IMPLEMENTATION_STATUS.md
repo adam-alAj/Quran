@@ -1,5 +1,5 @@
 # Implementation Status
-Last updated: 2026-12-27
+Last updated: 2026-12-28
 
 ## Completed prompts
 | Prompt | Epic | Stories | Gate | Date |
@@ -62,3 +62,15 @@ The project owner has since manually verified all Prompt 04 blocks. The environm
 Prompt 04 is **PASS** based on the project owner's manual verification of all Prompt 04 blocks. This documentation update ran no validation commands. Keep D-19 qualification/evidence/rejection and self-review wording pending, and do not synchronize the SRS until authorized wording is available. No specific remote GitHub Actions run result is claimed here.
 
 The read-only DOCX report `docs/decisions/PROMPT_04_SRS_DOCX_COMPARISON.md` lists source/target, all 38 exact paragraph positions and wording, recommendations, and human authorization requirements. D-17 authorizes the two application roles; it does not settle the qualification and review workflow wording. No DOCX was changed.
+
+## Prompt 05 status — IN PROGRESS
+
+Core infrastructure is implemented in the worktree, but its acceptance gate is not passed. Backend/admin build, typecheck, lint, and unit tests passed on 2026-12-27. Backend unit tests: 9 passed across 6 files; admin unit tests: 2 passed across 1 file. Prisma client generation completed. These checks do not verify a live database.
+
+Latest owner-machine evidence (2026-12-28): PostgreSQL, SILO, and Mailpit are reported running and healthy; the SILO CLI upload/read/delete smoke test passed; `npx prisma migrate deploy` recorded both migrations successful on an existing database and the expected nine public tables were verified; `npm run test:e2e` passed 3 PostgreSQL health tests; and `npm test` passed 9 backend unit tests in 6 files. The CLI round trip does not verify the backend AWS SDK adapter, and the migration evidence is not a fresh-database test. These results are owner-reported and were not executable from this Codex environment.
+
+Remaining Prompt 05 blockers: fresh-database migration verification; backend AWS SDK storage round trip; DB-backed token/reuse, rate-limit and audit-immutability integration; role command and test-only protected-route acceptance; SMTP and backup/restore verification; Android Prompt 05 build/test evidence; and D-19. Docker Engine access remains denied from this execution environment, so SILO/container state cannot be independently inspected here. The owner-reported SILO image digest was not independently inspected. Android API 37 is installed, but ADB cannot create its `.android` user directory and the emulator executable is missing. Android `:app:assembleDebug` could not resolve the AGP 9.4.1 legacy-kapt plugin because outbound Maven access failed with `Permission denied: getsockopt`; project script compilation was not reached. Earlier Prompt 04 Android evidence is not counted as Prompt 05 verification.
+
+D-19 remains pending. Assigning a second, different role to an account is denied until the project owner decides whether dual-role accounts are allowed. Backup/restore scripts exist and parse successfully, but `pg_dump`/`pg_restore` are missing from PATH and the scripts were not run. The repository format check also remains blocked by the existing formatting issue in `backend/test/health.e2e-spec.ts`. The detailed Prompt 05 and SILO evidence is in `docs/decisions/PROMPT_05_CORE_INFRASTRUCTURE_IMPLEMENTATION.md`; Compose and storage setup details are in `infra/README.md`.
+
+Next step: close the listed Prompt 05 integration and Android gaps, verify migrations from an empty database, and obtain the owner decision for D-19. Prompt 05 is not complete; do not start Prompt 06 or Part A of Prompt 28.

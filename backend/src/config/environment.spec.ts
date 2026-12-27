@@ -11,10 +11,11 @@ describe("validateEnvironment", () => {
   it("accepts a PostgreSQL URL and supplies safe defaults", () => {
     expect(
       validateEnvironment({
+        NODE_ENV: "test",
         DATABASE_URL: "postgresql://qrl:qrl@localhost:5432/qrl",
       }),
     ).toMatchObject({
-      NODE_ENV: "development",
+      NODE_ENV: "test",
       PORT: 3000,
       LOG_LEVEL: "info",
     });

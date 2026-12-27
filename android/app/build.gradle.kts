@@ -5,6 +5,12 @@ plugins {
     alias(libs.plugins.hilt)
 }
 
+val configuredApiBaseUrl = providers.gradleProperty("qrl.apiBaseUrl")
+    .getOrElse("https://api.qrl.invalid/")
+val escapedApiBaseUrl = configuredApiBaseUrl
+    .replace("\\", "\\\\")
+    .replace("\"", "\\\"")
+
 android {
     namespace = "org.qrl.app"
     compileSdk = 37
@@ -17,6 +23,7 @@ android {
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
+        buildConfigField("String", "API_BASE_URL", "\"$escapedApiBaseUrl\"")
     }
 
     compileOptions {
@@ -24,7 +31,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     buildTypes {
         debug { applicationIdSuffix = ".debug" }

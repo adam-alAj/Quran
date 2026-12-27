@@ -7,7 +7,7 @@ Arabic-first Android learning application, administrative CMS and NestJS API. Th
 - Node.js 26.15.1 LTS and npm 11.x (see `.nvmrc` and `package.json`).
 - JDK 17 or newer; JDK 21 is used in CI.
 - Android SDK Platform 37 and Build Tools 36.0.0 for API 37 builds; minSdk is 26.
-- Docker Compose v2 for local PostgreSQL, MinIO and Mailpit.
+- Docker Compose v2 for local PostgreSQL, PGSTY SILO (S3-compatible object storage) and Mailpit.
 
 No production cloud provider, region or email vendor is selected. AWS is excluded. Local object storage and email inbox are development-only.
 
@@ -18,7 +18,7 @@ Copy-Item .env.example .env
 docker compose -f infra/compose.yaml up -d
 ```
 
-The PostgreSQL database is `qrl` on `localhost:5432`; MinIO API/console are `localhost:9000`/`9001`; Mailpit UI is `http://localhost:8025` and SMTP is `localhost:1025`. Compose credentials are local-only examples. Do not reuse them elsewhere.
+The PostgreSQL database is `qrl` on `localhost:5432`; SILO's S3 API/console are `http://localhost:9000`/`http://localhost:9001`; Mailpit UI is `http://localhost:8025` and SMTP is `localhost:1025`. Compose credentials are local-only examples. Do not reuse them elsewhere. SILO is an independent, community-maintained PGSTY MinIO-derived project, not affiliated with, endorsed by, or sponsored by MinIO, Inc. See [local infrastructure](infra/README.md) for the pinned image and data-volume notes.
 
 ## Install, migrate and run
 
@@ -73,7 +73,7 @@ The instrumented smoke test needs a running API 37 emulator/device. Android buil
 - `android/` — Compose app, core modules and feature modules from the architecture.
 - `backend/` — NestJS modular monolith, Prisma schema/migrations, OpenAPI setup and health endpoints.
 - `admin-web/` — React/Vite Arabic RTL CMS shell with unit and Playwright tests.
-- `infra/compose.yaml` — local PostgreSQL, S3-compatible MinIO and Mailpit.
+- `infra/compose.yaml` — local PostgreSQL, S3-compatible PGSTY SILO and Mailpit.
 - `docs/architecture/STACK.md` — pinned versions and compatibility notes.
 
 Read `AGENTS.md`, `implementation-prompts/00_PROJECT_MASTER_GUIDE.md`, `IMPLEMENTATION_STATUS.md` and `implementation-prompts/02_DECISION_REGISTER.md` before making project changes.

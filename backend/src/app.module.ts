@@ -1,8 +1,16 @@
 import { Module } from "@nestjs/common";
+import { APP_GUARD } from "@nestjs/core";
 import { ConfigModule } from "@nestjs/config";
 import { LoggerModule } from "nestjs-pino";
 import { randomUUID } from "node:crypto";
 import { DatabaseModule } from "./database/database.module.js";
+import { AuthModule } from "./auth/auth.module.js";
+import { AuthGuard } from "./auth/auth.guard.js";
+import { AuditModule } from "./audit/audit.module.js";
+import { UsersModule } from "./users/users.module.js";
+import { RateLimitGuard } from "./security/rate-limit.guard.js";
+import { StorageModule } from "./storage/storage.module.js";
+import { MailerModule } from "./mailer/mailer.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { validateEnvironment } from "./config/environment.js";
 
@@ -32,7 +40,16 @@ import { validateEnvironment } from "./config/environment.js";
       },
     }),
     DatabaseModule,
+    AuthModule,
+    AuditModule,
+    UsersModule,
+    StorageModule,
+    MailerModule,
     HealthModule,
+  ],
+  providers: [
+    { provide: APP_GUARD, useExisting: AuthGuard },
+    { provide: APP_GUARD, useClass: RateLimitGuard },
   ],
 })
 export class AppModule {}
