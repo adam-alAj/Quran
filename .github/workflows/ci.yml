@@ -108,7 +108,8 @@ jobs:
           done
 
   android:
-    runs-on: ubuntu-latest
+    # Keep the emulator job on the runner image with known reliable emulator boot.
+    runs-on: ubuntu-22.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v6
@@ -127,14 +128,66 @@ jobs:
         working-directory: android
         run: ./gradlew clean :app:testDebugUnitTest :app:assembleDebug ktlintCheck detekt
       - name: Android RTL instrumented smoke test
+        id: emulator
         uses: reactivecircus/android-emulator-runner@v2.38.0
         with:
           api-level: "37.0"
           target: google_apis
           arch: x86_64
           profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
-          script: cd android && ./gradlew :app:connectedDebugAndroidTest
+          emulator-boot-timeout: 300
+          emulator-port: 5554
+          disable-animations: true
+          disable-linux-hw-accel: auto
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -verbose
+          pre-emulator-launch-script: |
+            adb kill-server || true
+            adb start-server
+            adb devices -l
+          script: |
+            set -euo pipefail
+            adb start-server
+            emulator_serial="${ANDROID_SERIAL:-emulator-5554}"
+            timeout 30 adb -s "$emulator_serial" wait-for-device
+            for attempt in $(seq 1 30); do
+              booted="$(adb -s "$emulator_serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
+              if [ "$booted" = "1" ]; then
+                echo "Emulator $emulator_serial is ready."
+                cd android
+                ./gradlew :app:connectedDebugAndroidTest
+                exit $?
+              fi
+              sleep 2
+            done
+            echo "Emulator $emulator_serial did not report boot completion."
+            adb devices -l || true
+            exit 1
+      - name: Diagnose Android emulator startup failure
+        if: ${{ failure() && steps.emulator.outcome == 'failure' }}
+        shell: bash
+        run: |
+          set +e
+          echo '--- ADB devices ---'
+          adb start-server
+          adb devices -l
+          echo '--- emulator process status ---'
+          pgrep -a -f '[e]mulator|[q]emu-system' || true
+          ps -eo pid,stat,etime,args | grep -E '[e]mulator|[q]emu-system' || true
+          echo '--- available AVDs ---'
+          "$ANDROID_HOME/emulator/emulator" -list-avds || true
+          echo '--- installed API 37 SDK packages ---'
+          sdkmanager --list_installed | grep -E 'platforms;android-37\.0|system-images;android-37\.0;google_apis;x86_64|platform-tools|emulator' || true
+          image_path="$ANDROID_HOME/system-images/android-37.0/google_apis/x86_64"
+          if [ -d "$image_path" ]; then
+            ls -la "$image_path"
+          else
+            echo "Missing system image directory: $image_path"
+          fi
+          echo '--- AVD configuration and available emulator logs ---'
+          avd_home="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
+          find "$avd_home" -maxdepth 3 -type f \( -name 'config.ini' -o -name 'emulator-user.ini' -o -name '*.log' \) -print -exec tail -n 100 {} \; 2>/dev/null || true
+          echo '--- device logcat, if ADB has a device ---'
+          timeout 15 adb -s emulator-5554 logcat -b all -d -t 500 || true
 
   secret-scan:
     runs-on: ubuntu-latest
