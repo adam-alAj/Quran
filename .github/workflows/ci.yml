@@ -122,72 +122,117 @@ jobs:
           cmdline-tools-version: 15859902
       - name: Install Android API 37 platform and build tools
         # API 37.0 is the SDK package name; app compileSdk remains API 37.
-        run: sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+        run: >-
+          sdkmanager "platforms;android-37.0" "build-tools;36.0.0" platform-tools emulator
+          "system-images;android-37.0;google_apis;x86_64"
       - uses: gradle/actions/setup-gradle@v6
       - name: Android build and static checks
         working-directory: android
         run: ./gradlew clean :app:testDebugUnitTest :app:assembleDebug ktlintCheck detekt
       - name: Android RTL instrumented smoke test
-        id: emulator
-        uses: reactivecircus/android-emulator-runner@v2.38.0
-        with:
-          api-level: "37.0"
-          target: google_apis
-          arch: x86_64
-          profile: pixel_2
-          emulator-boot-timeout: 300
-          emulator-port: 5554
-          disable-animations: true
-          disable-linux-hw-accel: auto
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -verbose
-          pre-emulator-launch-script: |
-            adb kill-server || true
-            adb start-server
-            adb devices -l
-          script: |
-            set -euo pipefail
-            adb start-server
-            emulator_serial="${ANDROID_SERIAL:-emulator-5554}"
-            timeout 30 adb -s "$emulator_serial" wait-for-device
-            for attempt in $(seq 1 30); do
-              booted="$(adb -s "$emulator_serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')"
-              if [ "$booted" = "1" ]; then
-                echo "Emulator $emulator_serial is ready."
-                cd android
-                ./gradlew :app:connectedDebugAndroidTest
-                exit $?
-              fi
-              sleep 2
-            done
-            echo "Emulator $emulator_serial did not report boot completion."
-            adb devices -l || true
-            exit 1
-      - name: Diagnose Android emulator startup failure
-        if: ${{ failure() && steps.emulator.outcome == 'failure' }}
+        timeout-minutes: 25
+        working-directory: android
         shell: bash
         run: |
-          set +e
-          echo '--- ADB devices ---'
+          set -euo pipefail
+          avd_name=qrl-api37
+          emulator_serial=emulator-5554
+          system_image='system-images;android-37.0;google_apis;x86_64'
+          avd_home="$RUNNER_TEMP/android-avd"
+          emulator_log="$RUNNER_TEMP/android-emulator.log"
+          export ANDROID_AVD_HOME="$avd_home"
+          mkdir -p "$ANDROID_AVD_HOME"
+
+          adb kill-server || true
           adb start-server
           adb devices -l
-          echo '--- emulator process status ---'
-          pgrep -a -f '[e]mulator|[q]emu-system' || true
-          ps -eo pid,stat,etime,args | grep -E '[e]mulator|[q]emu-system' || true
-          echo '--- available AVDs ---'
-          "$ANDROID_HOME/emulator/emulator" -list-avds || true
-          echo '--- installed API 37 SDK packages ---'
-          sdkmanager --list_installed | grep -E 'platforms;android-37\.0|system-images;android-37\.0;google_apis;x86_64|platform-tools|emulator' || true
-          image_path="$ANDROID_HOME/system-images/android-37.0/google_apis/x86_64"
-          if [ -d "$image_path" ]; then
-            ls -la "$image_path"
+          echo no | avdmanager create avd --force -n "$avd_name" --package "$system_image" --device pixel_2
+
+          emulator_accel=()
+          if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            echo 'Using KVM hardware acceleration.'
           else
-            echo "Missing system image directory: $image_path"
+            echo 'KVM is unavailable; disabling emulator hardware acceleration.'
+            emulator_accel=(-accel off)
           fi
-          echo '--- AVD configuration and available emulator logs ---'
-          avd_home="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
-          find "$avd_home" -maxdepth 3 -type f \( -name 'config.ini' -o -name 'emulator-user.ini' -o -name '*.log' \) -print -exec tail -n 100 {} \; 2>/dev/null || true
-          echo '--- device logcat, if ADB has a device ---'
-          timeout 15 adb -s emulator-5554 logcat -b all -d -t 500 || true
+
+          "$ANDROID_HOME/emulator/emulator" \
+            -avd "$avd_name" \
+            -port 5554 \
+            "${emulator_accel[@]}" \
+            -no-window \
+            -gpu swiftshader_indirect \
+            -no-snapshot \
+            -noaudio \
+            -no-boot-anim \
+            -camera-back none \
+            -verbose >"$emulator_log" 2>&1 &
+          emulator_pid=$!
+
+          diagnose_emulator() {
+            echo '--- ADB devices ---'
+            adb devices -l || true
+            echo '--- emulator process ---'
+            ps -p "$emulator_pid" -o pid,stat,etime,args || true
+            echo '--- installed SDK packages ---'
+            sdkmanager --list_installed | grep -E 'platforms;android-37\.0|system-images;android-37\.0;google_apis;x86_64|platform-tools|emulator' || true
+            if [ -e /dev/kvm ]; then
+              ls -l /dev/kvm
+            else
+              echo 'No /dev/kvm device is available; emulator will use software CPU emulation.'
+            fi
+            echo '--- API 37 system image files ---'
+            ls -la "$ANDROID_HOME/system-images/android-37.0/google_apis/x86_64" || true
+            echo '--- AVD config ---'
+            find "$ANDROID_AVD_HOME" -maxdepth 3 -type f \( -name config.ini -o -name emulator-user.ini \) -print -exec cat {} \; 2>/dev/null || true
+            echo '--- emulator startup log (last 300 lines) ---'
+            tail -n 300 "$emulator_log" || true
+            echo '--- emulator logcat, if a device is registered ---'
+            timeout 15 adb -s "$emulator_serial" logcat -b all -d -t 500 || true
+          }
+
+          stop_emulator() {
+            adb -s "$emulator_serial" emu kill >/dev/null 2>&1 || true
+            kill "$emulator_pid" >/dev/null 2>&1 || true
+            wait "$emulator_pid" 2>/dev/null || true
+          }
+          trap stop_emulator EXIT
+
+          booted=false
+          for attempt in $(seq 1 150); do
+            if ! kill -0 "$emulator_pid" 2>/dev/null; then
+              echo 'Emulator process exited before ADB reported a device.'
+              diagnose_emulator
+              exit 1
+            fi
+
+            device_state="$(adb devices 2>/dev/null | awk -v serial="$emulator_serial" '$1 == serial {print $2}' || true)"
+            if [ "$device_state" = device ]; then
+              boot_state="$(timeout 10 adb -s "$emulator_serial" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r' || true)"
+              if [ "$boot_state" = 1 ]; then
+                booted=true
+                break
+              fi
+            fi
+
+            if [ $((attempt % 15)) -eq 0 ]; then
+              echo "Waiting for $emulator_serial (attempt $attempt/150; ADB state: ${device_state:-not registered})."
+              adb devices -l || true
+            fi
+            sleep 2
+          done
+
+          if [ "$booted" != true ]; then
+            echo "Emulator did not boot within 300 seconds."
+            diagnose_emulator
+            exit 1
+          fi
+
+          echo "$emulator_serial booted; starting instrumentation tests."
+          adb -s "$emulator_serial" shell settings put global window_animation_scale 0.0
+          adb -s "$emulator_serial" shell settings put global transition_animation_scale 0.0
+          adb -s "$emulator_serial" shell settings put global animator_duration_scale 0.0
+          ./gradlew :app:connectedDebugAndroidTest
 
   secret-scan:
     runs-on: ubuntu-latest
