@@ -33,7 +33,8 @@ import { validateEnvironment } from "./config/environment.js";
         serializers: {
           req: (request) => ({
             method: request.method,
-            url: request.url,
+            // Query parameters may contain one-time auth tokens. Keep them out of logs.
+            url: request.path,
             id: request.id,
           }),
         },

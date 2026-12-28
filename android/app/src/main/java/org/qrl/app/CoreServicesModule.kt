@@ -9,6 +9,7 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import org.qrl.auth.AuthApi
 import org.qrl.database.QrlDatabase
 import org.qrl.datastore.EncryptedTokenStore
 import org.qrl.network.ApiConfiguration
@@ -34,7 +35,13 @@ object CoreServicesModule {
     fun apiConfiguration(): ApiConfiguration = ApiConfiguration(BuildConfig.API_BASE_URL)
 
     @Provides @Singleton
-    fun retrofit(configuration: ApiConfiguration): Retrofit = createApiClient(configuration)
+    fun retrofit(
+        configuration: ApiConfiguration,
+        tokenStore: EncryptedTokenStore,
+    ): Retrofit = createApiClient(configuration, tokenStore)
+
+    @Provides @Singleton
+    fun authApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
 
     @Provides @Singleton
     fun connectivityMonitor(@ApplicationContext context: Context): ConnectivityMonitor = ConnectivityMonitor(context)

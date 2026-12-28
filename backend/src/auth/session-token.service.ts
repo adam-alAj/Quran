@@ -57,7 +57,12 @@ export class SessionTokenService {
       where: { id: userId },
       include: { roles: true },
     });
-    if (!user || user.status !== "ACTIVE" || user.roles.length === 0) {
+    if (
+      !user ||
+      user.status !== "ACTIVE" ||
+      user.roles.length === 0 ||
+      (!user.emailVerifiedAt && !user.roles.some(({ role }) => role === "ADMIN"))
+    ) {
       throw new UnauthorizedException();
     }
 
@@ -121,12 +126,17 @@ export class SessionTokenService {
           });
           return { kind: "expired" };
         }
-        if (prior.user.status !== "ACTIVE" || prior.user.roles.length === 0) {
-          await tx.session.updateMany({
+          if (
+            prior.user.status !== "ACTIVE" ||
+            prior.user.roles.length === 0 ||
+            (!prior.user.emailVerifiedAt &&
+              !prior.user.roles.some(({ role }) => role === "ADMIN"))
+          ) {
+            await tx.session.updateMany({
             where: { familyId: prior.familyId, revokedAt: null },
             data: { revokedAt: now },
-          });
-          return { kind: "disabled" };
+            });
+            return { kind: "disabled" };
         }
 
         await tx.session.create({
@@ -205,6 +215,17 @@ export class SessionTokenService {
   async revoke(sessionId: string, userId: string): Promise<void> {
     await this.database.client.session.updateMany({
       where: { id: sessionId, userId, revokedAt: null },
+      data: { revokedAt: new Date() },
+    });
+  }
+
+  async revokeByRefreshToken(refreshToken: string): Promise<void> {
+    if (!refreshToken) return;
+    await this.database.client.session.updateMany({
+      where: {
+        refreshHash: this.hashRefreshToken(refreshToken),
+        revokedAt: null,
+      },
       data: { revokedAt: new Date() },
     });
   }

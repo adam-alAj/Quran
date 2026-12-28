@@ -1,0 +1,12 @@
+<resources>
+    <string name="auth_title">تسجيل الدخول إلى منصة تعلّم التلاوة</string>
+    <string name="auth_full_name">الاسم الكامل</string>
+    <string name="auth_email">البريد الإلكتروني</string>
+    <string name="auth_password">كلمة المرور</string>
+    <string name="auth_confirm_password">تأكيد كلمة المرور</string>
+    <string name="auth_sign_in">تسجيل الدخول</string>
+    <string name="auth_register">إنشاء حساب</string>
+    <string name="auth_recover">استعادة الحساب</string>
+    <string name="auth_sign_out">تسجيل الخروج</string>
+    <string name="auth_signed_in">تم تسجيل الدخول.</string>
+</resources>

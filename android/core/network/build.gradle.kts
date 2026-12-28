@@ -11,6 +11,7 @@ android {
 }
 
 dependencies {
+    implementation(project(":core:datastore"))
     implementation(libs.retrofit)
     implementation(libs.okhttp)
     implementation(libs.kotlinx.serialization.converter)

@@ -6,9 +6,15 @@ import {
 import { AuthGuard } from "./auth.guard.js";
 import { PasswordHashService } from "./password-hash.service.js";
 import { SessionTokenService } from "./session-token.service.js";
+import { AuthController } from "./auth.controller.js";
+import { AuthService } from "./auth.service.js";
+import { MailerModule } from "../mailer/mailer.module.js";
 
 @Module({
+  imports: [MailerModule],
+  controllers: [AuthController],
   providers: [
+    AuthService,
     AuthorizationService,
     OwnershipService,
     AuthGuard,
@@ -16,6 +22,7 @@ import { SessionTokenService } from "./session-token.service.js";
     SessionTokenService,
   ],
   exports: [
+    AuthService,
     AuthorizationService,
     OwnershipService,
     AuthGuard,

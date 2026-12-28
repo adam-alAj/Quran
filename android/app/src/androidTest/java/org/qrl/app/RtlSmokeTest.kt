@@ -19,7 +19,7 @@ class RtlSmokeTest {
 
     @Test
     fun homeIsVisibleAndUsesRtl() {
-        composeRule.onNodeWithText("مرحباً بك").assertIsDisplayed()
+        composeRule.onNodeWithText("تسجيل الدخول إلى منصة تعلّم التلاوة").assertIsDisplayed()
         composeRule.onNodeWithTag("qrl-root").assert(
             SemanticsMatcher.expectValue(QrlLayoutDirectionKey, LayoutDirection.Rtl),
         )

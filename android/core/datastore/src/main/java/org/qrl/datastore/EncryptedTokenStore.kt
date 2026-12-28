@@ -7,6 +7,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.security.KeyStore
@@ -20,11 +21,16 @@ data class TokenBundle(val accessToken: String, val refreshToken: String)
 class EncryptedTokenStore(private val store: DataStore<Preferences>) {
     private val accessKey = stringPreferencesKey("access_token_ciphertext")
     private val refreshKey = stringPreferencesKey("refresh_token_ciphertext")
+    private val pendingRevocationKey = stringSetPreferencesKey("pending_session_revocations")
 
     val tokens: Flow<TokenBundle?> = store.data.map { preferences ->
         val access = preferences[accessKey] ?: return@map null
         val refresh = preferences[refreshKey] ?: return@map null
         TokenBundle(decrypt(access), decrypt(refresh))
+    }
+
+    val pendingRevocations: Flow<Set<String>> = store.data.map { preferences ->
+        preferences[pendingRevocationKey].orEmpty().map(::decrypt).toSet()
     }
 
     suspend fun save(tokens: TokenBundle) {
@@ -34,7 +40,31 @@ class EncryptedTokenStore(private val store: DataStore<Preferences>) {
         }
     }
 
+    suspend fun clearTokens() {
+        store.edit {
+            it.remove(accessKey)
+            it.remove(refreshKey)
+        }
+    }
+
     suspend fun clear() { store.edit { it.clear() } }
+
+    suspend fun queueRevocation(token: String) {
+        store.edit { preferences ->
+            val existing = preferences[pendingRevocationKey].orEmpty()
+            preferences[pendingRevocationKey] = existing + encrypt(token)
+        }
+    }
+
+    suspend fun removePendingRevocation(token: String) {
+        store.edit { preferences ->
+            val remaining = preferences[pendingRevocationKey].orEmpty()
+                .filterNot { decrypt(it) == token }
+                .toSet()
+            if (remaining.isEmpty()) preferences.remove(pendingRevocationKey)
+            else preferences[pendingRevocationKey] = remaining
+        }
+    }
 
     private fun encrypt(value: String): String {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
