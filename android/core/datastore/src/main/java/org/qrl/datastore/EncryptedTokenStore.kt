@@ -49,7 +49,11 @@ class EncryptedTokenStore(private val store: DataStore<Preferences>) {
         val iv = bytes.copyOfRange(0, IV_LENGTH_BYTES)
         val encrypted = bytes.copyOfRange(IV_LENGTH_BYTES, bytes.size)
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
-        cipher.init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(128, iv))
+        cipher.init(
+            Cipher.DECRYPT_MODE,
+            secretKey(),
+            GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv),
+        )
         return cipher.doFinal(encrypted).toString(Charsets.UTF_8)
     }
 
@@ -61,7 +65,7 @@ class EncryptedTokenStore(private val store: DataStore<Preferences>) {
             KeyGenParameterSpec.Builder(KEY_ALIAS, KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT)
                 .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
                 .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
-                .setKeySize(256)
+                .setKeySize(AES_KEY_SIZE_BITS)
                 .setRandomizedEncryptionRequired(true)
                 .build(),
         )
@@ -71,5 +75,7 @@ class EncryptedTokenStore(private val store: DataStore<Preferences>) {
     private companion object {
         const val KEY_ALIAS = "qrl.auth.tokens.v1"
         const val IV_LENGTH_BYTES = 12
+        const val GCM_TAG_LENGTH_BITS = 128
+        const val AES_KEY_SIZE_BITS = 256
     }
 }

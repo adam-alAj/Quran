@@ -11,9 +11,18 @@ plugins {
 apply(plugin = "org.jlleitschuh.gradle.ktlint")
 apply(plugin = "io.gitlab.arturbosch.detekt")
 
+extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
+    config.setFrom(files(rootProject.file("gradle/detekt.yml")))
+    buildUponDefaultConfig = true
+}
+
 subprojects {
     if (path.startsWith(":core:") || path.startsWith(":feature:")) {
         apply(plugin = "org.jlleitschuh.gradle.ktlint")
         apply(plugin = "io.gitlab.arturbosch.detekt")
+        extensions.configure<io.gitlab.arturbosch.detekt.extensions.DetektExtension> {
+            config.setFrom(files(rootProject.file("gradle/detekt.yml")))
+            buildUponDefaultConfig = true
+        }
     }
 }

@@ -15,6 +15,9 @@ exceptions:
   active: true
 naming:
   active: true
+  FunctionNaming:
+    active: true
+    ignoreAnnotated: ["Composable"]
 performance:
   active: true
 potential-bugs:

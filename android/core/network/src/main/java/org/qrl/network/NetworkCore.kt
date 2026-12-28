@@ -12,13 +12,20 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
-import okhttp3.MediaType.Companion.toMediaType
 import java.util.concurrent.TimeUnit
 
-data class ApiError(val code: String, val message: String, val fields: Map<String, String> = emptyMap(), val requestId: String? = null)
+private const val CALL_TIMEOUT_SECONDS = 30L
+
+data class ApiError(
+    val code: String,
+    val message: String,
+    val fields: Map<String, String> = emptyMap(),
+    val requestId: String? = null,
+)
 
 object ApiErrorMapper {
     fun map(statusCode: Int, body: String?): ApiError {
@@ -50,7 +57,11 @@ fun createApiClient(configuration: ApiConfiguration): Retrofit {
     val mediaType = "application/json; charset=UTF-8".toMediaType()
     return Retrofit.Builder()
         .baseUrl(configuration.baseUrl)
-        .client(OkHttpClient.Builder().callTimeout(30, TimeUnit.SECONDS).build())
+        .client(
+            OkHttpClient.Builder()
+                .callTimeout(CALL_TIMEOUT_SECONDS, TimeUnit.SECONDS)
+                .build(),
+        )
         .addConverterFactory(json.asConverterFactory(mediaType))
         .build()
 }
@@ -64,7 +75,12 @@ class ConnectivityMonitor(context: Context) {
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onAvailable(network: Network) { trySend(current()) }
             override fun onLost(network: Network) { trySend(current()) }
-            override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) { trySend(current()) }
+            override fun onCapabilitiesChanged(
+                network: Network,
+                capabilities: NetworkCapabilities,
+            ) {
+                trySend(current())
+            }
         }
         manager.registerDefaultNetworkCallback(callback)
         awaitClose { manager.unregisterNetworkCallback(callback) }
