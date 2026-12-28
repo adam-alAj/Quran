@@ -164,9 +164,13 @@ private class TokenRefreshAuthenticator(
     }
 }
 
-class ConnectivityMonitor(context: Context) {
+interface NetworkStatus {
+    val isOnline: Flow<Boolean>
+}
+
+class ConnectivityMonitor(context: Context) : NetworkStatus {
     private val manager = context.getSystemService(ConnectivityManager::class.java)
-    val isOnline: Flow<Boolean> = callbackFlow {
+    override val isOnline: Flow<Boolean> = callbackFlow {
         fun current() = manager.activeNetwork?.let(manager::getNetworkCapabilities)
             ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
         trySend(current())

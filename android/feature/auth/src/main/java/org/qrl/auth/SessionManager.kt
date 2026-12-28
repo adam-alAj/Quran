@@ -27,11 +27,11 @@ fun interface SessionEndedListener {
 @Singleton
 class SessionManager @Inject constructor(
     private val tokenStore: EncryptedTokenStore,
-) {
+) : AuthSessionStore {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val listeners = CopyOnWriteArraySet<SessionEndedListener>()
     private val mutableState = MutableStateFlow<SessionState>(SessionState.Loading)
-    val state: StateFlow<SessionState> = mutableState.asStateFlow()
+    override val state: StateFlow<SessionState> = mutableState.asStateFlow()
 
     init {
         scope.launch {
@@ -46,20 +46,20 @@ class SessionManager @Inject constructor(
         }
     }
 
-    suspend fun establish(tokens: AuthTokenResponse) {
+    override suspend fun establish(tokens: AuthTokenResponse) {
         tokenStore.save(TokenBundle(tokens.accessToken, tokens.refreshToken))
         mutableState.value = SessionState.SignedIn
     }
 
-    suspend fun currentTokens(): TokenBundle? = tokenStore.tokens.first()
+    override suspend fun currentTokens(): TokenBundle? = tokenStore.tokens.first()
 
-    suspend fun saveRefreshed(tokens: AuthTokenResponse) = establish(tokens)
+    override suspend fun saveRefreshed(tokens: AuthTokenResponse) = establish(tokens)
 
-    fun markSignedOut() {
+    override fun markSignedOut() {
         mutableState.value = SessionState.SignedOut
     }
 
-    suspend fun clearInvalidSession() {
+    override suspend fun clearInvalidSession() {
         tokenStore.clearTokens()
         mutableState.value = SessionState.SignedOut
     }
@@ -72,7 +72,7 @@ class SessionManager @Inject constructor(
         listeners -= listener
     }
 
-    suspend fun endSession(): String? {
+    override suspend fun endSession(): String? {
         val refreshToken = currentTokens()?.refreshToken
         if (refreshToken != null) tokenStore.queueRevocation(refreshToken)
         tokenStore.clearTokens()
@@ -80,9 +80,9 @@ class SessionManager @Inject constructor(
         return refreshToken
     }
 
-    val pendingRevocations = tokenStore.pendingRevocations
+    override val pendingRevocations = tokenStore.pendingRevocations
 
-    suspend fun markRevocationComplete(refreshToken: String) {
+    override suspend fun markRevocationComplete(refreshToken: String) {
         tokenStore.removePendingRevocation(refreshToken)
     }
 }

@@ -16,6 +16,7 @@ import org.qrl.network.ApiConfiguration
 import org.qrl.network.ConnectivityMonitor
 import org.qrl.network.DefaultDispatcherProvider
 import org.qrl.network.DispatcherProvider
+import org.qrl.network.NetworkStatus
 import org.qrl.network.createApiClient
 import retrofit2.Retrofit
 import javax.inject.Singleton
@@ -46,6 +47,9 @@ object CoreServicesModule {
 
     @Provides @Singleton
     fun connectivityMonitor(@ApplicationContext context: Context): ConnectivityMonitor = ConnectivityMonitor(context)
+
+    @Provides @Singleton
+    fun networkStatus(connectivityMonitor: ConnectivityMonitor): NetworkStatus = connectivityMonitor
 
     @Provides
     fun dispatcherProvider(): DispatcherProvider = DefaultDispatcherProvider

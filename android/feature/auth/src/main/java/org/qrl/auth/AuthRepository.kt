@@ -13,7 +13,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.retry
 import kotlinx.coroutines.launch
 import org.qrl.network.ApiErrorMapper
-import org.qrl.network.ConnectivityMonitor
+import org.qrl.network.NetworkStatus
 import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -27,9 +27,9 @@ class AuthFailure(val code: String, cause: Throwable? = null) : Exception(code, 
 @Singleton
 class AuthRepository @Inject constructor(
     private val api: AuthApi,
-    private val sessions: SessionManager,
-    private val connectivity: ConnectivityMonitor,
-) {
+    private val sessions: AuthSessionStore,
+    private val connectivity: NetworkStatus,
+) : AuthOperations {
     private val revocationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     init {
@@ -51,7 +51,7 @@ class AuthRepository @Inject constructor(
         }
     }
 
-    suspend fun register(
+    override suspend fun register(
         fullName: String,
         email: String,
         password: String,
@@ -63,18 +63,18 @@ class AuthRepository @Inject constructor(
         }
     }
 
-    suspend fun login(email: String, password: String) {
+    override suspend fun login(email: String, password: String) {
         requireOnline()
         val tokens = call { api.login(LoginRequest(email, password)) }
         sessions.establish(tokens)
     }
 
-    suspend fun requestRecovery(email: String) {
+    override suspend fun requestRecovery(email: String) {
         requireOnline()
         call { api.requestRecovery(EmailRequest(email)) }
     }
 
-    suspend fun requestVerification(email: String) {
+    override suspend fun requestVerification(email: String) {
         requireOnline()
         call { api.requestVerification(EmailRequest(email)) }
     }
@@ -111,7 +111,7 @@ class AuthRepository @Inject constructor(
         }.getOrDefault(false)
     }
 
-    suspend fun signOut() {
+    override suspend fun signOut() {
         sessions.endSession()
     }
 

@@ -330,13 +330,22 @@ jobs:
               echo '--- device properties ---'
               adb -s "$emulator_serial" shell getprop || true
               echo '--- emulator logcat ---'
-              timeout 20 adb -s "$emulator_serial" logcat -b all -d -t 1200 || true
+              timeout 20 adb -s "$emulator_serial" logcat -b all -d -t 1200 \
+                | sed -E 's/([?&]token=)[^&[:space:]"<>]+/\1[REDACTED]/g' || true
               echo '--- emulator startup log ---'
               tail -n 300 "$emulator_log" || true
               return 1
             fi
           }
 
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.AuthenticatorRefreshTest
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.OfflineRegistrationE2ETest
           run_android_tests ./gradlew :app:connectedDebugAndroidTest \
             -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
             -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \

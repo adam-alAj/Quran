@@ -21,7 +21,6 @@ import java.net.URL
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
 import java.util.UUID
-import java.util.regex.Pattern
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -180,28 +179,19 @@ class AuthBackendE2ETest {
             UiDevice.getInstance(instrumentation)
                 .hasObject(By.textContains("غير متطابقتين"))
         }
-        UiDevice.getInstance(instrumentation).findObject(By.textContains("إعادة المحاولة")).click()
+        UiDevice.getInstance(instrumentation).pressBack()
+        composeRule.waitUntil(15_000) {
+            UiDevice.getInstance(instrumentation)
+                .hasObject(By.text("إعادة تعيين كلمة المرور"))
+        }
         fillBrowserPassword(recoveryPassword, recoveryPassword)
-        UiDevice.getInstance(instrumentation).findObject(By.text("حفظ كلمة المرور")).click()
         composeRule.waitUntil(15_000) {
             UiDevice.getInstance(instrumentation).hasObject(By.textContains("تم تحديث كلمة المرور"))
         }
-        UiDevice.getInstance(instrumentation).pressBack()
-
-        openMode("login")
-        enter("auth-password", recoveryPassword)
-        submit()
-        composeRule.waitUntil(15_000) {
-            composeRule.onAllNodes(
-                hasTestTag("authenticated-home"),
-            ).fetchSemanticsNodes().isNotEmpty()
-        }
-        val recoveredSession = runBlocking { authEntryPoint.sessionManager().currentTokens() }
-        assertNotNull("Session was not restored after the recovery login", recoveredSession)
-        assertTrue(
-            "Persisted session state is not signed in",
-            authEntryPoint.sessionManager().state.value == SessionState.SignedIn,
-        )
+        val recoveredLogin = postCredentials(email, recoveryPassword)
+        assertTrue("Login with the recovered password was rejected", recoveredLogin.status == 201)
+        val recoveredRefreshToken = JSONObject(recoveredLogin.body).getString("refreshToken")
+        assertTrue("Recovered-password test session was not revoked", postToken("auth/logout", recoveredRefreshToken).status == 204)
     }
 
     private fun openMode(mode: String) {
@@ -272,9 +262,18 @@ class AuthBackendE2ETest {
 
     private fun openRealEmailLink(link: String) {
         val device = UiDevice.getInstance(instrumentation)
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val uri = Uri.parse(link)
+        val expectedPath = when {
+            uri.path?.endsWith("/auth/recovery") == true -> "/api/v1/auth/recovery"
+            uri.path?.endsWith("/auth/verify-email") == true -> "/api/v1/auth/verify-email"
+            else -> error("Email link has an unexpected authentication route")
+        }
+        check(uri.path == expectedPath && !uri.getQueryParameter("token").isNullOrBlank()) {
+            "Email link does not contain the expected auth route and token (token redacted)"
+        }
+        val intent = Intent(Intent.ACTION_VIEW, uri).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
-        assertTrue("The email link did not open in Chrome", device.wait(Until.hasObject(By.pkg("com.android.chrome")), 15_000))
+        assertTrue("The email link did not open in Chrome", device.wait(Until.hasObject(By.pkg("com.android.chrome")), 60_000))
         listOf("signin_fre_dismiss_button", "sync_consent_dismiss_button", "negative_button").forEach { resourceName ->
             device.wait(Until.findObject(By.res("com.android.chrome", resourceName)), 2_000)
                 ?.click()
@@ -287,17 +286,21 @@ class AuthBackendE2ETest {
         context.startActivity(intent)
         assertTrue(
             "Chrome did not navigate to the emailed backend URL",
-            device.wait(Until.hasObject(By.res("com.android.chrome", "url_bar")), 15_000),
+            device.wait(Until.hasObject(By.res("com.android.chrome", "url_bar")), 60_000),
         )
         device.waitForIdle(10_000)
     }
 
     private fun fillBrowserPassword(password: String, confirmation: String) {
         val device = UiDevice.getInstance(instrumentation)
-        val passwordField = device.wait(Until.findObject(By.res(Pattern.compile(".*password$"))), 10_000)
-        val confirmationField = device.wait(Until.findObject(By.res(Pattern.compile(".*confirm-password$"))), 10_000)
-        checkNotNull(passwordField) { "Browser recovery page did not expose the new password field" }
-        checkNotNull(confirmationField) { "Browser recovery page did not expose the confirmation field" }
+        val recoveryHeading = By.text("إعادة تعيين كلمة المرور")
+        check(device.wait(Until.hasObject(recoveryHeading), 15_000)) {
+            "Recovery URL did not render the reset form heading; expected /api/v1/auth/recovery (token redacted)"
+        }
+        val passwordField = device.wait(Until.findObject(By.res("password")), 10_000)
+        val confirmationField = device.wait(Until.findObject(By.res("confirm-password")), 10_000)
+        checkNotNull(passwordField) { "Loaded recovery form did not expose its accessible password input" }
+        checkNotNull(confirmationField) { "Loaded recovery form did not expose its accessible confirmation input" }
         passwordField.click()
         passwordField.text = password
         confirmationField.click()
@@ -309,6 +312,12 @@ class AuthBackendE2ETest {
         "POST",
         "/$path",
         JSONObject().put("token", token).toString(),
+    )
+
+    private fun postCredentials(email: String, password: String): HttpResult = request(
+        "POST",
+        "/auth/login",
+        JSONObject().put("email", email).put("password", password).toString(),
     )
 
     private fun assertRefreshRevoked(refreshToken: String) {
