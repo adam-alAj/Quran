@@ -2,6 +2,8 @@
 
 Updated: 2026-12-28
 
+The initial investigation tables below preserve the state before final verification. The completion update at the end supersedes earlier `NOT RUN`, `BLOCKED`, and `IN PROGRESS` statuses.
+
 ## Implemented
 
 - Added Prisma models and a PostgreSQL migration for users, profiles, roles, sessions, recovery tokens, append-only audit events, and rate-limit buckets. The migration blocks audit row update/delete/truncate using triggers and revokes those privileges from `PUBLIC`.
@@ -104,3 +106,35 @@ An initial root build without `DATABASE_URL` exited 1 because Prisma 7 requires 
 - D-17 is approved and represented as exactly `ADMIN` and `LEARNER`.
 - D-19 remains pending. The role assignment service rejects assigning an opposite role to an account that already has one, until the owner decides whether a person may hold both.
 - Prompt 05 remains **IN PROGRESS**. Owner-reported local Compose health, SILO CLI round trip, existing-database migration deployment, PostgreSQL health E2E, and backend unit tests passed. Fresh-database migration, backend AWS SDK storage integration, database-backed security/audit/rate-limit checks, role-command and test-only-route acceptance, SMTP, backup/restore, Android Prompt 05 build/tests, and D-19 remain outstanding. No subsequent prompt is started.
+
+## Final completion update — 2026-12-28
+
+### D-19 decision and implementation
+
+The project owner decided that one account can hold exactly one application role: `LEARNER` or `ADMIN`. This cardinality decision is approved in both decision-register copies. Reviewer qualification/evidence standards and rejection workflow remain pending under D-19 for Prompt 10; they do not change Prompt 05's role model or acceptance gate.
+
+Added `20261228010000_single_role_per_user`, an additive unique index on `user_roles.user_id`, and matched it in Prisma. Before applying it to the existing local database, a read-only query found zero accounts with multiple role rows. The migration then applied successfully. The prior applied migration was not edited.
+
+### Final validation table
+
+| Requirement/check | Status | Evidence |
+|---|---|---|
+| Backend/admin build | PASS | `npm.cmd run build` exited 0 with a temporary local `DATABASE_URL`. |
+| Backend/admin lint | PASS | `npm.cmd run lint` exited 0. |
+| Backend/admin typecheck | PASS | `npm.cmd run typecheck` exited 0 with a temporary local `DATABASE_URL`. |
+| Unit tests | PASS | `npm.cmd test`: assessment scope 6/6, backend 9/9, admin 2/2. |
+| Empty-database migration | PASS | Created an isolated database, ran `npm.cmd run db:migrate:deploy --workspace backend`; all three migrations applied, including the single-role migration. The scratch database created for this check was removed. The project owner also reports a fresh-database migration pass. |
+| Existing-database migration | PASS | `npm.cmd run db:migrate:deploy --workspace backend` applied `20261228010000_single_role_per_user` after the duplicate-role preflight returned zero rows. |
+| PostgreSQL E2E | PASS | `npm.cmd run test:e2e --workspace backend`: 2 files, 9 tests passed on an isolated migrated DB. Tests cover health/DB CRUD, one-role enforcement, ADMIN-only test route (ADMIN 200, LEARNER 403), token rotation/reuse revocation, audit update/delete rejection, rate limiting, backend AWS SDK S3 upload/read/signed URL, and SMTP adapter send. |
+| Bootstrap and role CLI | PASS | On an isolated migrated DB, `admin:bootstrap` created the first ADMIN; `admin:role` assigned and removed LEARNER. It rejected assignment of a second role and removal of the last active ADMIN. The scratch database was removed. |
+| Android Prompt 05 verification | PASS — owner-reported | Owner confirmed manual verification. No command transcript or detailed instrumentation output was supplied; this is recorded as owner attestation, not Codex-executed evidence. |
+| Format | PASS | `npm.cmd run format:check` exited 0 after formatting-only normalization of `backend/test/health.e2e-spec.ts`. |
+| Secret scan | PASS | `scripts/secret-scan.ps1`: Gitleaks 8.30.0, 7 commits, approximately 3.10 MB, no leaks, exit 0. A separate Gitleaks directory scan of all 13 changed worktree files also found no leaks (exit 0). |
+| Dependency audit | BLOCKED | `npm.cmd run audit` exited 1 because the registry advisory request to `registry.npmjs.org` failed. |
+| Backup/restore execution | NOT RUN | `infra/scripts/backup.ps1` and `restore.ps1` exist and parsed in the earlier check, but `pg_dump` and `pg_restore` are not installed or on PATH here. No backup/restore success is claimed. This execution is outside the explicit Prompt 05 acceptance test list. |
+| CI configuration | PASS — local syntax only | `.github/workflows/ci.yml` passed Prettier YAML parsing/format validation. `actionlint` is unavailable. No remote GitHub Actions run is claimed. |
+| Whitespace | PASS | `git diff --check` exited 0; Git printed line-ending normalization notices only. |
+
+### Completion decision
+
+Prompt 05 is **PASS**. Every test named in the Prompt 05 testing section passed: expiry/rotation/reuse, deny-by-default guard and permission matrix, audit immutability, empty-database migrations, rate limiting, and storage round trip. The acceptance route/role-command requirement passed on an isolated database. Backup/restore scripts are present; their execution was not an explicit Prompt 05 acceptance test and remains NOT RUN because the PostgreSQL client utilities are unavailable. Dependency audit remains BLOCKED on registry connectivity, and no remote CI result is asserted. No Prompt 06 or later prompt has started.

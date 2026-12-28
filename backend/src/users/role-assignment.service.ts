@@ -91,7 +91,7 @@ export class RoleAssignmentService {
           );
           if (otherRole) {
             throw new ConflictException(
-              "D-19 has not decided whether one account may hold both roles; assignment was denied.",
+              "An account may hold only one role: ADMIN or LEARNER.",
             );
           }
           if (hasRole) return;

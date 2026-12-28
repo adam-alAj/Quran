@@ -4,10 +4,12 @@ Last updated: 2026-12-28
 ## Completed prompts
 | Prompt | Epic | Stories | Gate | Date |
 |---|---|---|---|---|
+| 04 | Environment Remediation & Validation | Environment, security, CI and Android foundation | PASS — owner-confirmed manual gate; evidence and limits are recorded below | 2026-12-28 |
+| 05 | Phase 2: Core Infrastructure | Shared persistence, security, authorization, audit and client foundations | PASS — Prompt 05 acceptance checks completed; evidence below and in the implementation record | 2026-12-28 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-Prompt 04 foundation is implemented and its acceptance gate is **PASS**, based on the project owner's manual verification of all Prompt 04 blocks. Detailed outputs for every manually checked block were not supplied in this documentation update; previously recorded command evidence remains attributed to its original runs. D-10 is approved. D-27 is approved with qualified-review reservations. D-23's software stack is approved with amendments; production infrastructure provider selection, production email provider, and region remain pending. Local services and provider-neutral project skeletons are development-only. D-17 was explicitly approved by the project owner on 2026-12-26 for exactly `ADMIN` and `LEARNER`.
+No prompt is currently in progress. Prompt 04 passed on the owner's manual confirmation, Prompt 05 passed after the validations recorded below, and Prompt 28 Part A passed as a separate engineering gate. Prompt 06 has not started. D-10 is approved. D-27 is approved with qualified-review reservations. D-23's software stack is approved with amendments; production infrastructure provider selection, production email provider, and region remain pending. Local services and provider-neutral project skeletons are development-only. D-17 was explicitly approved by the project owner on 2026-12-26 for exactly `ADMIN` and `LEARNER`.
 
 ## Prompt 04 work completed
 - Added npm workspaces and lockfile; NestJS backend, Prisma schema and initial migration, environment validation, structured request-ID logging, health/readiness routes, OpenAPI setup and API error envelope.
@@ -63,14 +65,34 @@ Prompt 04 is **PASS** based on the project owner's manual verification of all Pr
 
 The read-only DOCX report `docs/decisions/PROMPT_04_SRS_DOCX_COMPARISON.md` lists source/target, all 38 exact paragraph positions and wording, recommendations, and human authorization requirements. D-17 authorizes the two application roles; it does not settle the qualification and review workflow wording. No DOCX was changed.
 
-## Prompt 05 status — IN PROGRESS
+## Prompt 05 status — PASS
 
-Core infrastructure is implemented in the worktree, but its acceptance gate is not passed. Backend/admin build, typecheck, lint, and unit tests passed on 2026-12-27. Backend unit tests: 9 passed across 6 files; admin unit tests: 2 passed across 1 file. Prisma client generation completed. These checks do not verify a live database.
+Prompt 05 acceptance checks passed on 2026-12-28. The project owner confirmed Android Prompt 05 verification and a fresh-database migration test manually. Codex independently created and removed isolated scratch databases, applied all three migrations from empty, and ran the backend PostgreSQL E2E suite. The one-role-per-account part of D-19 is approved and enforced; reviewer qualification and rejection governance remain pending for Prompt 10.
 
-Latest owner-machine evidence (2026-12-28): PostgreSQL, SILO, and Mailpit are reported running and healthy; the SILO CLI upload/read/delete smoke test passed; `npx prisma migrate deploy` recorded both migrations successful on an existing database and the expected nine public tables were verified; `npm run test:e2e` passed 3 PostgreSQL health tests; and `npm test` passed 9 backend unit tests in 6 files. The CLI round trip does not verify the backend AWS SDK adapter, and the migration evidence is not a fresh-database test. These results are owner-reported and were not executable from this Codex environment.
+Current Prompt 05 evidence:
 
-Remaining Prompt 05 blockers: fresh-database migration verification; backend AWS SDK storage round trip; DB-backed token/reuse, rate-limit and audit-immutability integration; role command and test-only protected-route acceptance; SMTP and backup/restore verification; Android Prompt 05 build/test evidence; and D-19. Docker Engine access remains denied from this execution environment, so SILO/container state cannot be independently inspected here. The owner-reported SILO image digest was not independently inspected. Android API 37 is installed, but ADB cannot create its `.android` user directory and the emulator executable is missing. Android `:app:assembleDebug` could not resolve the AGP 9.4.1 legacy-kapt plugin because outbound Maven access failed with `Permission denied: getsockopt`; project script compilation was not reached. Earlier Prompt 04 Android evidence is not counted as Prompt 05 verification.
+| Check | Result |
+|---|---|
+| Backend/admin build, lint, typecheck and unit tests | PASS: root build, lint and typecheck exited 0; 17 tests passed (6 scope, 9 backend, 2 admin). |
+| Empty-database migrations | PASS: all three migrations applied to an isolated new PostgreSQL database, including `20261228010000_single_role_per_user`; database was removed after the check. Owner also reports a fresh-database migration pass. |
+| Existing local database migration | PASS: existing role rows were checked (zero accounts had multiple roles); `npm run db:migrate:deploy --workspace backend` applied the new unique-role migration successfully. |
+| Backend PostgreSQL E2E | PASS: 9 tests across 2 files on an isolated migrated database. Covers health/DB CRUD, S3 SDK round trip and signed URL, SMTP adapter send, audit update/delete rejection, database rate limiting, refresh rotation/reuse, and an ADMIN-only test route (ADMIN 200, LEARNER 403). |
+| Role commands | PASS on an isolated database: bootstrap created the first ADMIN; role CLI assigned and removed LEARNER; a second role and removal of the last active ADMIN were rejected. |
+| Android Prompt 05 verification | PASS — owner-reported manual verification; no command transcript supplied. This is not inferred from Prompt 04 evidence. |
+| Format and whitespace | PASS: Prettier check and `git diff --check` exited 0. `backend/test/health.e2e-spec.ts` received formatting-only normalization. |
+| Secret scan | PASS: Gitleaks 8.30.0 scanned 7 commits / about 3.10 MB; no leaks found. |
+| Dependency audit | BLOCKED: `npm audit` could not reach `registry.npmjs.org`; exited 1. |
+| Backup/restore execution | NOT RUN: scripts exist and parse, but `pg_dump`/`pg_restore` are unavailable in this environment. This execution was not part of the Prompt 05 acceptance test list. |
+| Remote GitHub Actions | NOT RUN: CI YAML passed local Prettier parsing/format validation; no remote workflow result is claimed. |
 
-D-19 remains pending. Assigning a second, different role to an account is denied until the project owner decides whether dual-role accounts are allowed. Backup/restore scripts exist and parse successfully, but `pg_dump`/`pg_restore` are missing from PATH and the scripts were not run. The repository format check also remains blocked by the existing formatting issue in `backend/test/health.e2e-spec.ts`. The detailed Prompt 05 and SILO evidence is in `docs/decisions/PROMPT_05_CORE_INFRASTRUCTURE_IMPLEMENTATION.md`; Compose and storage setup details are in `infra/README.md`.
+No Prompt 06 or subsequent prompt has started. Detailed evidence is in `docs/decisions/PROMPT_05_CORE_INFRASTRUCTURE_IMPLEMENTATION.md`.
 
-Next step: close the listed Prompt 05 integration and Android gaps, verify migrations from an empty database, and obtain the owner decision for D-19. Prompt 05 is not complete; do not start Prompt 06 or Part A of Prompt 28.
+## Prompt 28 Part A (US-039) status — PASS, separate engineering gate
+
+Created pending D-00 decision record `docs/decisions/ADR-000-assessment-scope.md`. The supplied SRS records both the Project Brief requirement and Q27 option D conflict. The original project brief and `answers.docx` are not separately present in `docs/source`; this provenance gap is recorded in the ADR. No owner decision, signer, or date was invented, and D-00 remains PENDING.
+
+Added `scripts/check-assessment-scope.mjs`, tests, npm commands, and a check step to the existing backend/web CI job. With D-00 pending, the default/off flag passes and an enabled flag fails closed. `npm.cmd run test:assessment-scope` passed 6 tests. `npm.cmd run check:assessment-scope` passed with the default disabled flag; the enabled + pending invocation exited 1 as expected. Root `npm.cmd test` passed the scope tests (6), backend tests (9), and admin tests (2). Root build, lint, and typecheck passed with a temporary syntactically valid `DATABASE_URL`. No remote GitHub Actions run was performed or claimed.
+
+Traceability is recorded in `docs/traceability/EVIDENCE.md`: US-039-AC1 is AWAITING DECISION, US-039-AC2 is PASS, and US-039-AC3's procedure is documented but has not been triggered by a decision change. US-038 is left to Part B. Prompt 05 has now passed. Prompt 06 remains unstarted; Part B of Prompt 28 remains conditional on D-00 approval.
+
+Next step: Prompt 06, when authorized. Prompt 05 is complete; Prompt 28 Part A is complete. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19's reviewer qualification/evidence and rejection-workflow decisions remain pending for Prompt 10.
