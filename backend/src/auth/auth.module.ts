@@ -8,11 +8,12 @@ import { PasswordHashService } from "./password-hash.service.js";
 import { SessionTokenService } from "./session-token.service.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
+import { SessionController } from "./session.controller.js";
 import { MailerModule } from "../mailer/mailer.module.js";
 
 @Module({
   imports: [MailerModule],
-  controllers: [AuthController],
+  controllers: [AuthController, SessionController],
   providers: [
     AuthService,
     AuthorizationService,

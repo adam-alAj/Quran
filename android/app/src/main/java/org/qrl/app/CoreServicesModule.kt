@@ -32,7 +32,8 @@ object CoreServicesModule {
         EncryptedTokenStore(PreferenceDataStoreFactory.create { context.preferencesDataStoreFile("qrl_secure.preferences_pb") })
 
     @Provides @Singleton
-    fun apiConfiguration(): ApiConfiguration = ApiConfiguration(BuildConfig.API_BASE_URL)
+    fun apiConfiguration(): ApiConfiguration =
+        ApiConfiguration(BuildConfig.API_BASE_URL, allowDebugLocalhost = BuildConfig.DEBUG)
 
     @Provides @Singleton
     fun retrofit(

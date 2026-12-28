@@ -32,3 +32,7 @@ Thumbs.db
 .DS_Store
 *.swp
 *.swo
+
+
+# Local Android emulator data
+/.android-user/

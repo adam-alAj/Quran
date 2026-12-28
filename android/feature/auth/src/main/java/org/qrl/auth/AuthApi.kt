@@ -2,6 +2,7 @@ package org.qrl.auth
 
 import kotlinx.serialization.Serializable
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.POST
 
 @Serializable
@@ -35,6 +36,9 @@ data class AuthTokenResponse(
 @Serializable
 data class AuthMessageResponse(val message: String)
 
+@Serializable
+data class SessionCheckResponse(val authenticated: Boolean)
+
 interface AuthApi {
     @POST("auth/register")
     suspend fun register(@Body request: RegisterRequest): AuthMessageResponse
@@ -56,4 +60,7 @@ interface AuthApi {
 
     @POST("auth/recovery/confirm")
     suspend fun confirmRecovery(@Body request: RecoveryConfirmRequest): AuthMessageResponse
+
+    @GET("session/current")
+    suspend fun currentSession(): SessionCheckResponse
 }

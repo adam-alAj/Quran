@@ -20,4 +20,30 @@ describe("validateEnvironment", () => {
       LOG_LEVEL: "info",
     });
   });
+
+  it("requires an HTTPS public URL in production for verification and recovery links", () => {
+    const base = {
+      NODE_ENV: "production",
+      DATABASE_URL: "postgresql://qrl:qrl@db.example:5432/qrl",
+      AUTH_ACCESS_TOKEN_SECRET:
+        "test-production-access-secret-at-least-32-bytes",
+      AUTH_REFRESH_TOKEN_PEPPER:
+        "test-production-refresh-pepper-32-bytes-minimum",
+      AUTH_REFRESH_TOKEN_TTL_SECONDS: 2_592_000,
+      CORS_ORIGINS: "https://app.example",
+    };
+    expect(() => validateEnvironment(base)).toThrow(/AUTH_PUBLIC_BASE_URL/);
+    expect(() =>
+      validateEnvironment({
+        ...base,
+        AUTH_PUBLIC_BASE_URL: "http://api.example",
+      }),
+    ).toThrow(/AUTH_PUBLIC_BASE_URL/);
+    expect(
+      validateEnvironment({
+        ...base,
+        AUTH_PUBLIC_BASE_URL: "https://api.example",
+      }),
+    ).toMatchObject({ AUTH_PUBLIC_BASE_URL: "https://api.example" });
+  });
 });

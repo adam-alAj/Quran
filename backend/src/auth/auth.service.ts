@@ -9,9 +9,13 @@ import { createHmac, randomBytes } from "node:crypto";
 import { DatabaseService } from "../database/database.service.js";
 import { MAILER, type Mailer } from "../mailer/mailer.port.js";
 import { PasswordHashService } from "./password-hash.service.js";
-import { SessionTokenService, type TokenPair } from "./session-token.service.js";
+import {
+  SessionTokenService,
+  type TokenPair,
+} from "./session-token.service.js";
 
-const PASSWORD_POLICY = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
+const PASSWORD_POLICY =
+  /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 const VERIFICATION_TTL_MS = 24 * 60 * 60 * 1000;
 const RECOVERY_TTL_MS = 30 * 60 * 1000;
 const GENERIC_RECOVERY_MESSAGE =
@@ -58,11 +62,11 @@ export class AuthService {
 
     const passwordHash = await this.passwords.hash(input.password);
     const rawToken = randomBytes(32).toString("base64url");
-    let createdUser: { id: string; email: string } | undefined;
+    let registration: { email: string; token?: string } | undefined;
     try {
-      createdUser = await this.database.client.$transaction(async (tx) => {
+      registration = await this.database.client.$transaction(async (tx) => {
         const existing = await tx.user.findUnique({ where: { email } });
-        if (existing) return undefined;
+        if (existing) return { email: existing.email };
         const user = await tx.user.create({
           data: {
             email,
@@ -79,14 +83,21 @@ export class AuthService {
             expiresAt: new Date(Date.now() + VERIFICATION_TTL_MS),
           },
         });
-        return user;
+        return { email: user.email, token: rawToken };
       });
     } catch (error) {
       if (!this.isUniqueConflict(error)) throw error;
+      registration = { email };
     }
 
-    if (createdUser) {
-      await this.sendVerification(createdUser.email, rawToken).catch(() => undefined);
+    if (registration?.token) {
+      await this.sendVerification(registration.email, registration.token).catch(
+        () => undefined,
+      );
+    } else if (registration) {
+      await this.sendRegistrationNotice(registration.email).catch(
+        () => undefined,
+      );
     }
     return {
       message:
@@ -102,7 +113,11 @@ export class AuthService {
       const verification = await tx.emailVerificationToken.findUnique({
         where: { tokenHash },
       });
-      if (!verification || verification.usedAt || verification.expiresAt <= now) {
+      if (
+        !verification ||
+        verification.usedAt ||
+        verification.expiresAt <= now
+      ) {
         throw new UnauthorizedException({ code: "INVALID_VERIFICATION_TOKEN" });
       }
       await tx.user.update({
@@ -126,7 +141,9 @@ export class AuthService {
 
   async requestVerification(emailInput: string): Promise<{ message: string }> {
     const email = this.normalizeEmail(emailInput);
-    const user = await this.database.client.user.findUnique({ where: { email } });
+    const user = await this.database.client.user.findUnique({
+      where: { email },
+    });
     if (user && !user.emailVerifiedAt) {
       const rawToken = randomBytes(32).toString("base64url");
       await this.database.client.$transaction(async (tx) => {
@@ -150,7 +167,10 @@ export class AuthService {
     };
   }
 
-  async login(emailInput: string, password: string): Promise<AuthTokenResponse> {
+  async login(
+    emailInput: string,
+    password: string,
+  ): Promise<AuthTokenResponse> {
     const user = await this.database.client.user.findUnique({
       where: { email: this.normalizeEmail(emailInput) },
       include: { roles: true },
@@ -163,7 +183,10 @@ export class AuthService {
     if (!valid || user.status !== "ACTIVE" || user.roles.length === 0) {
       throw new UnauthorizedException({ code: "INVALID_CREDENTIALS" });
     }
-    if (!user.emailVerifiedAt && !user.roles.some(({ role }) => role === "ADMIN")) {
+    if (
+      !user.emailVerifiedAt &&
+      !user.roles.some(({ role }) => role === "ADMIN")
+    ) {
       throw new UnauthorizedException({ code: "INVALID_CREDENTIALS" });
     }
     return this.toResponse(await this.sessions.createSession(user.id));
@@ -179,7 +202,9 @@ export class AuthService {
 
   async requestRecovery(emailInput: string): Promise<{ message: string }> {
     const email = this.normalizeEmail(emailInput);
-    const user = await this.database.client.user.findUnique({ where: { email } });
+    const user = await this.database.client.user.findUnique({
+      where: { email },
+    });
     if (user?.status === "ACTIVE" && user.emailVerifiedAt) {
       const rawToken = randomBytes(32).toString("base64url");
       await this.database.client.$transaction(async (tx) => {
@@ -207,7 +232,9 @@ export class AuthService {
     const now = new Date();
     await this.database.client.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT "id" FROM "recovery_tokens" WHERE "token_hash" = ${tokenHash} FOR UPDATE`;
-      const recovery = await tx.recoveryToken.findUnique({ where: { tokenHash } });
+      const recovery = await tx.recoveryToken.findUnique({
+        where: { tokenHash },
+      });
       if (!recovery || recovery.usedAt || recovery.expiresAt <= now) {
         throw new UnauthorizedException({ code: "INVALID_RECOVERY_TOKEN" });
       }
@@ -220,7 +247,11 @@ export class AuthService {
         data: { usedAt: now },
       });
       await tx.recoveryToken.updateMany({
-        where: { userId: recovery.userId, id: { not: recovery.id }, usedAt: null },
+        where: {
+          userId: recovery.userId,
+          id: { not: recovery.id },
+          usedAt: null,
+        },
         data: { usedAt: now },
       });
       await tx.session.updateMany({
@@ -234,8 +265,16 @@ export class AuthService {
     const link = `${this.publicBaseUrl}/api/v1/auth/verify-email?token=${encodeURIComponent(token)}`;
     await this.mailer.send({
       to: email,
-      subject: "Verify your QRL account",
-      text: `Open this link to verify your email address: ${link}`,
+      subject: "تأكيد حساب منصة تعلّم التلاوة",
+      text: `افتح الرابط التالي لتأكيد بريدك الإلكتروني: ${link}`,
+    });
+  }
+
+  private async sendRegistrationNotice(email: string): Promise<void> {
+    await this.mailer.send({
+      to: email,
+      subject: "طلب إنشاء حساب في منصة تعلّم التلاوة",
+      text: "وصلنا طلب لإنشاء حساب بهذا البريد الإلكتروني. إذا كان لديك حساب بالفعل، يمكنك تسجيل الدخول إلى التطبيق.",
     });
   }
 
@@ -243,8 +282,8 @@ export class AuthService {
     const link = `${this.publicBaseUrl}/api/v1/auth/recovery?token=${encodeURIComponent(token)}`;
     await this.mailer.send({
       to: email,
-      subject: "Reset your QRL password",
-      text: `Open this link within 30 minutes to reset your password: ${link}`,
+      subject: "استعادة حساب منصة تعلّم التلاوة",
+      text: `افتح الرابط خلال 30 دقيقة لإعادة تعيين كلمة المرور: ${link}`,
     });
   }
 

@@ -111,12 +111,43 @@ jobs:
     # Keep the emulator job on the runner image with known reliable emulator boot.
     runs-on: ubuntu-22.04
     timeout-minutes: 90
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: qrl
+          POSTGRES_PASSWORD: qrl-local-only
+          POSTGRES_DB: qrl_android_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U qrl -d qrl_android_ci"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.29.2
+        ports:
+          - 1025:1025
+          - 8025:8025
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://qrl:qrl-local-only@localhost:5432/qrl_android_ci?schema=public
+      AUTH_PUBLIC_BASE_URL: http://localhost:3000
+      AUTH_ACCESS_TOKEN_TTL_SECONDS: 5
+      MAILPIT_SMTP_HOST: 127.0.0.1
+      MAILPIT_SMTP_PORT: 1025
+      MAIL_FROM: no-reply@example.com
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
       - uses: android-actions/setup-android@v4
         with:
           cmdline-tools-version: 15859902
@@ -137,9 +168,30 @@ jobs:
           sdkmanager "platforms;android-37.0" "build-tools;36.0.0" platform-tools emulator
           "system-images;android-37.0;google_apis;x86_64"
       - uses: gradle/actions/setup-gradle@v6
+      - name: Install backend dependencies and apply isolated CI migrations
+        run: |
+          npm ci
+          npm run db:generate
+          npm run db:migrate:deploy
+          npm run build --workspace backend
+      - name: Start backend and verify readiness
+        run: |
+          set -euo pipefail
+          npm run start:prod --workspace backend >"$RUNNER_TEMP/qrl-backend.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/qrl-backend.pid"
+          for attempt in {1..60}; do
+            if curl --fail --silent http://127.0.0.1:3000/api/v1/health/ready >/dev/null; then
+              echo 'Backend readiness passed.'
+              exit 0
+            fi
+            sleep 2
+          done
+          echo 'Backend did not become ready.'
+          tail -n 200 "$RUNNER_TEMP/qrl-backend.log" || true
+          exit 1
       - name: Android build and static checks
         working-directory: android
-        run: ./gradlew clean :app:testDebugUnitTest :app:assembleDebug ktlintCheck detekt
+        run: ./gradlew clean :feature:auth:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug ktlintCheck detekt
       - name: Android RTL instrumented smoke test
         timeout-minutes: 50
         working-directory: android
@@ -263,10 +315,65 @@ jobs:
           echo "CPU acceleration: $emulator_accel_mode"
           tail -n 80 "$emulator_log"
           echo "$emulator_serial booted; starting instrumentation tests."
+          adb -s "$emulator_serial" reverse tcp:3000 tcp:3000
+          adb -s "$emulator_serial" reverse tcp:8025 tcp:8025
+          adb -s "$emulator_serial" reverse --list
           adb -s "$emulator_serial" shell settings put global window_animation_scale 0.0
           adb -s "$emulator_serial" shell settings put global transition_animation_scale 0.0
           adb -s "$emulator_serial" shell settings put global animator_duration_scale 0.0
-          ./gradlew :app:connectedDebugAndroidTest
+          run_android_tests() {
+            if ! "$@"; then
+              echo '--- ADB status after Android test failure ---'
+              adb devices -l || true
+              echo '--- emulator process ---'
+              ps -p "$emulator_pid" -o pid,stat,etime,args || true
+              echo '--- device properties ---'
+              adb -s "$emulator_serial" shell getprop || true
+              echo '--- emulator logcat ---'
+              timeout 20 adb -s "$emulator_serial" logcat -b all -d -t 1200 || true
+              echo '--- emulator startup log ---'
+              tail -n 300 "$emulator_log" || true
+              return 1
+            fi
+          }
+
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.AuthBackendE2ETest
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.RtlSmokeTest
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.SessionPersistenceSeedTest
+          adb -s "$emulator_serial" shell am force-stop org.qrl.app.debug
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.SessionPersistenceRestoreTest
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.SessionRevokedSeedTest
+          adb -s "$emulator_serial" shell am force-stop org.qrl.app.debug
+          run_android_tests ./gradlew :app:connectedDebugAndroidTest \
+            -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/ \
+            -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true \
+            -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.SessionRevokedRestoreTest
+      - name: Upload Android auth diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-auth-${{ github.run_id }}
+          if-no-files-found: warn
+          path: |
+            ${{ runner.temp }}/qrl-backend.log
+            ${{ runner.temp }}/android-emulator.log
+            android/app/build/outputs/androidTest-results/connected/debug/**
+            android/app/build/reports/androidTests/connected/debug/**
 
   secret-scan:
     runs-on: ubuntu-latest

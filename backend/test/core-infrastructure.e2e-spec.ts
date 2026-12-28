@@ -18,6 +18,7 @@ import {
   type StorageAdapter,
 } from "../src/storage/storage.port.js";
 import { LocalSmtpMailerAdapter } from "../src/mailer/local-smtp-mailer.adapter.js";
+import { MAILER, type OutgoingMail } from "../src/mailer/mailer.port.js";
 import {
   requirePermission,
   ROUTE_ACTION,
@@ -33,7 +34,7 @@ class TestOnlyAdminController {
   }
 }
 
-describe("Prompt 05 PostgreSQL and local adapter integration", () => {
+describe("PostgreSQL and local adapter integration", () => {
   let app: INestApplication;
   let moduleRef: TestingModule;
   let database: DatabaseService;
@@ -44,6 +45,7 @@ describe("Prompt 05 PostgreSQL and local adapter integration", () => {
   let adminId: string;
   let learnerId: string;
   const userIds: string[] = [];
+  const sentMail: OutgoingMail[] = [];
 
   beforeAll(async () => {
     process.env.NODE_ENV = "test";
@@ -52,10 +54,16 @@ describe("Prompt 05 PostgreSQL and local adapter integration", () => {
     process.env.MAILPIT_SMTP_HOST = "127.0.0.1";
     process.env.MAILPIT_SMTP_PORT = "1025";
     process.env.MAIL_FROM = "no-reply@example.com";
-    moduleRef = await Test.createTestingModule({
+    const builder = Test.createTestingModule({
       imports: [AppModule, AuthModule],
       controllers: [TestOnlyAdminController],
-    }).compile();
+    });
+    builder.overrideProvider(MAILER).useValue({
+      send: async (message: OutgoingMail) => {
+        sentMail.push(message);
+      },
+    });
+    moduleRef = await builder.compile();
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix("api/v1");
     await app.init();
@@ -78,6 +86,7 @@ describe("Prompt 05 PostgreSQL and local adapter integration", () => {
       data: {
         email: `p05-learner-${randomUUID()}@qrl.test`,
         passwordHash: "test-hash-not-used",
+        emailVerifiedAt: new Date(),
       },
     });
     learnerId = learner.id;
@@ -93,6 +102,9 @@ describe("Prompt 05 PostgreSQL and local adapter integration", () => {
   afterAll(async () => {
     if (database) {
       await database.client.user.deleteMany({ where: { id: { in: userIds } } });
+      await database.client.user.deleteMany({
+        where: { email: { startsWith: "p06-", endsWith: "@qrl.test" } },
+      });
     }
     await app?.close();
   });
@@ -125,6 +137,216 @@ describe("Prompt 05 PostgreSQL and local adapter integration", () => {
     await expect(
       tokens.authenticateAccessToken(rotated.accessToken),
     ).rejects.toThrow();
+  });
+
+  it("registers, verifies email, signs in, recovers, resets, and revokes sessions", async () => {
+    const http = request(app.getHttpServer());
+    const email = `p06-${randomUUID()}@qrl.test`;
+    const initialPassword = "StrongPass1!";
+    const resetPassword = "DifferentPass2!";
+
+    const firstRegistration = await http
+      .post("/api/v1/auth/register")
+      .send({
+        fullName: "Synthetic Test Learner",
+        email: ` ${email.toUpperCase()} `,
+        password: initialPassword,
+        confirmPassword: initialPassword,
+      })
+      .expect(202);
+    expect(sentMail).toHaveLength(1);
+    expect(sentMail[0]?.text).toContain("/api/v1/auth/verify-email?token=");
+    const expiredVerification =
+      await database.client.emailVerificationToken.findFirstOrThrow({
+        where: { user: { email } },
+      });
+    await database.client.emailVerificationToken.update({
+      where: { id: expiredVerification.id },
+      data: { expiresAt: new Date(Date.now() - 1_000) },
+    });
+    const expiredVerificationLink =
+      sentMail[0]?.text.match(/https?:\/\/\S+/)?.[0];
+    const expiredVerificationToken = expiredVerificationLink
+      ? new URL(expiredVerificationLink).searchParams.get("token")
+      : null;
+    await http
+      .get("/api/v1/auth/verify-email")
+      .query({ token: expiredVerificationToken })
+      .expect(401);
+    await http
+      .post("/api/v1/auth/verification/request")
+      .send({ email })
+      .expect(202);
+    const verificationLink = sentMail.at(-1)?.text.match(/https?:\/\/\S+/)?.[0];
+    const verificationToken = verificationLink
+      ? new URL(verificationLink).searchParams.get("token")
+      : null;
+    expect(verificationToken).toBeTruthy();
+    await http
+      .get("/api/v1/auth/verify-email")
+      .query({ token: verificationToken })
+      .expect(200);
+    await http
+      .get("/api/v1/auth/verify-email")
+      .query({ token: verificationToken })
+      .expect(401);
+    await http
+      .post("/api/v1/auth/verification/request")
+      .send({ email: `missing-${randomUUID()}@qrl.test` })
+      .expect(202);
+
+    const login = await http
+      .post("/api/v1/auth/login")
+      .send({ email, password: initialPassword })
+      .expect(201);
+    const priorAccessToken = login.body.accessToken as string;
+    expect(login.body.refreshToken).toBeTruthy();
+    await http.get("/api/v1/session/current").expect(401);
+    await http
+      .get("/api/v1/session/current")
+      .set("Authorization", `Bearer ${priorAccessToken}`)
+      .expect(200, { authenticated: true });
+    const rotated = await http
+      .post("/api/v1/auth/refresh")
+      .send({ token: login.body.refreshToken })
+      .expect(201);
+    expect(rotated.body.refreshToken).not.toBe(login.body.refreshToken);
+    await http
+      .post("/api/v1/auth/refresh")
+      .send({ token: login.body.refreshToken })
+      .expect(401);
+    await expect(
+      tokens.authenticateAccessToken(rotated.body.accessToken),
+    ).rejects.toThrow();
+    const invalidKnown = await http
+      .post("/api/v1/auth/login")
+      .send({ email, password: "incorrect" })
+      .expect(401);
+    const invalidUnknown = await http
+      .post("/api/v1/auth/login")
+      .send({
+        email: `missing-${randomUUID()}@qrl.test`,
+        password: "incorrect",
+      })
+      .expect(401);
+    expect(invalidKnown.body.code).toBe(invalidUnknown.body.code);
+    expect(invalidKnown.body.message).toBe(invalidUnknown.body.message);
+
+    const unknownRecovery = await http
+      .post("/api/v1/auth/recovery/request")
+      .send({ email: `missing-${randomUUID()}@qrl.test` })
+      .expect(202);
+    const knownRecovery = await http
+      .post("/api/v1/auth/recovery/request")
+      .send({ email })
+      .expect(202);
+    expect(knownRecovery.body).toEqual(unknownRecovery.body);
+    const staleRecoveryMessage = sentMail.at(-1)?.text ?? "";
+    const staleRecoveryLink = staleRecoveryMessage.match(/https?:\/\/\S+/)?.[0];
+    const staleRecoveryToken = staleRecoveryLink
+      ? new URL(staleRecoveryLink).searchParams.get("token")
+      : null;
+    await http
+      .post("/api/v1/auth/recovery/request")
+      .send({ email })
+      .expect(202);
+    const recoveryMessage = sentMail.at(-1)?.text ?? "";
+    const recoveryLink = recoveryMessage.match(/https?:\/\/\S+/)?.[0];
+    const recoveryToken = recoveryLink
+      ? new URL(recoveryLink).searchParams.get("token")
+      : null;
+    expect(recoveryToken).toBeTruthy();
+    const user = await database.client.user.findUniqueOrThrow({
+      where: { email },
+    });
+    const currentRecovery =
+      await database.client.recoveryToken.findFirstOrThrow({
+        where: { userId: user.id, usedAt: null },
+        orderBy: { createdAt: "desc" },
+      });
+    await database.client.recoveryToken.update({
+      where: { id: currentRecovery.id },
+      data: { expiresAt: new Date(Date.now() - 1_000) },
+    });
+    await http
+      .post("/api/v1/auth/recovery/confirm")
+      .send({ token: recoveryToken, password: resetPassword })
+      .expect(401);
+    await http
+      .post("/api/v1/auth/recovery/request")
+      .send({ email })
+      .expect(202);
+    const validRecoveryMessage = sentMail.at(-1)?.text ?? "";
+    const validRecoveryLink = validRecoveryMessage.match(/https?:\/\/\S+/)?.[0];
+    const validRecoveryToken = validRecoveryLink
+      ? new URL(validRecoveryLink).searchParams.get("token")
+      : null;
+    await http
+      .post("/api/v1/auth/recovery/confirm")
+      .send({ token: staleRecoveryToken, password: resetPassword })
+      .expect(401);
+    const recoveryPage = await http
+      .get("/api/v1/auth/recovery")
+      .query({ token: validRecoveryToken })
+      .expect(200);
+    expect(recoveryPage.text).toContain('name="confirmPassword"');
+    expect(recoveryPage.text).toContain("/api/v1/auth/recovery/confirm-form");
+    await http
+      .post("/api/v1/auth/recovery/confirm-form")
+      .type("form")
+      .send({
+        token: validRecoveryToken,
+        password: resetPassword,
+        confirmPassword: `${resetPassword}mismatch`,
+      })
+      .expect(400);
+    await http
+      .post("/api/v1/auth/recovery/confirm-form")
+      .type("form")
+      .send({
+        token: validRecoveryToken,
+        password: resetPassword,
+        confirmPassword: resetPassword,
+      })
+      .expect(200);
+    await http
+      .post("/api/v1/auth/recovery/confirm")
+      .send({ token: validRecoveryToken, password: resetPassword })
+      .expect(401);
+    await expect(
+      tokens.authenticateAccessToken(priorAccessToken),
+    ).rejects.toThrow();
+    const resetLogin = await http
+      .post("/api/v1/auth/login")
+      .send({ email, password: resetPassword })
+      .expect(201);
+    await http
+      .post("/api/v1/auth/logout")
+      .send({ token: resetLogin.body.refreshToken })
+      .expect(204);
+    await expect(
+      tokens.authenticateAccessToken(resetLogin.body.accessToken),
+    ).rejects.toThrow();
+
+    const duplicate = await http
+      .post("/api/v1/auth/register")
+      .send({
+        fullName: "Synthetic Test Learner",
+        email,
+        password: initialPassword,
+        confirmPassword: initialPassword,
+      })
+      .expect(202);
+    expect(duplicate.body).toEqual(firstRegistration.body);
+    await http
+      .post("/api/v1/auth/register")
+      .send({
+        fullName: "Synthetic Test Learner",
+        email: `weak-${randomUUID()}@qrl.test`,
+        password: "weak",
+        confirmPassword: "weak",
+      })
+      .expect(400);
   });
 
   it("keeps audit rows append-only for the application database role", async () => {

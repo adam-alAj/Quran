@@ -40,6 +40,8 @@ API readiness: `http://localhost:3000/api/v1/health/ready`
 OpenAPI UI: `http://localhost:3000/api/v1/docs`  
 Admin: `http://localhost:5173` (Arabic RTL)
 
+Registration sends an email verification link. In local development, open the Mailpit inbox at `http://localhost:8025`, follow the verification link, then sign in from the Android app. Account recovery uses a single-use link that expires after 30 minutes; requesting another invalidates the previous link.
+
 `DATABASE_URL` must be set. The backend validates configuration and exits on an invalid/missing value. Copy `.env.example` to `.env` for the documented local defaults.
 
 ## Quality commands

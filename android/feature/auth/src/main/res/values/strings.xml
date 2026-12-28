@@ -9,4 +9,19 @@
     <string name="auth_recover">استعادة الحساب</string>
     <string name="auth_sign_out">تسجيل الخروج</string>
     <string name="auth_signed_in">تم تسجيل الدخول.</string>
+    <string name="auth_resend_verification">إعادة إرسال رسالة التأكيد</string>
+    <string name="auth_login_success">تم تسجيل الدخول بنجاح.</string>
+    <string name="auth_register_sent">إذا كان البريد صالحاً للتسجيل، فستصلك رسالة لتأكيده.</string>
+    <string name="auth_recovery_sent">إذا كان البريد مسجلاً، فستصلك تعليمات استعادة الحساب.</string>
+    <string name="auth_verification_sent">إذا كان الحساب يحتاج إلى تأكيد، فستصلك رسالة جديدة.</string>
+    <string name="auth_invalid_email">أدخل بريداً إلكترونياً صحيحاً.</string>
+    <string name="auth_invalid_name">يجب ألا يتجاوز الاسم 120 حرفاً.</string>
+    <string name="auth_required_password">أدخل كلمة المرور.</string>
+    <string name="auth_required_name">أدخل الاسم الكامل.</string>
+    <string name="auth_password_policy">كلمة المرور تحتاج 8 أحرف على الأقل، وحرفاً كبيراً وصغيراً ورقماً ورمزاً خاصاً.</string>
+    <string name="auth_password_mismatch">تأكيد كلمة المرور غير مطابق.</string>
+    <string name="auth_offline">يلزم الاتصال بالإنترنت لإتمام هذه العملية.</string>
+    <string name="auth_invalid_credentials">تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور أو أكد بريدك أولاً.</string>
+    <string name="auth_rate_limited">محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.</string>
+    <string name="auth_generic_error">حدث خطأ. حاول مرة أخرى.</string>
 </resources>

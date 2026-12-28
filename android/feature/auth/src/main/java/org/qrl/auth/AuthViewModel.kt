@@ -10,7 +10,27 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
-enum class AuthMode { LOGIN, REGISTER, RECOVERY }
+enum class AuthMode { LOGIN, REGISTER, RECOVERY, VERIFY }
+
+private const val MAX_EMAIL_LENGTH = 320
+private const val MAX_NAME_LENGTH = 120
+
+enum class AuthMessage(val resourceId: Int) {
+    LOGIN_SUCCESS(R.string.auth_login_success),
+    REGISTER_SENT(R.string.auth_register_sent),
+    RECOVERY_SENT(R.string.auth_recovery_sent),
+    VERIFICATION_SENT(R.string.auth_verification_sent),
+    INVALID_EMAIL(R.string.auth_invalid_email),
+    INVALID_NAME(R.string.auth_invalid_name),
+    REQUIRED_PASSWORD(R.string.auth_required_password),
+    REQUIRED_NAME(R.string.auth_required_name),
+    PASSWORD_POLICY(R.string.auth_password_policy),
+    PASSWORD_MISMATCH(R.string.auth_password_mismatch),
+    OFFLINE(R.string.auth_offline),
+    INVALID_CREDENTIALS(R.string.auth_invalid_credentials),
+    RATE_LIMITED(R.string.auth_rate_limited),
+    GENERIC_ERROR(R.string.auth_generic_error),
+}
 
 data class AuthUiState(
     val mode: AuthMode = AuthMode.LOGIN,
@@ -19,7 +39,7 @@ data class AuthUiState(
     val password: String = "",
     val confirmPassword: String = "",
     val isWorking: Boolean = false,
-    val message: String? = null,
+    val message: AuthMessage? = null,
 )
 
 @HiltViewModel
@@ -35,15 +55,25 @@ class AuthViewModel @Inject constructor(
         it.copy(mode = mode, message = null, password = "", confirmPassword = "")
     }
 
-    fun updateFullName(value: String) = mutableState.update { it.copy(fullName = value, message = null) }
-    fun updateEmail(value: String) = mutableState.update { it.copy(email = value, message = null) }
-    fun updatePassword(value: String) = mutableState.update { it.copy(password = value, message = null) }
-    fun updateConfirmation(value: String) = mutableState.update { it.copy(confirmPassword = value, message = null) }
+    fun updateFullName(value: String) = mutableState.update {
+        it.copy(fullName = value, message = null)
+    }
+
+    fun updateEmail(value: String) = mutableState.update {
+        it.copy(email = value, message = null)
+    }
+
+    fun updatePassword(value: String) = mutableState.update {
+        it.copy(password = value, message = null)
+    }
+
+    fun updateConfirmation(value: String) = mutableState.update {
+        it.copy(confirmPassword = value, message = null)
+    }
 
     fun submit() {
         val current = state.value
-        val validation = validate(current)
-        if (validation != null) {
+        validate(current)?.let { validation ->
             mutableState.update { it.copy(message = validation) }
             return
         }
@@ -53,54 +83,83 @@ class AuthViewModel @Inject constructor(
                 when (current.mode) {
                     AuthMode.LOGIN -> {
                         repository.login(current.email, current.password)
-                        "تم تسجيل الدخول بنجاح."
+                        AuthMessage.LOGIN_SUCCESS
                     }
-                    AuthMode.REGISTER -> repository.register(
-                        current.fullName,
-                        current.email,
-                        current.password,
-                        current.confirmPassword,
-                    ).let { "إذا كان البريد صالحاً للتسجيل، فستصلك رسالة لتأكيده." }
+                    AuthMode.REGISTER -> {
+                        repository.register(
+                            current.fullName,
+                            current.email,
+                            current.password,
+                            current.confirmPassword,
+                        )
+                        AuthMessage.REGISTER_SENT
+                    }
                     AuthMode.RECOVERY -> {
                         repository.requestRecovery(current.email)
-                        "إذا كان البريد مسجلاً، فستصلك تعليمات استعادة الحساب."
+                        AuthMessage.RECOVERY_SENT
+                    }
+                    AuthMode.VERIFY -> {
+                        repository.requestVerification(current.email)
+                        AuthMessage.VERIFICATION_SENT
                     }
                 }
-            }.getOrElse { authFailureMessage(it) }
-            mutableState.update { it.copy(isWorking = false, message = message) }
+            }.getOrElse(::authFailureMessage)
+            mutableState.update {
+                it.copy(
+                    isWorking = false,
+                    message = message,
+                    password = if (
+                        message == AuthMessage.LOGIN_SUCCESS ||
+                        message == AuthMessage.REGISTER_SENT
+                    ) {
+                        ""
+                    } else {
+                        it.password
+                    },
+                    confirmPassword = if (message == AuthMessage.REGISTER_SENT) {
+                        ""
+                    } else {
+                        it.confirmPassword
+                    },
+                )
+            }
         }
     }
 
     fun signOut() {
+        mutableState.value = AuthUiState()
         viewModelScope.launch { repository.signOut() }
     }
 
-    private fun validate(value: AuthUiState): String? {
-        if (!EMAIL_PATTERN.matches(value.email.trim())) return "أدخل بريداً إلكترونياً صحيحاً."
+    private fun validate(value: AuthUiState): AuthMessage? {
+        if (value.email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.matches(value.email.trim())) {
+            return AuthMessage.INVALID_EMAIL
+        }
         return when (value.mode) {
-            AuthMode.LOGIN -> if (value.password.isBlank()) "أدخل كلمة المرور." else null
-            AuthMode.RECOVERY -> null
+            AuthMode.LOGIN -> if (value.password.isBlank()) AuthMessage.REQUIRED_PASSWORD else null
+            AuthMode.RECOVERY, AuthMode.VERIFY -> null
             AuthMode.REGISTER -> when {
-                value.fullName.isBlank() -> "أدخل الاسم الكامل."
-                !PASSWORD_PATTERN.matches(value.password) ->
-                    "كلمة المرور تحتاج 8 أحرف على الأقل، وحرفاً كبيراً وصغيراً ورقماً ورمزاً خاصاً."
-                value.confirmPassword != value.password -> "تأكيد كلمة المرور غير مطابق."
+                value.fullName.isBlank() -> AuthMessage.REQUIRED_NAME
+                value.fullName.length > MAX_NAME_LENGTH -> AuthMessage.INVALID_NAME
+                !RegistrationPasswordPolicy.isValid(value.password) -> AuthMessage.PASSWORD_POLICY
+                !RegistrationPasswordPolicy.confirmationMatches(value.password, value.confirmPassword) ->
+                    AuthMessage.PASSWORD_MISMATCH
                 else -> null
             }
         }
     }
 
-    private fun authFailureMessage(error: Throwable): String = when ((error as? AuthFailure)?.code) {
-        "OFFLINE", "NETWORK_ERROR" -> "يلزم الاتصال بالإنترنت لإتمام هذه العملية."
-        "INVALID_CREDENTIALS", "UNAUTHENTICATED" -> "تعذر تسجيل الدخول. تحقق من البريد وكلمة المرور أو أكد بريدك أولاً."
-        "PASSWORD_POLICY_VIOLATION" -> "كلمة المرور لا تحقق الشروط المطلوبة."
-        "PASSWORD_CONFIRMATION_MISMATCH" -> "تأكيد كلمة المرور غير مطابق."
-        "RATE_LIMITED" -> "محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة."
-        else -> "حدث خطأ. حاول مرة أخرى."
-    }
+    private fun authFailureMessage(error: Throwable): AuthMessage =
+        when ((error as? AuthFailure)?.code) {
+            "OFFLINE", "NETWORK_ERROR" -> AuthMessage.OFFLINE
+            "INVALID_CREDENTIALS", "UNAUTHENTICATED" -> AuthMessage.INVALID_CREDENTIALS
+            "PASSWORD_POLICY_VIOLATION" -> AuthMessage.PASSWORD_POLICY
+            "PASSWORD_CONFIRMATION_MISMATCH" -> AuthMessage.PASSWORD_MISMATCH
+            "RATE_LIMITED" -> AuthMessage.RATE_LIMITED
+            else -> AuthMessage.GENERIC_ERROR
+        }
 
     private companion object {
         val EMAIL_PATTERN = Regex("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
-        val PASSWORD_PATTERN = Regex("^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z0-9]).{8,128}$")
     }
 }

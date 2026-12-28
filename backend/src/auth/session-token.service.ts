@@ -61,7 +61,8 @@ export class SessionTokenService {
       !user ||
       user.status !== "ACTIVE" ||
       user.roles.length === 0 ||
-      (!user.emailVerifiedAt && !user.roles.some(({ role }) => role === "ADMIN"))
+      (!user.emailVerifiedAt &&
+        !user.roles.some(({ role }) => role === "ADMIN"))
     ) {
       throw new UnauthorizedException();
     }
@@ -126,17 +127,17 @@ export class SessionTokenService {
           });
           return { kind: "expired" };
         }
-          if (
-            prior.user.status !== "ACTIVE" ||
-            prior.user.roles.length === 0 ||
-            (!prior.user.emailVerifiedAt &&
-              !prior.user.roles.some(({ role }) => role === "ADMIN"))
-          ) {
-            await tx.session.updateMany({
+        if (
+          prior.user.status !== "ACTIVE" ||
+          prior.user.roles.length === 0 ||
+          (!prior.user.emailVerifiedAt &&
+            !prior.user.roles.some(({ role }) => role === "ADMIN"))
+        ) {
+          await tx.session.updateMany({
             where: { familyId: prior.familyId, revokedAt: null },
             data: { revokedAt: now },
-            });
-            return { kind: "disabled" };
+          });
+          return { kind: "disabled" };
         }
 
         await tx.session.create({

@@ -4,16 +4,25 @@ import java.io.IOException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.retry
+import kotlinx.coroutines.launch
 import org.qrl.network.ApiErrorMapper
 import org.qrl.network.ConnectivityMonitor
 import retrofit2.HttpException
 import javax.inject.Inject
 import javax.inject.Singleton
 
-class AuthFailure(val code: String) : Exception(code)
+private const val REVOCATION_RETRY_DELAY_MS = 5_000L
+private const val UNAUTHENTICATED_STATUS = 401
+private const val FORBIDDEN_STATUS = 403
+
+class AuthFailure(val code: String, cause: Throwable? = null) : Exception(code, cause)
 
 @Singleton
 class AuthRepository @Inject constructor(
@@ -25,12 +34,20 @@ class AuthRepository @Inject constructor(
 
     init {
         revocationScope.launch {
-            sessions.pendingRevocations.collect { pending ->
+            combine(sessions.pendingRevocations, connectivity.isOnline) { pending, online ->
+                if (online) pending else emptySet()
+            }.onEach { pending ->
                 pending.forEach { refreshToken ->
-                    runCatching { api.logout(TokenRequest(refreshToken)) }
-                        .onSuccess { sessions.markRevocationComplete(refreshToken) }
+                    revokePendingSession(refreshToken)
                 }
-            }
+            }.retry { error ->
+                if (error is CancellationException) throw error
+                val retryable = error is IOException || error is HttpException
+                if (retryable) {
+                    delay(REVOCATION_RETRY_DELAY_MS)
+                }
+                retryable
+            }.collect { }
         }
     }
 
@@ -62,6 +79,29 @@ class AuthRepository @Inject constructor(
         call { api.requestVerification(EmailRequest(email)) }
     }
 
+    suspend fun restoreSession(): Boolean {
+        val current = sessions.currentTokens()
+        if (current == null) {
+            sessions.markSignedOut()
+            return false
+        }
+        return try {
+            val rotated = api.refresh(TokenRequest(current.refreshToken))
+            sessions.saveRefreshed(rotated)
+            true
+        } catch (error: HttpException) {
+            if (error.code() == UNAUTHENTICATED_STATUS || error.code() == FORBIDDEN_STATUS) {
+                sessions.clearInvalidSession()
+            } else {
+                sessions.markSignedOut()
+            }
+            false
+        } catch (_: IOException) {
+            sessions.markSignedOut()
+            false
+        }
+    }
+
     suspend fun refresh(): Boolean {
         val current = sessions.currentTokens() ?: return false
         return runCatching {
@@ -75,6 +115,11 @@ class AuthRepository @Inject constructor(
         sessions.endSession()
     }
 
+    private suspend fun revokePendingSession(refreshToken: String) {
+        api.logout(TokenRequest(refreshToken))
+        sessions.markRevocationComplete(refreshToken)
+    }
+
     private suspend fun requireOnline() {
         if (!connectivity.isOnline.first()) throw AuthFailure("OFFLINE")
     }
@@ -82,8 +127,11 @@ class AuthRepository @Inject constructor(
     private suspend fun <T> call(operation: suspend () -> T): T = try {
         operation()
     } catch (error: HttpException) {
-        throw AuthFailure(ApiErrorMapper.map(error.code(), error.response()?.errorBody()?.string()).code)
+        throw AuthFailure(
+            ApiErrorMapper.map(error.code(), error.response()?.errorBody()?.string()).code,
+            error,
+        )
     } catch (error: IOException) {
-        throw AuthFailure("NETWORK_ERROR")
+        throw AuthFailure("NETWORK_ERROR", error)
     }
 }

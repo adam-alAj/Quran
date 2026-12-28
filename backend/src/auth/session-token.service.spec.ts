@@ -4,7 +4,12 @@ import { SessionTokenService } from "./session-token.service.js";
 
 function createFixture(accessTtl = 60) {
   const sessions = new Map<string, Record<string, unknown>>();
-  const user = { id: "user-1", status: "ACTIVE", roles: [{ role: "LEARNER" }] };
+  const user = {
+    id: "user-1",
+    status: "ACTIVE",
+    emailVerifiedAt: new Date(),
+    roles: [{ role: "LEARNER" }],
+  };
   const tx = {
     $queryRaw: async () => [],
     session: {

@@ -31,6 +31,9 @@ import org.qrl.datastore.EncryptedTokenStore
 import org.qrl.datastore.TokenBundle
 
 private const val CALL_TIMEOUT_SECONDS = 30L
+private const val MAX_AUTHENTICATOR_ATTEMPTS = 2
+private const val UNAUTHORIZED_STATUS = 401
+private const val FORBIDDEN_STATUS = 403
 
 data class ApiError(
     val code: String,
@@ -98,9 +101,21 @@ private class TokenRefreshAuthenticator(
     private val configuration: ApiConfiguration,
     private val tokenStore: EncryptedTokenStore,
 ) : Authenticator {
-    override fun authenticate(route: Route?, response: Response): Request? {
-        if (responseCount(response) >= 2 || response.request.url.encodedPath.contains("/auth/")) return null
-        val current = runBlocking(Dispatchers.IO) { tokenStore.tokens.first() } ?: return null
+    @Synchronized
+    override fun authenticate(route: Route?, response: Response): Request? =
+        if (shouldStopRetrying(response)) {
+            null
+        } else {
+            runBlocking(Dispatchers.IO) { tokenStore.tokens.first() }?.let { current ->
+                rotateAndRetry(response.request, current)
+            }
+        }
+
+    private fun shouldStopRetrying(response: Response): Boolean =
+        responseCount(response) >= MAX_AUTHENTICATOR_ATTEMPTS ||
+            response.request.url.encodedPath.contains("/auth/")
+
+    private fun rotateAndRetry(request: Request, current: TokenBundle): Request? {
         val requestBody = JSONObject().put("token", current.refreshToken)
             .toString().toRequestBody("application/json; charset=utf-8".toMediaTypeOrNull())
         val refreshRequest = Request.Builder()
@@ -112,11 +127,16 @@ private class TokenRefreshAuthenticator(
             .build()
             .newCall(refreshRequest)
             .execute()
-        if (!refreshResponse.isSuccessful) {
+        return if (refreshResponse.isSuccessful) {
+            createRetryRequest(request, refreshResponse.body.string())
+        } else {
+            clearExpiredTokens(refreshResponse.code)
             refreshResponse.close()
-            return null
+            null
         }
-        val body = refreshResponse.body?.string() ?: return null
+    }
+
+    private fun createRetryRequest(request: Request, body: String): Request? {
         val data = JSONObject(body)
         val accessToken = data.optString("accessToken")
         val refreshToken = data.optString("refreshToken")
@@ -124,11 +144,17 @@ private class TokenRefreshAuthenticator(
         runBlocking(Dispatchers.IO) {
             tokenStore.save(TokenBundle(accessToken, refreshToken))
         }
-        return response.request.newBuilder().header("Authorization", "Bearer $accessToken").build()
+        return request.newBuilder().header("Authorization", "Bearer $accessToken").build()
+    }
+
+    private fun clearExpiredTokens(statusCode: Int) {
+        if (statusCode == UNAUTHORIZED_STATUS || statusCode == FORBIDDEN_STATUS) {
+            runBlocking(Dispatchers.IO) { tokenStore.clearTokens() }
+        }
     }
 
     private fun responseCount(response: Response): Int {
-        var result = 1
+        var result = MAX_AUTHENTICATOR_ATTEMPTS - 1
         var prior = response.priorResponse
         while (prior != null) {
             result += 1

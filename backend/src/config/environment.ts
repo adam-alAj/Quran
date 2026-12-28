@@ -27,9 +27,15 @@ const schema = Joi.object({
     }),
   AUTH_ISSUER: Joi.string().min(1).default("qrl-api"),
   AUTH_AUDIENCE: Joi.string().min(1).default("qrl-clients"),
-  AUTH_PUBLIC_BASE_URL: Joi.string()
-    .uri({ scheme: ["http", "https"] })
-    .default("http://localhost:3000"),
+  AUTH_PUBLIC_BASE_URL: Joi.string().when("NODE_ENV", {
+    is: "production",
+    then: Joi.string()
+      .uri({ scheme: ["https"] })
+      .required(),
+    otherwise: Joi.string()
+      .uri({ scheme: ["http", "https"] })
+      .default("http://localhost:3000"),
+  }),
   AUTH_ACCESS_TOKEN_TTL_SECONDS: Joi.number()
     .integer()
     .min(1)

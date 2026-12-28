@@ -9,7 +9,7 @@ Last updated: 2026-12-28
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-No prompt is currently in progress. Prompt 04 passed on the owner's manual confirmation, Prompt 05 passed after the validations recorded below, and Prompt 28 Part A passed as a separate engineering gate. Prompt 06 has not started. D-10 is approved. D-27 is approved with qualified-review reservations. D-23's software stack is approved with amendments; production infrastructure provider selection, production email provider, and region remain pending. Local services and provider-neutral project skeletons are development-only. D-17 was explicitly approved by the project owner on 2026-12-26 for exactly `ADMIN` and `LEARNER`.
+Prompt 06 is in progress. Backend auth endpoints, Android auth flow, and integration coverage are implemented. Android API 37 emulator instrumentation now passes end to end against the local backend for registration, verification, sign-in, rejected credentials, recovery, refresh-token rotation, and logout revocation. Password policy tests pass. Android session restoration after process death and automatic Authenticator refresh-on-401 remain unverified; GitHub Actions has not run and lacks the real-backend fixture for this test. D-01 and D-02 are approved. Prompt 04 and Prompt 05 passed, and Prompt 28 Part A passed as a separate engineering gate. D-10 is approved. D-27 is approved with qualified-review reservations. D-23's software stack is approved with amendments; production infrastructure provider selection, production email provider, and region remain pending. Local services and provider-neutral project skeletons are development-only. D-17 was explicitly approved by the project owner on 2026-12-26 for exactly `ADMIN` and `LEARNER`.
 
 ## Prompt 04 work completed
 - Added npm workspaces and lockfile; NestJS backend, Prisma schema and initial migration, environment validation, structured request-ID logging, health/readiness routes, OpenAPI setup and API error envelope.
@@ -59,7 +59,7 @@ The project owner has since manually verified all Prompt 04 blocks. The environm
 - U-003 assessment dependency cycle resolved on 2026-12-26: removed the unsupported US-034 â†’ US-038 prerequisite and retained US-034 â†’ US-036 â†’ US-038. Assessment scope still requires the owner decision under OI-01/OQ-015. See `U_003_DEPENDENCY_INVESTIGATION.md`.
 - SRS Â§13's 30-day schedule is a proposal; OI-20 flags it as unvalidated. No schedule commitment is made.
 
-## Next step
+## Prompt 04 completion note
 
 Prompt 04 is **PASS** based on the project owner's manual verification of all Prompt 04 blocks. This documentation update ran no validation commands. Keep D-19 qualification/evidence/rejection and self-review wording pending, and do not synchronize the SRS until authorized wording is available. No specific remote GitHub Actions run result is claimed here.
 
@@ -85,7 +85,7 @@ Current Prompt 05 evidence:
 | Backup/restore execution | NOT RUN: scripts exist and parse, but `pg_dump`/`pg_restore` are unavailable in this environment. This execution was not part of the Prompt 05 acceptance test list. |
 | CI workflow after infrastructure/SDK fixes | PASS — local YAML syntax/format only; remote GitHub Actions NOT RUN. |
 
-No Prompt 06 or subsequent prompt has started. Detailed evidence is in `docs/decisions/PROMPT_05_CORE_INFRASTRUCTURE_IMPLEMENTATION.md`.
+Prompt 06 started after Prompt 05 and Prompt 28 Part A. Detailed Prompt 05 evidence is in `docs/decisions/PROMPT_05_CORE_INFRASTRUCTURE_IMPLEMENTATION.md`.
 
 ## Prompt 28 Part A (US-039) status — PASS, separate engineering gate
 
@@ -93,6 +93,34 @@ Created pending D-00 decision record `docs/decisions/ADR-000-assessment-scope.md
 
 Added `scripts/check-assessment-scope.mjs`, tests, npm commands, and a check step to the existing backend/web CI job. With D-00 pending, the default/off flag passes and an enabled flag fails closed. `npm.cmd run test:assessment-scope` passed 6 tests. `npm.cmd run check:assessment-scope` passed with the default disabled flag; the enabled + pending invocation exited 1 as expected. Root `npm.cmd test` passed the scope tests (6), backend tests (9), and admin tests (2). Root build, lint, and typecheck passed with a temporary syntactically valid `DATABASE_URL`. No remote GitHub Actions run was performed or claimed.
 
-Traceability is recorded in `docs/traceability/EVIDENCE.md`: US-039-AC1 is AWAITING DECISION, US-039-AC2 is PASS, and US-039-AC3's procedure is documented but has not been triggered by a decision change. US-038 is left to Part B. Prompt 05 has now passed. Prompt 06 remains unstarted; Part B of Prompt 28 remains conditional on D-00 approval.
+Traceability is recorded in `docs/traceability/EVIDENCE.md`: US-039-AC1 is AWAITING DECISION, US-039-AC2 is PASS, and US-039-AC3's procedure is documented but has not been triggered by a decision change. US-038 is left to Part B. Prompt 05 has passed and Prompt 06 is in progress; Part B of Prompt 28 remains conditional on D-00 approval.
 
-Next step: Prompt 06, when authorized. Prompt 05 is complete; Prompt 28 Part A is complete. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19's reviewer qualification/evidence and rejection-workflow decisions remain pending for Prompt 10.
+## Prompt 06 status — IN PROGRESS
+
+Implemented registration with normalized unique email, Argon2id password validation, email verification, sign-in, rotating refresh sessions with reuse detection, logout, password recovery, single-use recovery tokens, session revocation on password reset, Android encrypted token storage, auth UI, refresh-and-retry, and signed-out routing. Android session-end listeners clear Room data. Local verification and recovery email pages are Arabic and RTL. D-01/D-02 are approved and recorded in the decision register.
+
+| Check | Result |
+|---|---|
+| Root build | PASS with temporary valid local `DATABASE_URL`; backend and admin web built. |
+| Root typecheck and lint | PASS. |
+| Root unit tests | PASS: 6 scope, 10 backend, 2 admin tests. |
+| Backend PostgreSQL e2e | PASS: 10 tests across 2 files, including registration, verification expiry/reuse, login enumeration parity, refresh rotation/reuse, recovery request parity, invalidated/expired/reused recovery links, password reset, and logout revocation. |
+| Existing local database migration | PASS: `20261228020000_authentication` applied to the existing `qrl` database. A fresh database was not created for this prompt. |
+| Format and whitespace | PASS: Prettier check and `git diff --check` exited 0. |
+| Android clean | PASS: `.\gradlew.bat clean` completed successfully with Gradle 9.6.0 and `GRADLE_USER_HOME=C:\Users\HP\.gradle`. |
+| Android debug assemble | PASS: `:app:assembleDebug` completed successfully after the Kotlin fixes recorded in the diagnosis. |
+| Android auth unit tests | PASS: `:feature:auth:testDebugUnitTest` ran 7 tests; all passed (valid sample, short password, each missing character class, and confirmation mismatch). `:app:testDebugUnitTest` remains `NO-SOURCE`. |
+| Android ktlint | PASS: `ktlintCheck` completed successfully. |
+| Android detekt | PASS: `detekt` completed successfully. |
+| Android instrumentation source compilation | PASS: `:app:compileDebugAndroidTestKotlin` completed successfully; compiler reported an existing deprecated Compose test API warning. |
+| Emulator startup | PASS locally: API 37 `qrl-api37` booted as `emulator-5554`; `adb devices -l` showed it as `device`; `sys.boot_completed=1`. `emulator -accel-check` reported `WHPX(10.0.26300) is installed and usable`. |
+| Android connected instrumentation | PASS: final `:app:connectedDebugAndroidTest -Pqrl.apiBaseUrl=http://127.0.0.1:3000/api/v1/`; 2 tests, 0 failures/errors/skips. RTL smoke passed (1.850 s); real-backend auth journey passed (14.649 s). |
+| Android runtime auth journey | PASS for exercised flows: UI registration, unverified sign-in rejection, email verification, wrong-password rejection, valid sign-in, app repository refresh rotation, old refresh rejection, sign-out and server revocation, recovery request/confirmation, recovered-password sign-in, session token/state check, and second sign-out/revocation. |
+| GitHub hosted emulator | NOT RUN: workflow checks `/dev/kvm` dynamically and chooses KVM acceleration when accessible, otherwise the existing TCG fallback. Hosted runner KVM availability was not observed in an actual workflow execution. |
+| Remote GitHub Actions | NOT RUN. |
+
+Acceptance evidence is in `docs/traceability/EVIDENCE.md`, with Gradle diagnosis and emulator/test diagnostics in `docs/decisions/ANDROID_GRADLE_RESOLUTION_DIAGNOSIS.md`. US-002-AC4 remains deferred to Prompt 22; US-003-AC3 remains deferred to Prompt 17. Prompt 06 remains IN PROGRESS because automatic authenticator refresh-on-401 and process-death session restoration are not covered by this runtime test, and the connected-backend scenario is not yet wired into GitHub Actions. The D-01 mandatory email verification rule means the learner verifies email and then signs in before entering the authenticated learner area.
+
+## Next execution step
+
+Prompt: `implementation-prompts/06_EP-01_registration_authentication.md`. Next task: add process-restart session persistence and automatic 401-triggered refresh coverage, then wire the backend/Mailpit fixture into CI and rerun the Android workflow. Prompt 05 and Prompt 28 Part A are complete. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10.

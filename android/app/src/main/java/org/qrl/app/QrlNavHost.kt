@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
+import androidx.compose.ui.platform.testTag
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.qrl.auth.AuthScreen
@@ -30,8 +31,8 @@ fun QrlNavHost() {
         },
     ) {
         when (session) {
-            SessionState.SignedIn -> Column(modifier = Modifier.fillMaxSize()) {
-                TextButton(onClick = authViewModel::signOut) {
+            SessionState.SignedIn -> Column(modifier = Modifier.fillMaxSize().testTag("authenticated-home")) {
+                TextButton(onClick = authViewModel::signOut, modifier = Modifier.testTag("auth-sign-out")) {
                     Text(stringResource(org.qrl.auth.R.string.auth_sign_out))
                 }
                 CurriculumHomeScreen()
