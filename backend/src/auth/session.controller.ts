@@ -14,7 +14,10 @@ export class SessionController {
   @SetMetadata(ROUTE_ACTION_KEY, ROUTE_ACTION.LEARNER_ME_ACCESS)
   @ApiBearerAuth()
   @ApiOkResponse({
-    schema: { type: "object", properties: { authenticated: { type: "boolean" } } },
+    schema: {
+      type: "object",
+      properties: { authenticated: { type: "boolean" } },
+    },
   })
   current() {
     return { authenticated: true };
