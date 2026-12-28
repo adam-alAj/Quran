@@ -110,7 +110,7 @@ jobs:
   android:
     # Keep the emulator job on the runner image with known reliable emulator boot.
     runs-on: ubuntu-22.04
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -120,6 +120,17 @@ jobs:
       - uses: android-actions/setup-android@v4
         with:
           cmdline-tools-version: 15859902
+      - name: Enable KVM access when provided by the runner
+        run: |
+          if [ -e /dev/kvm ]; then
+            echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
+              | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
+            sudo udevadm control --reload-rules || true
+            sudo udevadm trigger --name-match=kvm || true
+            ls -l /dev/kvm || true
+          else
+            echo 'No /dev/kvm device is exposed by this runner; TCG fallback will be used.'
+          fi
       - name: Install Android API 37 platform and build tools
         # API 37.0 is the SDK package name; app compileSdk remains API 37.
         run: >-
@@ -130,7 +141,7 @@ jobs:
         working-directory: android
         run: ./gradlew clean :app:testDebugUnitTest :app:assembleDebug ktlintCheck detekt
       - name: Android RTL instrumented smoke test
-        timeout-minutes: 25
+        timeout-minutes: 50
         working-directory: android
         shell: bash
         run: |
@@ -138,6 +149,8 @@ jobs:
           avd_name=qrl-api37
           emulator_serial=emulator-5554
           system_image='system-images;android-37.0;google_apis;x86_64'
+          boot_timeout_seconds=900
+          boot_attempts=$((boot_timeout_seconds / 2))
           avd_home="$RUNNER_TEMP/android-avd"
           emulator_log="$RUNNER_TEMP/android-emulator.log"
           export ANDROID_AVD_HOME="$avd_home"
@@ -150,16 +163,29 @@ jobs:
 
           emulator_accel=()
           if [ -r /dev/kvm ] && [ -w /dev/kvm ]; then
+            emulator_accel=(-accel on)
+            emulator_accel_mode=KVM
+            unset ANDROID_I_WANT_MY_TCG || true
             echo 'Using KVM hardware acceleration.'
           else
-            echo 'KVM is unavailable; disabling emulator hardware acceleration.'
             emulator_accel=(-accel off)
+            emulator_accel_mode=TCG
+            export ANDROID_I_WANT_MY_TCG=yes
+            echo 'KVM is unavailable; explicitly enabling supported TCG software CPU emulation.'
+            echo "ANDROID_I_WANT_MY_TCG=$ANDROID_I_WANT_MY_TCG"
+          fi
+          if [ ! -r /dev/kvm ] || [ ! -w /dev/kvm ]; then
+            echo 'KVM access check failed; selected TCG fallback.'
+          else
+            echo 'KVM read/write access verified; selected hardware acceleration.'
           fi
 
           "$ANDROID_HOME/emulator/emulator" \
             -avd "$avd_name" \
             -port 5554 \
             "${emulator_accel[@]}" \
+            -cores 2 \
+            -memory 2048 \
             -no-window \
             -gpu swiftshader_indirect \
             -no-snapshot \
@@ -170,17 +196,20 @@ jobs:
           emulator_pid=$!
 
           diagnose_emulator() {
+            echo "--- selected CPU acceleration: $emulator_accel_mode ---"
+            if [ -e /dev/kvm ]; then
+              ls -l /dev/kvm || true
+              test -r /dev/kvm && test -w /dev/kvm && echo 'KVM is accessible' || echo 'KVM is not accessible'
+            else
+              echo 'No /dev/kvm device is available.'
+            fi
+            echo "ANDROID_I_WANT_MY_TCG=${ANDROID_I_WANT_MY_TCG:-unset}"
             echo '--- ADB devices ---'
             adb devices -l || true
             echo '--- emulator process ---'
             ps -p "$emulator_pid" -o pid,stat,etime,args || true
             echo '--- installed SDK packages ---'
             sdkmanager --list_installed | grep -E 'platforms;android-37\.0|system-images;android-37\.0;google_apis;x86_64|platform-tools|emulator' || true
-            if [ -e /dev/kvm ]; then
-              ls -l /dev/kvm
-            else
-              echo 'No /dev/kvm device is available; emulator will use software CPU emulation.'
-            fi
             echo '--- API 37 system image files ---'
             ls -la "$ANDROID_HOME/system-images/android-37.0/google_apis/x86_64" || true
             echo '--- AVD config ---'
@@ -199,7 +228,7 @@ jobs:
           trap stop_emulator EXIT
 
           booted=false
-          for attempt in $(seq 1 150); do
+          for attempt in $(seq 1 "$boot_attempts"); do
             if ! kill -0 "$emulator_pid" 2>/dev/null; then
               echo 'Emulator process exited before ADB reported a device.'
               diagnose_emulator
@@ -216,18 +245,23 @@ jobs:
             fi
 
             if [ $((attempt % 15)) -eq 0 ]; then
-              echo "Waiting for $emulator_serial (attempt $attempt/150; ADB state: ${device_state:-not registered})."
+              echo "Waiting for $emulator_serial (attempt $attempt/$boot_attempts; ADB state: ${device_state:-not registered})."
               adb devices -l || true
             fi
             sleep 2
           done
 
           if [ "$booted" != true ]; then
-            echo "Emulator did not boot within 300 seconds."
+            echo "Emulator did not boot within $boot_timeout_seconds seconds."
             diagnose_emulator
             exit 1
           fi
 
+          echo '--- emulator and ADB status before instrumentation tests ---'
+          adb devices -l
+          ps -p "$emulator_pid" -o pid,stat,etime,args
+          echo "CPU acceleration: $emulator_accel_mode"
+          tail -n 80 "$emulator_log"
           echo "$emulator_serial booted; starting instrumentation tests."
           adb -s "$emulator_serial" shell settings put global window_animation_scale 0.0
           adb -s "$emulator_serial" shell settings put global transition_animation_scale 0.0
