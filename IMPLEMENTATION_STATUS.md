@@ -83,7 +83,7 @@ Current Prompt 05 evidence:
 | Secret scan | PASS: Gitleaks 8.30.0 scanned 7 commits / about 3.10 MB; no leaks found. |
 | Dependency audit | BLOCKED: `npm audit` could not reach `registry.npmjs.org`; exited 1. |
 | Backup/restore execution | NOT RUN: scripts exist and parse, but `pg_dump`/`pg_restore` are unavailable in this environment. This execution was not part of the Prompt 05 acceptance test list. |
-| Remote GitHub Actions | NOT RUN: CI YAML passed local Prettier parsing/format validation; no remote workflow result is claimed. |
+| CI workflow after infrastructure/SDK fixes | PASS — local YAML syntax/format only; remote GitHub Actions NOT RUN. |
 
 No Prompt 06 or subsequent prompt has started. Detailed evidence is in `docs/decisions/PROMPT_05_CORE_INFRASTRUCTURE_IMPLEMENTATION.md`.
 

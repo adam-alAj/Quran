@@ -98,6 +98,7 @@ Use the data model, API paths, permission names and error format of file 01. Loc
 
 **Rules**
 
+
 1. You are the primary implementation owner; work directly in the repository.
 2. Inspect before changing. Never assume it is empty. Do not rewrite working code without written justification.
 3. Implement only approved scope. No mock data in production paths. No TODO placeholders for required behaviour.

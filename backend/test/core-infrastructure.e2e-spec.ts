@@ -51,7 +51,7 @@ describe("Prompt 05 PostgreSQL and local adapter integration", () => {
       "postgresql://qrl:qrl-local-only@localhost:5432/qrl?schema=public";
     process.env.MAILPIT_SMTP_HOST = "127.0.0.1";
     process.env.MAILPIT_SMTP_PORT = "1025";
-    process.env.MAIL_FROM = "no-reply@qrl.local";
+    process.env.MAIL_FROM = "no-reply@example.com";
     moduleRef = await Test.createTestingModule({
       imports: [AppModule, AuthModule],
       controllers: [TestOnlyAdminController],
@@ -171,7 +171,7 @@ describe("Prompt 05 PostgreSQL and local adapter integration", () => {
       new ConfigService({
         MAILPIT_SMTP_HOST: "127.0.0.1",
         MAILPIT_SMTP_PORT: 1025,
-        MAIL_FROM: "no-reply@qrl.local",
+        MAIL_FROM: "no-reply@example.com",
       }),
     );
     try {
