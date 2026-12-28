@@ -34,5 +34,5 @@ Thumbs.db
 *.swo
 
 
-# Local Android emulator data
+# Local Android emulator data.
 /.android-user/
