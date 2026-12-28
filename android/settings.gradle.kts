@@ -17,10 +17,27 @@ dependencyResolutionManagement {
 rootProject.name = "qrl-android"
 include(":app")
 include(":core:model", ":core:network", ":core:database", ":core:datastore", ":core:designsystem", ":core:audio")
-include(":feature:auth", ":feature:profile", ":feature:curriculum", ":feature:lesson", ":feature:downloads", ":feature:progress", ":feature:favorites", ":feature:dictionary", ":feature:ads")
+include(
+    ":feature:auth",
+    ":feature:profile",
+    ":feature:curriculum",
+    ":feature:lesson",
+    ":feature:downloads",
+    ":feature:progress",
+    ":feature:favorites",
+    ":feature:dictionary",
+    ":feature:ads",
+)
 
 listOf(
-    ":core:model", ":core:audio",
-    ":feature:auth", ":feature:profile", ":feature:lesson",
-    ":feature:downloads", ":feature:progress", ":feature:favorites", ":feature:dictionary", ":feature:ads",
+    ":core:model",
+    ":core:audio",
+    ":feature:auth",
+    ":feature:profile",
+    ":feature:lesson",
+    ":feature:downloads",
+    ":feature:progress",
+    ":feature:favorites",
+    ":feature:dictionary",
+    ":feature:ads",
 ).forEach { project(it).buildFileName = "../../android-library.gradle.kts" }
