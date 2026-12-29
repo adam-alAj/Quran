@@ -1,15 +1,23 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { App } from "./App";
+import type { AdminApi } from "./admin-api";
 import { AsyncState } from "./components/AsyncState";
 
+const emptyApi: AdminApi = {
+  restore: vi.fn().mockResolvedValue(null),
+  login: vi.fn(),
+  currentSession: vi.fn(),
+  logout: vi.fn(),
+};
+
 describe("Arabic RTL application shell", () => {
-  it("renders the admin shell in an RTL document", () => {
-    const { container } = render(<App />);
+  it("renders the sign-in shell in an RTL document", async () => {
+    const { container } = render(<App api={emptyApi} />);
     expect(container.querySelector("main")).toHaveAttribute("dir", "rtl");
     expect(container.querySelector("main")).toHaveAttribute("lang", "ar");
     expect(
-      screen.getByRole("heading", { name: "مساحة الإدارة" }),
+      await screen.findByRole("heading", { name: "تسجيل دخول الإدارة" }),
     ).toBeInTheDocument();
   });
 

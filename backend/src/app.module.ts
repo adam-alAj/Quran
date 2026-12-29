@@ -12,6 +12,7 @@ import { RateLimitGuard } from "./security/rate-limit.guard.js";
 import { StorageModule } from "./storage/storage.module.js";
 import { MailerModule } from "./mailer/mailer.module.js";
 import { HealthModule } from "./health/health.module.js";
+import { AdminModule } from "./admin/admin.module.js";
 import { validateEnvironment } from "./config/environment.js";
 
 @Module({
@@ -47,6 +48,7 @@ import { validateEnvironment } from "./config/environment.js";
     StorageModule,
     MailerModule,
     HealthModule,
+    AdminModule,
   ],
   providers: [
     { provide: APP_GUARD, useExisting: AuthGuard },

@@ -11,7 +11,25 @@ import { HttpExceptionFilter } from "./common/http-exception.filter.js";
 async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule, { bufferLogs: true });
   app.useLogger(app.get(Logger));
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          baseUri: ["'self'"],
+          fontSrc: ["'self'", "data:"],
+          formAction: ["'self'"],
+          frameAncestors: ["'none'"],
+          imgSrc: ["'self'", "data:"],
+          objectSrc: ["'none'"],
+          scriptSrc: ["'self'"],
+          styleSrc: ["'self'", "'unsafe-inline'"],
+          upgradeInsecureRequests: null,
+        },
+      },
+      referrerPolicy: { policy: "no-referrer" },
+    }),
+  );
   app.use(urlencoded({ extended: false, limit: "8kb" }));
   app.setGlobalPrefix("api/v1");
   const allowedOrigins = (process.env.CORS_ORIGINS ?? "http://localhost:5173")
@@ -25,7 +43,12 @@ async function bootstrap(): Promise<void> {
     ) =>
       callback(null, origin === undefined || allowedOrigins.includes(origin)),
     credentials: true,
-    allowedHeaders: ["Authorization", "Content-Type", "X-Request-Id"],
+    allowedHeaders: [
+      "Authorization",
+      "Content-Type",
+      "X-Request-Id",
+      "X-CSRF-Token",
+    ],
     exposedHeaders: ["X-Request-Id"],
   };
   app.enableCors(corsOptions);

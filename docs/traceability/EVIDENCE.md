@@ -1,4 +1,4 @@
-﻿# Acceptance Evidence
+# Acceptance Evidence
 
 ## Prompt 28 Part A — US-039 assessment scope
 
@@ -139,3 +139,28 @@ Android device verification on 2026-12-30: `adb devices -l` returned `RF8N92WGFR
 The first instrumented run failed 3/3 because `createAndroidComposeRule<MainActivity>()` attempted to set content after `MainActivity` had already done so. Switching to `createComposeRule()` made the settings tests pass. The empty-profile test then exposed a missing test tag on its supporting text, followed by a viewport/semantics assertion issue at 2× font. The supporting text now has the criterion tag, and the test scrolls the display-name field into view and asserts the supporting text in the unmerged tree. Final command: `$env:GRADLE_USER_HOME='C:\Users\HP\.gradle'; $env:ANDROID_USER_HOME='C:\Users\HP\.android'; .\gradlew.bat :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.ProfileScreenTest' --console=plain` — **PASS, 3 tests, 0 failures, 0 errors, 0 skipped**. All prior device-unavailable and failing-run records are superseded by this successful execution.
 
 Prompt 07 acceptance gate: **PASS (2026-12-30)**. All six criteria have passing evidence; backend PostgreSQL E2E is 12/12 and the three Prompt 07 Compose tests passed on the connected device.
+
+## Prompt 08 — EP-17 CMS access (2026-12-30)
+
+| Criterion | Implementation | Verification / evidence | Result |
+|---|---|---|---|
+| US-050-AC1 | Arabic RTL admin sign-in and workspace in `admin-web/src/App.tsx`; API client in `admin-web/src/admin-api.ts`; `GET /api/v1/admin/session` returns ADMIN role and effective actions. | Playwright staff sign-in opens the admin workspace. PostgreSQL E2E signs in ADMIN and checks the session permissions. | PASS |
+| US-050-AC2 | Global `AuthGuard` requires route action metadata and rejects undeclared protected routes; `/admin/session` requires `ADMIN_CONTENT_ACCESS`; web login denies LEARNER and revokes the attempted session. | PostgreSQL E2E enumerates every registered `/api/v1/admin` route and checks anonymous and LEARNER denial. Playwright checks learner sign-in denial. | PASS |
+| US-050-AC3 | Web refresh token is HttpOnly, SameSite=Strict, scoped to `/api/v1/auth/web`; CSRF uses a signed double-submit token. The browser prompts for credentials when protected access and refresh both expire. | Playwright expired-session re-auth dialog. PostgreSQL E2E validates CSRF rejection, refresh rotation, no refresh token in JSON, and logout revocation. | PASS |
+
+### Prompt 08 verification record
+
+| Command/check | Result |
+|---|---|
+| `npm.cmd run build` with temporary local `DATABASE_URL` | PASS — backend and admin web production builds. |
+| `npm.cmd run lint` | PASS — backend and admin web. |
+| `npm.cmd run typecheck` with temporary local `DATABASE_URL` | PASS — backend and admin web. |
+| `npm.cmd test` | PASS — 6 assessment-scope, 16 backend, and 2 admin unit tests. |
+| `npm.cmd run test:e2e --workspace backend` with local PostgreSQL | PASS — 2 files, 13 tests, including CSRF, admin login/denial, refresh rotation, logout, and route enumeration. |
+| `npm.cmd run test:e2e --workspace admin-web` | PASS — 4 Chromium tests (RTL shell, staff sign-in, learner denial, expired-session re-authentication). |
+| `npm.cmd run format:check` | PASS — all checked backend and admin-web files formatted. |
+| Database migration | None required; no schema changes. Existing PostgreSQL data and volumes were preserved. |
+| OpenAPI | Admin session and web auth contracts are included through Nest Swagger decorators; this repository generates OpenAPI dynamically and has no committed OpenAPI artifact. |
+| Environment | No new configuration variables; `.env.example` remains applicable. |
+
+Prompt 08 is **PASS** based on executed local build, lint, type check, unit tests, PostgreSQL E2E, and Playwright results. D-17 is APPROVED and defines exactly `ADMIN` and `LEARNER`.

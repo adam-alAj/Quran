@@ -89,17 +89,17 @@ Also required: at least one test tagged with each criterion ID (or recorded manu
 
 ## I. Acceptance Gate
 
-- [ ] Every story’s criteria pass, except listed deferrals.
-- [ ] Inherited criteria are closed.
-- [ ] Full build, lint, type check and tests pass.
-- [ ] Required decisions are recorded as APPROVED.
-- [ ] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
+- [x] Every story’s criteria pass, except listed deferrals.
+- [x] Inherited criteria are closed.
+- [x] Full build, lint, type check and tests pass.
+- [x] Required decisions are recorded as APPROVED.
+- [x] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
 
 | Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
 |---|---|---|---|
-| US-050-AC1 | | | |
-| US-050-AC2 | | | |
-| US-050-AC3 | | | |
+| US-050-AC1 | `admin-web/src/App.tsx`, `admin-web/src/admin-api.ts`, `backend/src/admin/admin-session.controller.ts` | `npm.cmd run test:e2e --workspace admin-web`; PostgreSQL E2E admin session test | PASS |
+| US-050-AC2 | `backend/src/auth/auth.guard.ts`, `backend/src/admin/admin-session.controller.ts`, `backend/src/auth/web-auth.controller.ts` | Auto-enumerated PostgreSQL E2E checks for anonymous and LEARNER against every registered `/admin` route; Playwright learner denial | PASS |
+| US-050-AC3 | `admin-web/src/App.tsx`, `admin-web/src/admin-api.ts`, `backend/src/auth/web-auth.controller.ts` | Playwright expired-session re-authentication; PostgreSQL E2E refresh rotation and logout revocation | PASS |
 
 ## J. Completion Report
 

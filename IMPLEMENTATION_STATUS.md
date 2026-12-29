@@ -8,10 +8,25 @@ Last updated: 2026-12-30
 | 05 | Phase 2: Core Infrastructure | Shared persistence, security, authorization, audit and client foundations | PASS — Prompt 05 acceptance checks completed; evidence below and in the implementation record | 2026-12-28 |
 | 06 | EP-01: Registration and Authentication | US-001, US-002, US-003, US-004 | PASS — project-owner-confirmed manual verification of remaining acceptance items and final gate | 2026-12-29 |
 | 07 | EP-02: User Profile and Preferences | US-005, US-006 | PASS — all six criteria passed; PostgreSQL E2E 12/12 and Compose instrumentation 3/3 on SM-A217F API 31 | 2026-12-30 |
+| 08 | EP-17: Content Management System | US-050 | PASS — protected ADMIN web access, cookie/CSRF session flow, and acceptance tests passed | 2026-12-30 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-No prompt is in progress. Prompt 07 passed its acceptance gate on 2026-12-30. D-03 and D-04 are APPROVED; all six US-005/US-006 criteria have passing evidence. Prompt 08 has not been started.
+No prompt is in progress. Prompt 08 passed its acceptance gate on 2026-12-30. D-17 is APPROVED (exactly ADMIN and LEARNER).
+## Prompt 08 verification results (2026-12-30)
+
+| Check | Result |
+|---|---|
+| `npm.cmd run build` | PASS — backend and admin web production builds. |
+| `npm.cmd run lint` | PASS — backend and admin web. |
+| `npm.cmd run typecheck` | PASS — backend and admin web, with temporary local `DATABASE_URL`. |
+| `npm.cmd test` | PASS — 6 assessment-scope, 16 backend, 2 admin unit tests. |
+| `npm.cmd run test:e2e --workspace backend` | PASS — 2 files, 13 PostgreSQL E2E tests. |
+| `npm.cmd run test:e2e --workspace admin-web` | PASS — 4 Chromium Playwright tests. |
+| `npm.cmd run format:check` | PASS. |
+| Database changes | None; no schema migration needed. |
+
+Detailed Prompt 08 criterion evidence is in `docs/traceability/EVIDENCE.md` and the completed table in `implementation-prompts/08_EP-17_cms_access.md`.
 ## Prompt 04 work completed
 - Added npm workspaces and lockfile; NestJS backend, Prisma schema and initial migration, environment validation, structured request-ID logging, health/readiness routes, OpenAPI setup and API error envelope.
 - Added React/Vite Arabic RTL admin shell, shared loading/empty/offline/error states, Vitest render coverage and Playwright RTL smoke test.
@@ -138,7 +153,7 @@ Acceptance evidence is in `docs/traceability/EVIDENCE.md`, with historical Gradl
 
 ## Next execution step
 
-Prompt: implementation-prompts/08_EP-17_cms_access.md. Next task: begin Prompt 08 preflight when authorized; no Prompt 08 files or implementation were changed in this session. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10.
+Prompt: implementation-prompts/09_EP-18_content_authoring.md. Prompt 08 is PASS; do not begin Prompt 09 until the user requests it. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10.
 
 ## Prompt 07 implementation checkpoint (2026-12-29)
 

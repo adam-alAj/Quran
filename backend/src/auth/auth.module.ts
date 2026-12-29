@@ -9,11 +9,12 @@ import { SessionTokenService } from "./session-token.service.js";
 import { AuthController } from "./auth.controller.js";
 import { AuthService } from "./auth.service.js";
 import { SessionController } from "./session.controller.js";
+import { WebAuthController } from "./web-auth.controller.js";
 import { MailerModule } from "../mailer/mailer.module.js";
 
 @Module({
   imports: [MailerModule],
-  controllers: [AuthController, SessionController],
+  controllers: [AuthController, SessionController, WebAuthController],
   providers: [
     AuthService,
     AuthorizationService,

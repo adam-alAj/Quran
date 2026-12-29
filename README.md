@@ -42,6 +42,8 @@ Admin: `http://localhost:5173` (Arabic RTL)
 
 Registration sends an email verification link. In local development, open the Mailpit inbox at `http://localhost:8025`, follow the verification link, then sign in from the Android app. Account recovery uses a single-use link that expires after 30 minutes; requesting another invalidates the previous link.
 
+The Arabic RTL admin interface signs in through `POST /api/v1/auth/web/login`, keeps the rotating refresh token in an HttpOnly SameSite=Strict cookie, and requires a CSRF token for web-auth mutations. `GET /api/v1/admin/session` returns the authenticated ADMIN role and effective route actions. Learner accounts are denied by the backend. API origin is configured by `VITE_API_BASE_URL` when the default `http://localhost:3000/api/v1/` does not apply.
+
 Authenticated learner profile endpoints are `GET/PATCH /api/v1/me/profile` and `GET/PATCH /api/v1/me/preferences`. The profile contains only an optional editable display name and the account email, which is read-only here. The V1 preference registry is intentionally empty, so Settings shows an empty state and preference patches reject unknown keys with `VALIDATION_FAILED`. These operations use the authenticated token subject; clients cannot choose a profile owner.
 
 `DATABASE_URL` must be set. The backend validates configuration and exits on an invalid/missing value. Copy `.env.example` to `.env` for the documented local defaults.

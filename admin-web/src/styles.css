@@ -85,6 +85,138 @@ p {
   line-height: 1.7;
 }
 
+.auth-card {
+  width: min(100%, 34rem);
+  margin-inline: auto;
+}
+
+.auth-form {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+}
+
+.auth-form label {
+  display: grid;
+  gap: 0.45rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.auth-form input {
+  width: 100%;
+  min-height: 2.85rem;
+  border: 1px solid color-mix(in srgb, var(--muted) 42%, transparent);
+  border-radius: 0.6rem;
+  padding-inline: 0.8rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.auth-form input:focus-visible,
+.admin-navigation a:focus-visible,
+.quiet-button:focus-visible,
+.primary-button:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+.primary-button,
+.quiet-button {
+  min-height: 2.75rem;
+  border: 0;
+  border-radius: 0.55rem;
+  padding: 0.65rem 1rem;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: var(--navy);
+  color: #fff;
+}
+
+.quiet-button {
+  border: 1px solid color-mix(in srgb, var(--muted) 35%, transparent);
+  background: var(--surface);
+  color: inherit;
+}
+
+.primary-button:disabled,
+.quiet-button:disabled {
+  cursor: progress;
+  opacity: 0.65;
+}
+
+.error-message {
+  margin-block-start: 1rem;
+  border-inline-start: 0.25rem solid #a62b2b;
+  padding: 0.8rem 1rem;
+  color: #8d2020;
+  background: color-mix(in srgb, #a62b2b 8%, var(--surface));
+}
+
+.workspace-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-block: 1.5rem;
+}
+
+.admin-navigation a {
+  border: 1px solid color-mix(in srgb, var(--muted) 30%, transparent);
+  border-radius: 999px;
+  padding: 0.6rem 0.9rem;
+  color: var(--navy);
+  background: var(--surface);
+  text-decoration: none;
+}
+
+.workspace-panel {
+  margin-block: 1.5rem;
+  border-inline-start: 0.25rem solid var(--gold);
+  padding: 1rem;
+  background: color-mix(in srgb, var(--gold) 7%, var(--surface));
+}
+
+.workspace-panel p {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(16 24 38 / 62%);
+}
+
+.reauth-dialog {
+  width: min(100%, 32rem);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  background: var(--surface);
+  box-shadow: 0 1rem 3rem rgb(0 0 0 / 25%);
+}
+
+.reauth-dialog > p:not(.eyebrow) {
+  color: var(--muted);
+  line-height: 1.7;
+}
+
 .state-message {
   margin-block-start: 1.5rem;
   padding: 1rem;

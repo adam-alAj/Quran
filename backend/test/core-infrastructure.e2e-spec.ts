@@ -16,6 +16,7 @@ import { AuditService } from "../src/audit/audit.service.js";
 import { DatabaseService } from "../src/database/database.service.js";
 import { AuthGuard } from "../src/auth/auth.guard.js";
 import { SessionTokenService } from "../src/auth/session-token.service.js";
+import { PasswordHashService } from "../src/auth/password-hash.service.js";
 import { AuthModule } from "../src/auth/auth.module.js";
 import { RateLimitGuard } from "../src/security/rate-limit.guard.js";
 import { RoleAssignmentService } from "../src/users/role-assignment.service.js";
@@ -44,6 +45,14 @@ class TestOnlyAdminController {
   }
 }
 
+@Controller("admin/__test/undeclared")
+class TestOnlyUndeclaredAdminController {
+  @Get()
+  access(): { shouldNotBeReachable: true } {
+    return { shouldNotBeReachable: true };
+  }
+}
+
 describe("PostgreSQL and local adapter integration", () => {
   let app: INestApplication;
   let moduleRef: TestingModule;
@@ -55,6 +64,9 @@ describe("PostgreSQL and local adapter integration", () => {
   let adminId: string;
   let learnerId: string;
   let learnerEmail: string;
+  let adminEmail: string;
+  const adminPassword = "AdminTest123!";
+  const learnerPassword = "LearnerTest123!";
   const userIds: string[] = [];
   const sentMail: OutgoingMail[] = [];
 
@@ -67,7 +79,7 @@ describe("PostgreSQL and local adapter integration", () => {
     process.env.MAIL_FROM = "no-reply@example.com";
     const builder = Test.createTestingModule({
       imports: [AppModule, AuthModule],
-      controllers: [TestOnlyAdminController],
+      controllers: [TestOnlyAdminController, TestOnlyUndeclaredAdminController],
     });
     builder.overrideProvider(LEARNING_PREFERENCE_DEFINITIONS).useValue([
       {
@@ -99,11 +111,13 @@ describe("PostgreSQL and local adapter integration", () => {
     tokens = app.get(SessionTokenService);
     roles = app.get(RoleAssignmentService);
     storage = app.get<StorageAdapter>(STORAGE_ADAPTER);
+    const passwordHashes = app.get(PasswordHashService);
 
+    adminEmail = `p07-admin-${randomUUID()}@qrl.test`;
     const admin = await database.client.user.create({
       data: {
-        email: `p05-admin-${randomUUID()}@qrl.test`,
-        passwordHash: "test-hash-not-used",
+        email: adminEmail,
+        passwordHash: await passwordHashes.hash(adminPassword),
         roles: { create: { role: "ADMIN" } },
       },
     });
@@ -112,7 +126,7 @@ describe("PostgreSQL and local adapter integration", () => {
     const learner = await database.client.user.create({
       data: {
         email: `p05-learner-${randomUUID()}@qrl.test`,
-        passwordHash: "test-hash-not-used",
+        passwordHash: await passwordHashes.hash(learnerPassword),
         emailVerifiedAt: new Date(),
       },
     });
@@ -158,6 +172,99 @@ describe("PostgreSQL and local adapter integration", () => {
       .expect(403);
   });
 
+  it("US-050-AC1 US-050-AC2 US-050-AC3 protects admin routes and rotates cookie sessions", async () => {
+    const http = request(app.getHttpServer());
+    const learnerSession = await tokens.createSession(learnerId);
+    const adminRoutes = enumerateAdminRoutes(app);
+    expect(adminRoutes.length).toBeGreaterThanOrEqual(2);
+    for (const route of adminRoutes) {
+      const anonymousResponse = await sendRoute(http, route);
+      expect([401, 403]).toContain(anonymousResponse.status);
+      const learnerResponse = await sendRoute(
+        http,
+        route,
+        learnerSession.accessToken,
+      );
+      expect([401, 403]).toContain(learnerResponse.status);
+    }
+
+    const csrf = await http.get("/api/v1/auth/web/csrf").expect(200);
+    const csrfToken = csrf.body.csrfToken as string;
+    const csrfCookies = normalizeCookies(csrf.headers["set-cookie"]);
+    expect(csrfCookies[0]).toContain("qrl_admin_csrf=");
+    expect(csrfCookies[0]).toContain("HttpOnly");
+    await http.post("/api/v1/auth/web/refresh").expect(403);
+    await http.post("/api/v1/auth/web/logout").expect(403);
+    await http
+      .post("/api/v1/auth/web/refresh")
+      .set("Cookie", csrfCookies[0] ?? "")
+      .set("X-CSRF-Token", csrfToken)
+      .expect(401);
+    const deniedLearner = await http
+      .post("/api/v1/auth/web/login")
+      .set("Cookie", csrfCookies[0] ?? "")
+      .set("X-CSRF-Token", csrfToken)
+      .send({ email: learnerEmail, password: learnerPassword })
+      .expect(403);
+    expect(deniedLearner.headers["set-cookie"]).toBeUndefined();
+
+    await http
+      .post("/api/v1/auth/web/login")
+      .send({ email: adminEmail, password: adminPassword })
+      .expect(403);
+    const login = await http
+      .post("/api/v1/auth/web/login")
+      .set("Cookie", csrfCookies[0] ?? "")
+      .set("X-CSRF-Token", csrfToken)
+      .send({ email: adminEmail, password: adminPassword })
+      .expect(201);
+    expect(login.body.refreshToken).toBeUndefined();
+    const loginCookies = normalizeCookies(login.headers["set-cookie"]);
+    const refreshCookie = loginCookies.find((cookie) =>
+      cookie.startsWith("qrl_admin_refresh="),
+    );
+    expect(refreshCookie).toContain("HttpOnly");
+    expect(refreshCookie).toContain("SameSite=Strict");
+    expect(refreshCookie).toContain("Path=/api/v1/auth/web");
+    const adminAccessToken = login.body.accessToken as string;
+    const adminResponse = await http
+      .get("/api/v1/admin/session")
+      .set("Authorization", `Bearer ${adminAccessToken}`)
+      .expect(200);
+    expect(adminResponse.body.roles).toEqual(["ADMIN"]);
+    expect(adminResponse.body.permissions).toContain("admin.content-access");
+
+    const refresh = await http
+      .post("/api/v1/auth/web/refresh")
+      .set(
+        "Cookie",
+        [csrfCookies[0]?.split(";")[0], refreshCookie?.split(";")[0]]
+          .filter(Boolean)
+          .join("; "),
+      )
+      .set("X-CSRF-Token", csrfToken)
+      .expect(200);
+    expect(refresh.body.refreshToken).toBeUndefined();
+    expect(refresh.body.accessToken).not.toBe(adminAccessToken);
+    const rotatedCookie = normalizeCookies(refresh.headers["set-cookie"]).find(
+      (cookie) => cookie.startsWith("qrl_admin_refresh="),
+    );
+    expect(rotatedCookie).toContain("HttpOnly");
+
+    await http
+      .post("/api/v1/auth/web/logout")
+      .set(
+        "Cookie",
+        [csrfCookies[0]?.split(";")[0], rotatedCookie?.split(";")[0]]
+          .filter(Boolean)
+          .join("; "),
+      )
+      .set("X-CSRF-Token", csrfToken)
+      .expect(204);
+    await expect(
+      tokens.authenticateAccessToken(refresh.body.accessToken as string),
+    ).rejects.toThrow();
+  });
   it("US-005-AC1 US-005-AC2 US-005-AC3 serves and edits only the authenticated learner profile", async () => {
     const http = request(app.getHttpServer());
     const session = await tokens.createSession(learnerId);
@@ -560,13 +667,72 @@ describe("PostgreSQL and local adapter integration", () => {
             "test-only-refresh-pepper-32-bytes-minimum",
         })[name],
     } as ConfigService);
-    const first = await guard.canActivate(rateContext("p05-rate-limit"));
+    const rateKey = `p05-rate-limit-${randomUUID()}`;
+    const first = await guard.canActivate(rateContext(rateKey));
     expect(first).toBe(true);
-    await expect(
-      guard.canActivate(rateContext("p05-rate-limit")),
-    ).rejects.toThrow("Request rate limit exceeded.");
+    await expect(guard.canActivate(rateContext(rateKey))).rejects.toThrow(
+      "Request rate limit exceeded.",
+    );
   });
 });
+
+function normalizeCookies(cookies: unknown): string[] {
+  if (typeof cookies === "string") return [cookies];
+  if (Array.isArray(cookies)) {
+    return cookies.filter(
+      (cookie): cookie is string => typeof cookie === "string",
+    );
+  }
+  return [];
+}
+
+type EnumeratedRoute = { method: string; path: string };
+
+function enumerateAdminRoutes(
+  application: INestApplication,
+): EnumeratedRoute[] {
+  type ExpressLayer = {
+    route?: { path?: string; methods?: Record<string, boolean> };
+  };
+  const expressApp = application.getHttpAdapter().getInstance() as {
+    router?: { stack?: ExpressLayer[] };
+  };
+  return (expressApp.router?.stack ?? []).flatMap((layer) => {
+    const route = layer.route;
+    if (!route || typeof route.path !== "string") return [];
+    if (!route.path.startsWith("/api/v1/admin")) return [];
+    const routePath = route.path;
+    return Object.entries(route.methods ?? {})
+      .filter(([, enabled]) => enabled)
+      .map(([method]) => ({ method: method.toUpperCase(), path: routePath }));
+  });
+}
+
+async function sendRoute(
+  http: ReturnType<typeof request>,
+  route: EnumeratedRoute,
+  accessToken?: string,
+) {
+  const method = route.method.toLowerCase();
+  const response = await fetchRequest(http, method, route.path, accessToken);
+  return response;
+}
+
+function fetchRequest(
+  http: ReturnType<typeof request>,
+  method: string,
+  path: string,
+  accessToken?: string,
+) {
+  const supported = ["get", "post", "put", "patch", "delete"] as const;
+  if (!supported.includes(method as (typeof supported)[number])) {
+    throw new Error(`Unsupported admin route method: ${method}`);
+  }
+  const send = http[method as (typeof supported)[number]](path);
+  return accessToken
+    ? send.set("Authorization", `Bearer ${accessToken}`)
+    : send;
+}
 
 function rateContext(route: string) {
   const handler = () => undefined;
