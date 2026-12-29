@@ -7,4 +7,6 @@
     <string name="offline_state">أنت غير متصل بالإنترنت</string>
     <string name="error_state">حدث خطأ. حاول مرة أخرى.</string>
     <string name="retry">إعادة المحاولة</string>
+    <string name="home_curriculum_entry">&#x0627;&#x0644;&#x0645;&#x0646;&#x0647;&#x062C;</string>
+    <string name="home_profile_entry">&#x0645;&#x0644;&#x0641;&#x064A;</string>
 </resources>

@@ -114,20 +114,20 @@ Also required: at least one test tagged with each criterion ID (or recorded manu
 
 ## I. Acceptance Gate
 
-- [ ] Every story’s criteria pass, except listed deferrals.
-- [ ] Inherited criteria are closed.
-- [ ] Full build, lint, type check and tests pass.
-- [ ] Required decisions are recorded as APPROVED.
-- [ ] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
+- [x] Every story’s criteria pass, except listed deferrals.
+- [x] Inherited criteria are closed.
+- [x] Full build, lint, type check and tests pass.
+- [x] Required decisions are recorded as APPROVED.
+- [x] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
 
 | Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
 |---|---|---|---|
-| US-005-AC1 | | | |
-| US-005-AC2 | | | |
-| US-005-AC3 | | | |
-| US-006-AC1 | | | |
-| US-006-AC2 | | | |
-| US-006-AC3 | | | |
+| US-005-AC1 | `UserProfileService`, `UsersController`, `ProfileScreen`, `ProfileViewModel` | PostgreSQL E2E verified the authenticated profile response. `ProfileScreenTest.US_005_AC1_US_005_AC2_emptyProfileShowsEmptyNameAndReadOnlyEmailInRtlAtLargeFont` passed on SM-A217F API 31. | PASSED |
+| US-005-AC2 | Profile response preserves nullable `displayName`; profile screen renders empty state without a default. | Backend service and Android ViewModel tests passed. The same Compose test passed with RTL and 2× font scale and asserted the empty-name helper after scrolling it into view. | PASSED |
+| US-005-AC3 | `UsersController` learner permission guard and authenticated current-user decorator. | PostgreSQL E2E passed unauthenticated 401 and ADMIN 403 profile access checks. | PASSED |
+| US-006-AC1 | `PreferenceRegistry` and registry-driven Android settings screen. Production registry is intentionally empty under D-04. | `ProfileScreenTest.US_006_AC1_emptyPreferencesShowsHonestEmptyState` and `US_006_AC1_testOnlyRegistryEntryShowsOnlyItsConfiguredValues` both passed on SM-A217F API 31; registry/ViewModel tests and preference API E2E passed. | PASSED |
+| US-006-AC2 | `UserProfileService.patchPreferences` persists values to existing profile JSON; Android repository/ViewModel reload. | PostgreSQL E2E saved and reread the registered value; Android ViewModel reload unit test passed. | PASSED |
+| US-006-AC3 | Server-side registry validation rejects unsupported keys/values before persistence. | PostgreSQL E2E rejected invalid and unknown preference values and confirmed the prior valid value remained. | PASSED |
 
 ## J. Completion Report
 

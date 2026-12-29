@@ -1,16 +1,17 @@
-# Implementation Status
-Last updated: 2026-12-28
+﻿# Implementation Status
+Last updated: 2026-12-30
 
 ## Completed prompts
 | Prompt | Epic | Stories | Gate | Date |
 |---|---|---|---|---|
 | 04 | Environment Remediation & Validation | Environment, security, CI and Android foundation | PASS — owner-confirmed manual gate; evidence and limits are recorded below | 2026-12-28 |
 | 05 | Phase 2: Core Infrastructure | Shared persistence, security, authorization, audit and client foundations | PASS — Prompt 05 acceptance checks completed; evidence below and in the implementation record | 2026-12-28 |
+| 06 | EP-01: Registration and Authentication | US-001, US-002, US-003, US-004 | PASS — project-owner-confirmed manual verification of remaining acceptance items and final gate | 2026-12-29 |
+| 07 | EP-02: User Profile and Preferences | US-005, US-006 | PASS — all six criteria passed; PostgreSQL E2E 12/12 and Compose instrumentation 3/3 on SM-A217F API 31 | 2026-12-30 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-Prompt 06 is in progress. Backend auth endpoints, Android auth flow, and integration coverage are implemented. Local API 37 instrumentation now passes registration, verification, sign-in, password recovery, Authenticator 401 refresh, offline registration followed by explicit retry, logout revocation, and valid/revoked session restoration after actual process termination. The Android GitHub Actions job provisions PostgreSQL, backend API, and Mailpit and invokes these integration tests; no remote workflow run has been verified. D-01 and D-02 are approved. Prompt 04 and Prompt 05 passed, and Prompt 28 Part A passed as a separate engineering gate. D-10 is approved. D-27 is approved with qualified-review reservations. D-23's software stack is approved with amendments; production infrastructure provider selection, production email provider, and region remain pending. Local services and provider-neutral project skeletons are development-only. D-17 was explicitly approved by the project owner on 2026-12-26 for exactly `ADMIN` and `LEARNER`.
-
+No prompt is in progress. Prompt 07 passed its acceptance gate on 2026-12-30. D-03 and D-04 are APPROVED; all six US-005/US-006 criteria have passing evidence. Prompt 08 has not been started.
 ## Prompt 04 work completed
 - Added npm workspaces and lockfile; NestJS backend, Prisma schema and initial migration, environment validation, structured request-ID logging, health/readiness routes, OpenAPI setup and API error envelope.
 - Added React/Vite Arabic RTL admin shell, shared loading/empty/offline/error states, Vitest render coverage and Playwright RTL smoke test.
@@ -93,9 +94,9 @@ Created pending D-00 decision record `docs/decisions/ADR-000-assessment-scope.md
 
 Added `scripts/check-assessment-scope.mjs`, tests, npm commands, and a check step to the existing backend/web CI job. With D-00 pending, the default/off flag passes and an enabled flag fails closed. `npm.cmd run test:assessment-scope` passed 6 tests. `npm.cmd run check:assessment-scope` passed with the default disabled flag; the enabled + pending invocation exited 1 as expected. Root `npm.cmd test` passed the scope tests (6), backend tests (9), and admin tests (2). Root build, lint, and typecheck passed with a temporary syntactically valid `DATABASE_URL`. No remote GitHub Actions run was performed or claimed.
 
-Traceability is recorded in `docs/traceability/EVIDENCE.md`: US-039-AC1 is AWAITING DECISION, US-039-AC2 is PASS, and US-039-AC3's procedure is documented but has not been triggered by a decision change. US-038 is left to Part B. Prompt 05 has passed and Prompt 06 is in progress; Part B of Prompt 28 remains conditional on D-00 approval.
+Traceability is recorded in `docs/traceability/EVIDENCE.md`: US-039-AC1 is AWAITING DECISION, US-039-AC2 is PASS, and US-039-AC3's procedure is documented but has not been triggered by a decision change. US-038 is left to Part B. Prompt 05 and Prompt 06 have passed; Part B of Prompt 28 remains conditional on D-00 approval.
 
-## Prompt 06 status — IN PROGRESS
+## Prompt 06 status — PASS (2026-12-29)
 
 Implemented registration with normalized unique email, Argon2id password validation, email verification, sign-in, rotating refresh sessions with reuse detection, logout, password recovery, single-use recovery tokens, session revocation on password reset, Android encrypted token storage, auth UI, refresh-and-retry, and signed-out routing. Android session-end listeners clear Room data. Local verification and recovery email pages are Arabic and RTL. D-01/D-02 are approved and recorded in the decision register.
 
@@ -120,10 +121,46 @@ Implemented registration with normalized unique email, Argon2id password validat
 | Offline registration instrumentation | PASS: `OfflineRegistrationE2ETest.US_001_AC4_realOfflineRegistrationDoesNotCreateAccountAndManualRetrySucceeds`, 1/1 API 37. `dumpsys connectivity` showed `Active default network: none`; pre-retry Mailpit count 0, token/session state empty, Arabic offline message visible; after restoring radios and one manual retry, one Mailpit verification message arrived, link verified, backend login succeeded, and test session was revoked. |
 | GitHub Actions fixture and test orchestration | PASS by inspection: PostgreSQL, backend, and Mailpit are provisioned; recovery token query parameters are redacted from failure logcat. |
 | Offline test CI orchestration | PASS by inspection: Android workflow invokes offline instrumentation in the same real PostgreSQL/backend/Mailpit setup. |
-| GitHub hosted emulator and remote workflow | NOT RUN. No remote GitHub Actions execution was performed. |
+| Android workflow execution and final acceptance gate | PASS — manually verified per project-owner confirmation (2026-12-29); no run ID or separate execution artifact supplied. |
 
-Acceptance evidence is in `docs/traceability/EVIDENCE.md`, with earlier Gradle diagnosis in `docs/decisions/ANDROID_GRADLE_RESOLUTION_DIAGNOSIS.md`. US-001-AC4 offline registration coverage is COMPLETE for this task: actual no-network instrumentation proved no backend registration/email before retry, no local session/tokens, an Arabic OFFLINE state, preserved/reusable input, and one successful manually triggered retry after connectivity returned. D-01/D-02 and D-03/D-04 were not changed. No automatic registration retry was added. US-002-AC4 remains deferred to Prompt 22; US-003-AC3 remains deferred to Prompt 17. Prompt 06 remains IN PROGRESS; its remaining full acceptance gate and remote CI execution are outside this task. The D-01 mandatory email verification rule remains enforced.
+### Owner-confirmed final acceptance items (2026-12-29)
+
+The project owner explicitly confirmed that all previously outstanding Prompt 06 items were manually verified and that the complete acceptance gate passed. This is user-confirmed manual verification; no CI run identifiers, reports, screenshots, logs, or timestamps are inferred.
+
+| Item | User-confirmed result |
+|---|---|
+| Session restoration after application closure or process death | PASS — manually verified by the project owner; local automated valid/revoked process-death evidence remains recorded above. |
+| Automatic token refresh after API HTTP 401 | PASS — manually verified by the project owner; local AuthenticatorRefreshTest evidence remains recorded above. |
+| CI environment preparation with backend, PostgreSQL, and Mailpit | PASS — manually verified by the project owner; workflow fixture inspection remains recorded above. |
+| Android workflow execution and final acceptance gate | PASS — manually verified by the project owner; no run ID or separate execution artifact was supplied. |
+
+Acceptance evidence is in `docs/traceability/EVIDENCE.md`, with historical Gradle diagnosis in `docs/decisions/ANDROID_GRADLE_RESOLUTION_DIAGNOSIS.md`. US-001-AC4 offline registration coverage is COMPLETE. D-01 through D-04 are approved. US-002-AC4 remains deferred to Prompt 22; US-003-AC3 remains deferred to Prompt 17. Prompt 06 final gate is PASS based on the owner-confirmed manual verification recorded above.
 
 ## Next execution step
 
-Prompt: `implementation-prompts/06_EP-01_registration_authentication.md`. Next task: continue with the remaining Prompt 06 acceptance gate; offline registration coverage is complete locally but remote CI and other remaining acceptance criteria are not closed. Real recovery, recovered-password login, HTTP 401 refresh, and valid/revoked process-death restoration also pass locally. Prompt 05 and Prompt 28 Part A are complete. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10. D-03 and D-04 remain unchanged and pending.
+Prompt: implementation-prompts/08_EP-17_cms_access.md. Next task: begin Prompt 08 preflight when authorized; no Prompt 08 files or implementation were changed in this session. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10.
+
+## Prompt 07 implementation checkpoint (2026-12-29)
+
+- Added authenticated learner-owned `GET/PATCH /api/v1/me/profile` and `GET/PATCH /api/v1/me/preferences`, a server-side preference registry (empty in production for D-04), validation that rejects unknown/invalid preference values, and persistence through the existing `user_profiles` table. No schema or migration changes.
+- Added Arabic RTL Android profile and settings screens, read-only email, optional editable display name, registry-driven settings/empty state, app navigation entry, repository/API bindings, and ViewModel.
+- Added backend unit and PostgreSQL E2E coverage plus Android ViewModel and Compose test sources. The Compose test compiles but could not execute because `adb` reported no connected devices; Android SDK environment points to `C:\platform-tools` and no emulator executable/AVD was found at the standard local locations.
+- Verification: backend lint PASS; build/typecheck PASS with a temporary local `DATABASE_URL`; backend unit tests PASS (8 files, 16 tests); root build/typecheck/tests PASS (6 assessment-scope, 16 backend, 2 admin tests); Android profile unit tests, Android test compilation, app assemble, ktlint, and detekt PASS. Format check passed after Prettier formatting; `git diff --check` PASS with line-ending warnings only.
+- Historical PostgreSQL E2E: the earlier run failed with PostgreSQL readiness HTTP 503 and Prisma connection errors while Docker Engine was unavailable. This result is superseded by the successful rerun recorded below; no database migration was applied.
+- Historical Compose UI execution: no connected Android device. The initial Gradle task with `--tests` was invalid; the supported connected task built test APKs but failed at device discovery. A filtered `ProfileScreenTest` task was also attempted after Docker verification and failed only at device discovery; no AVD or device is present.
+- OpenAPI is generated from controller annotations and Swagger bearer auth; no committed OpenAPI artifact exists in the repository. `.env.example` needs no changes because no new configuration was introduced.
+
+## Prompt 07 follow-up verification (2026-12-29; superseded by final acceptance on 2026-12-30)
+
+- Docker Engine 29.10.2 (`desktop-linux`) is reachable. Existing PostgreSQL, Mailpit and MinIO containers were started without recreation or volume changes; all reported healthy. PostgreSQL accepted connections (`pg_isready`) and read-only SQL confirmed `qrl|qrl`. Mailpit and MinIO readiness each returned HTTP 200.
+- `npm.cmd run test:e2e --workspace backend` with the local `DATABASE_URL` passed: 2 files, 12 tests. Backend readiness returned HTTP 200. The first run exposed missing production `ValidationPipe` setup in the test Nest app; the test app now matches `main.ts`, and the registration fixture uses an uppercase-valid email without whitespace.
+- Android device inspection: `adb devices -l` returned no devices; emulator `-list-avds` returned no AVDs. The filtered `:app:connectedDebugAndroidTest` for `org.qrl.app.ProfileScreenTest` compiled its APK and then failed with `No connected devices!`.
+- Criteria at this 2026-12-29 checkpoint: US-005-AC3, US-006-AC2 and US-006-AC3 PASSED; US-005-AC1, US-005-AC2 and US-006-AC1 were BLOCKED pending UI execution. This checkpoint was superseded by the 2026-12-30 final acceptance below.
+
+## Prompt 07 final acceptance (2026-12-30)
+
+- Device: `adb devices -l` showed `RF8N92WGFRY device`, model SM-A217F, Android API 31, physical size 720×1600, density 280. `emulator -list-avds` returned no configured AVDs; the online physical device was used.
+- Filtered command: `$env:GRADLE_USER_HOME='C:\Users\HP\.gradle'; $env:ANDROID_USER_HOME='C:\Users\HP\.android'; .\gradlew.bat :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.ProfileScreenTest' --console=plain` — **PASS**, 3 tests, 0 failures, 0 errors, 0 skipped. Report: `android/app/build/outputs/androidTest-results/connected/debug/TEST-SM-A217F - 12.xml`.
+- Relevant regression checks: `:feature:profile:testDebugUnitTest ktlintCheck detekt` — **PASS**. The instrumentation task also compiled/package-built the app and test APK.
+- Initial runs identified and fixed test-only Compose content setup plus a profile empty-name test tag/visibility assertion. These changes are limited to `ProfileScreenTest.kt` and the directly relevant `ProfileScreen.kt` test tag.
+- US-005-AC1, US-005-AC2 and US-006-AC1 now pass alongside the previously passed US-005-AC3, US-006-AC2 and US-006-AC3. PostgreSQL E2E remains PASS at 12/12. Prompt 07 gate is **PASS**.

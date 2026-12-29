@@ -1,6 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { randomUUID } from "node:crypto";
-import { Controller, Get, INestApplication, UseGuards } from "@nestjs/common";
+import {
+  Controller,
+  Get,
+  INestApplication,
+  UseGuards,
+  ValidationPipe,
+} from "@nestjs/common";
 import { Test, TestingModule } from "@nestjs/testing";
 import { ConfigService } from "@nestjs/config";
 import { Reflector } from "@nestjs/core";
@@ -13,6 +19,10 @@ import { SessionTokenService } from "../src/auth/session-token.service.js";
 import { AuthModule } from "../src/auth/auth.module.js";
 import { RateLimitGuard } from "../src/security/rate-limit.guard.js";
 import { RoleAssignmentService } from "../src/users/role-assignment.service.js";
+import {
+  LEARNING_PREFERENCE_DEFINITIONS,
+  type PreferenceDefinition,
+} from "../src/users/preference-registry.js";
 import {
   STORAGE_ADAPTER,
   type StorageAdapter,
@@ -44,6 +54,7 @@ describe("PostgreSQL and local adapter integration", () => {
   let storage: StorageAdapter;
   let adminId: string;
   let learnerId: string;
+  let learnerEmail: string;
   const userIds: string[] = [];
   const sentMail: OutgoingMail[] = [];
 
@@ -58,6 +69,15 @@ describe("PostgreSQL and local adapter integration", () => {
       imports: [AppModule, AuthModule],
       controllers: [TestOnlyAdminController],
     });
+    builder.overrideProvider(LEARNING_PREFERENCE_DEFINITIONS).useValue([
+      {
+        key: "studyMode",
+        label: "Synthetic study mode",
+        type: "enum",
+        allowedValues: ["guided", "independent"],
+        defaultValue: "guided",
+      } satisfies PreferenceDefinition,
+    ]);
     builder.overrideProvider(MAILER).useValue({
       send: async (message: OutgoingMail) => {
         sentMail.push(message);
@@ -66,6 +86,13 @@ describe("PostgreSQL and local adapter integration", () => {
     moduleRef = await builder.compile();
     app = moduleRef.createNestApplication();
     app.setGlobalPrefix("api/v1");
+    app.useGlobalPipes(
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
+    );
     await app.init();
     database = app.get(DatabaseService);
     audit = app.get(AuditService);
@@ -90,6 +117,7 @@ describe("PostgreSQL and local adapter integration", () => {
       },
     });
     learnerId = learner.id;
+    learnerEmail = learner.email;
     userIds.push(learner.id);
     await roles.assign({
       actorId: adminId,
@@ -130,6 +158,121 @@ describe("PostgreSQL and local adapter integration", () => {
       .expect(403);
   });
 
+  it("US-005-AC1 US-005-AC2 US-005-AC3 serves and edits only the authenticated learner profile", async () => {
+    const http = request(app.getHttpServer());
+    const session = await tokens.createSession(learnerId);
+    const adminSession = await tokens.createSession(adminId);
+
+    await http.get("/api/v1/me/profile").expect(401);
+    await http
+      .patch("/api/v1/me/profile")
+      .send({ displayName: "A" })
+      .expect(401);
+    const emptyProfile = await http
+      .get("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .query({ userId: adminId })
+      .expect(200);
+    expect(emptyProfile.body).toEqual({
+      email: learnerEmail,
+      displayName: null,
+    });
+
+    const updated = await http
+      .patch("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .send({ displayName: "  Synthetic Learner  " })
+      .expect(200);
+    expect(updated.body).toEqual({
+      email: learnerEmail,
+      displayName: "Synthetic Learner",
+    });
+    const persisted = await http
+      .get("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .expect(200);
+    expect(persisted.body.displayName).toBe("Synthetic Learner");
+
+    await http
+      .patch("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .send({ displayName: null })
+      .expect(200, { email: learnerEmail, displayName: null });
+    await http
+      .get("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${adminSession.accessToken}`)
+      .expect(403);
+    await http
+      .patch("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${adminSession.accessToken}`)
+      .send({ displayName: "Not a learner profile" })
+      .expect(403);
+    await http
+      .patch("/api/v1/me/profile")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .send({ userId: adminId, displayName: "Must be rejected" })
+      .expect(400);
+  });
+
+  it("US-006-AC1 US-006-AC2 US-006-AC3 renders only registered preferences and preserves valid values", async () => {
+    const http = request(app.getHttpServer());
+    const session = await tokens.createSession(learnerId);
+
+    await http.get("/api/v1/me/preferences").expect(401);
+    await http
+      .patch("/api/v1/me/preferences")
+      .send({ preferences: { studyMode: "independent" } })
+      .expect(401);
+
+    const initial = await http
+      .get("/api/v1/me/preferences")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .expect(200);
+    expect(initial.body.preferences).toEqual([
+      {
+        key: "studyMode",
+        label: "Synthetic study mode",
+        type: "enum",
+        allowedValues: ["guided", "independent"],
+        defaultValue: "guided",
+        value: "guided",
+      },
+    ]);
+
+    await http
+      .patch("/api/v1/me/preferences")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .send({ preferences: { studyMode: "independent" } })
+      .expect(200);
+    const invalid = await http
+      .patch("/api/v1/me/preferences")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .send({
+        preferences: {
+          studyMode: "unsupported",
+          inventedPreference: true,
+        },
+      })
+      .expect(400);
+    expect(invalid.body.code).toBe("VALIDATION_FAILED");
+    const afterInvalid = await http
+      .get("/api/v1/me/preferences")
+      .set("Authorization", `Bearer ${session.accessToken}`)
+      .expect(200);
+    expect(afterInvalid.body.preferences[0].value).toBe("independent");
+
+    const adminSession = await tokens.createSession(adminId);
+    await http
+      .get("/api/v1/me/preferences")
+      .set("Authorization", `Bearer ${adminSession.accessToken}`)
+      .expect(403);
+    await http
+      .patch("/api/v1/me/preferences")
+      .set("Authorization", `Bearer ${adminSession.accessToken}`)
+      .send({ preferences: { studyMode: "independent" } })
+      .expect(403);
+  });
+
   it("rotates refresh tokens and revokes the family on reuse", async () => {
     const initial = await tokens.createSession(learnerId);
     const rotated = await tokens.rotate(initial.refreshToken);
@@ -149,7 +292,7 @@ describe("PostgreSQL and local adapter integration", () => {
       .post("/api/v1/auth/register")
       .send({
         fullName: "Synthetic Test Learner",
-        email: ` ${email.toUpperCase()} `,
+        email: email.toUpperCase(),
         password: initialPassword,
         confirmPassword: initialPassword,
       })

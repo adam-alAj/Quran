@@ -32,7 +32,6 @@ include(
 listOf(
     ":core:model",
     ":core:audio",
-    ":feature:profile",
     ":feature:lesson",
     ":feature:downloads",
     ":feature:progress",

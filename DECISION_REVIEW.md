@@ -140,7 +140,7 @@ The following recommendations do not change any register status. Religious/edito
 - **Options:** no profile, optional display name, or additional demographic/learning fields. More fields can personalize but increase privacy, validation and deletion work with no stated V1 need.
 - **Recommendation:** optional display name; email shown read-only. Do not collect age, location, gender or other fields without an approved requirement.
 - **Dependencies / risks:** D-25 privacy/deletion and D-01 account identity.
-- **Exact approval:** `D-03 = APPROVED â€” optional display name; email is displayed read-only.`
+- **Approved value (owner-confirmed 2026-12-29; name not supplied):** Optional editable display name; email visible read-only; no additional profile fields beyond approved requirements.
 
 ### D-04 â€” Preferences
 
@@ -148,7 +148,7 @@ The following recommendations do not change any register status. Religious/edito
 - **Options:** no stored preferences; theme; font size; playback speed; notification settings; language. Each additional setting adds UI, data and test paths. The guide requires Arabic default; the project does not specify alternate locales or notification behavior.
 - **Recommendation:** no stored learner preferences in V1; retain a settings framework only. Respect Android system font scaling and system dark mode without inventing app-level preference fields.
 - **Dependencies / risks:** D-27 theme system. If accessibility needs are unmet by system settings, bring a concrete requirement back before implementation.
-- **Exact approval:** `D-04 = APPROVED â€” no stored learning preferences in V1; retain settings framework only; honor system font scale and theme.`
+- **Approved value (owner-confirmed 2026-12-29; name not supplied):** No customizable learning preferences in V1; retain the settings framework for future extensibility; no additional V1 preference controls.
 
 ### D-05 â€” Curriculum
 

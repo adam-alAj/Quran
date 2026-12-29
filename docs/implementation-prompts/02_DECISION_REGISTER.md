@@ -11,8 +11,8 @@ The project owner fills this in. It exists as a separate file because it is the 
 | D-00 | Assessments and gated unlocking | OI-01, OQ-015, US-039 | No recommendation. While PENDING, they are not built. | 26–28, 32 | PENDING | |
 | D-01 | Sign-in method, registration fields, password and verification rules | OQ-001, OQ-002 | Email and password; email verification required; minimum 10 characters | 06 | PENDING | |
 | D-02 | Recovery channel and rules | OQ-003 | Single-use emailed link, expires in 30 minutes | 06 | PENDING | |
-| D-03 | Profile fields | OQ-004 | Optional display name; email shown read-only | 07 | PENDING | |
-| D-04 | Supported preferences | OQ-005 | None in V1 (settings framework only) | 07 | PENDING | |
+| D-03 | Profile fields | OQ-004 | Optional editable display name; email visible read-only; no additional V1 profile fields absent an approved requirement | 07 | APPROVED | Optional editable display name; email visible read-only; no additional profile fields beyond approved requirements. Approved by project owner via explicit user confirmation; approver name not supplied; 2026-12-29. |
+| D-04 | Supported preferences | OQ-005 | No customizable learning preferences in V1; settings framework may remain for future extensibility | 07 | APPROVED | No customizable learning preferences in V1; retain settings framework for future extensibility; no additional V1 preference controls. Approved by project owner via explicit user confirmation; approver name not supplied; 2026-12-29. |
 | D-05 | Curriculum source, ordering, segmentation, depth | OQ-006, OQ-007 | No default: qualified reviewer decides | release content | PENDING | |
 | D-06 | Reference and citation policy | OQ-008 | References optional; shown when approved | 09, 14 | PENDING | |
 | D-07 | Offline granularity, storage, refresh, sign-out and expired session | OQ-009 | Manual per-lesson download of text and audio; no expiry; offer refresh when a newer version exists; downloads need a signed-in user; an expired but not signed-out session may read them; sign-out hides them and clears personal data | 18, 19 | PENDING | |

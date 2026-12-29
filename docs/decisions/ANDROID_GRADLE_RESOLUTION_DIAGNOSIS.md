@@ -53,7 +53,7 @@ This review is based on the implementation and available backend tests. Android 
 - `android/core/network/src/main/java/org/qrl/network/NetworkCore.kt` — refactor refresh handling, serialize refresh attempts, and remove the compiler warning.
 - `docs/traceability/EVIDENCE.md` and `IMPLEMENTATION_STATUS.md` — replace the stale plugin-blocked result with observed task outcomes and remaining runtime gap.
 
-No database reset, destructive database operation, commit, or push was performed. Prompt 06 remains IN PROGRESS until a supported connected emulator/device runs instrumentation and the Android authentication runtime flows are verified.
+Historical diagnosis finding (2026-12-27): Prompt 06 remained IN PROGRESS until a supported connected emulator/device ran instrumentation and Android authentication runtime flows were verified. The 2026-12-29 owner-confirmed PASS below supersedes this status. No database reset, destructive database operation, commit, or push was performed.
 
 ## Initial runtime verification update (2026-12-28; superseded by Prompt 07 below)
 
@@ -63,7 +63,7 @@ The earlier no-device result was superseded by a local API 37 emulator run. The 
 
 The checked-in `.github/workflows/ci.yml` Android job dynamically checks `/dev/kvm`: it uses `-accel on` when KVM is accessible and otherwise sets `ANDROID_I_WANT_MY_TCG=yes` with `-accel off`. It waits for a visible ADB device and completed boot before instrumentation. This workflow currently does not start a backend/PostgreSQL/Mailpit fixture or pass `qrl.apiBaseUrl`, so it cannot yet run this real-backend authentication journey as written. No hosted workflow was run; hosted KVM availability is unobserved. Local Windows acceleration was WHPX, not KVM.
 
-D-01 server enforcement and backend tests remain passing; Android enforcement has not been verified. D-02 server policy remains enforced. Android session storage, refresh rotation, logout, and all Android-to-backend auth journeys remain runtime-unverified because the test stops at registration. Prompt 06 remains IN PROGRESS.
+Historical diagnosis finding (2026-12-27): D-01 server enforcement and backend tests were passing; Android enforcement and runtime journeys were then unverified because the test stopped at registration. The later local tests and 2026-12-29 owner-confirmed Prompt 06 PASS supersede this status. D-02 server policy remained enforced.
 
 Files added/changed for runtime validation include `android/app/src/androidTest/java/org/qrl/app/AuthBackendE2ETest.kt`, debug-only `AuthRuntimeEntryPoint.kt` and localhost network-security configuration, test tags in auth UI, and the debug-only loopback allowance. The workflow itself was inspected but not changed. No database reset, destructive operation, commit, or push was performed.
 
@@ -93,4 +93,8 @@ The test also had two downstream fixture mistakes: it queried Mailpit's `/api/v1
 
 The real-backend test executed Android UI registration; unverified sign-in rejection; Mailpit email verification; wrong-password rejection; successful sign-in; app `AuthRepository.refresh()` and refresh-token rotation; rejection of the prior refresh token; sign-out and backend revocation; recovery request and real link retrieval; recovery confirmation through the real backend; sign-in using the recovered password; in-process session token/state checks; and a second sign-out with server-side revocation.
 
-Still not exercised: app restart/process-death session restoration and the OkHttp Authenticator's automatic refresh after a protected request receives HTTP 401. Recovery confirmation and email verification token use are test-driven calls to the real backend API, not Android deep-link/recovery UI screens. The GitHub-hosted Android job was not run and currently lacks the backend/PostgreSQL/Mailpit fixture needed for this real-backend test. Prompt 06 remains IN PROGRESS until those remaining acceptance checks are covered. No destructive database command, commit, or push was performed.
+Historical diagnosis finding (2026-12-27): process-death session restoration, automatic HTTP 401 refresh, and a hosted workflow with backend/PostgreSQL/Mailpit were not yet verified. Later local test evidence plus the project owner's 2026-12-29 confirmation supersede that status; see the section below. Recovery confirmation and email verification token use in that earlier test were direct real-backend API calls, not Android deep-link/recovery UI screens. No destructive database command, commit, or push was performed.
+
+## Superseding Prompt 06 status (2026-12-29)
+
+The historical runtime findings above describe evidence available on 2026-12-28. On 2026-12-29 the project owner explicitly confirmed manual verification of the remaining Prompt 06 items: process-death/session restoration, automatic refresh after HTTP 401, CI environment preparation with backend/PostgreSQL/Mailpit, and Android workflow execution plus the final acceptance gate. Prompt 06 is now recorded as **PASS** in `IMPLEMENTATION_STATUS.md` and `docs/traceability/EVIDENCE.md`. This update records the owner's confirmation only; it does not invent CI run metadata or replace the earlier local test evidence.

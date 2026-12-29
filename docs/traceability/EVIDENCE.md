@@ -1,4 +1,4 @@
-# Acceptance Evidence
+﻿# Acceptance Evidence
 
 ## Prompt 28 Part A — US-039 assessment scope
 
@@ -13,7 +13,7 @@
 
 This evidence covers Part A only. It does not implement assessment-dependent Part B.
 
-## Prompt 06 — EP-01 registration and authentication (in progress)
+## Prompt 06 — EP-01 registration and authentication (PASS; owner-confirmed 2026-12-29)
 
 | Criterion | Implementation | Verification / evidence | Result |
 |---|---|---|---|
@@ -73,10 +73,69 @@ This evidence covers Part A only. It does not implement assessment-dependent Par
 | `android/gradlew.bat :app:assembleDebug` | PASS. |
 | `npm.cmd run format:check` and Prettier on `.github/workflows/ci.yml` | PASS. |
 | `git diff --check` | PASS; Git reported only line-ending normalization warnings. |
-| GitHub Actions remote run | NOT RUN — no remote result claimed. |
+| GitHub Actions remote run | NOT RUN at the time of this 2026-12-28 local gate record; the owner later confirmed Android workflow execution and final-gate verification on 2026-12-29. No run ID was supplied. See the superseding owner-confirmed record below. |
 
-Final acceptance decision: **PASS locally for Prompt 06 criteria and allowed deferrals**. Remote GitHub Actions was not executed. No database reset, migration, commit, or push was performed. D-01/D-02 remain approved; D-03/D-04 were not modified. Prompt 06 remains marked IN PROGRESS operationally because the owner requested no automatic closure and remote CI is still unverified.
+Historical final-gate record (2026-12-28): **PASS locally for Prompt 06 criteria and allowed deferrals**. The recorded local checks did not include remote GitHub Actions. No database reset, migration, commit, or push was performed. This statement about then-available evidence is superseded by the project-owner confirmation recorded below.
 
 Offline registration expectations: registration inputs remain usable; no network means no request/account, no success state, no credentials/session, and a clear Arabic connection-required error. There is no automatic retry; retry is an explicit user action after connectivity returns. This follows US-001-AC4 and the existing architecture; no additional UX behavior was introduced.
 
-Prompt 06 remains in progress. Offline coverage passed repository and ViewModel unit tests (4 tests) plus real API 37 emulator instrumentation with all default network transports disconnected. Mailpit had no message for the new unique address before retry; after restoring connectivity and one manual retry, exactly one verification email was present. Its link verified the account, backend login succeeded, and the test revoked the created session. The auth E2E regression suite, dedicated automatic-refresh test, valid/revoked process-death restore, and RTL test also passed locally. `ktlintCheck`, `detekt`, `:app:assembleDebug`, repository `format:check`, CI YAML formatting, and `git diff --check` passed. No database reset or migration was used. The Android CI job now invokes `OfflineRegistrationE2ETest`; no remote workflow run has been performed. Credentials are not included in assertions, messages, or added logging. Remaining Prompt 06 work is outside this task, including its full gate and remote CI execution.
+Historical verification note (2026-12-28; current status superseded below): offline coverage passed repository and ViewModel unit tests (4 tests) plus real API 37 emulator instrumentation with all default network transports disconnected. Mailpit had no message for the new unique address before retry; after restoring connectivity and one manual retry, exactly one verification email was present. Its link verified the account, backend login succeeded, and the test revoked the created session. The auth E2E regression suite, dedicated automatic-refresh test, valid/revoked process-death restore, and RTL test also passed locally. `ktlintCheck`, `detekt`, `:app:assembleDebug`, repository `format:check`, CI YAML formatting, and `git diff --check` passed. No database reset or migration was used. The Android CI job now invokes `OfflineRegistrationE2ETest`; no remote workflow run has been performed. Credentials are not included in assertions, messages, or added logging. That 2026-12-28 note reflected the evidence available at that time and is superseded by the project-owner confirmation below.
+
+## Superseding owner confirmation (2026-12-29)
+
+The project owner explicitly confirmed that all four previously outstanding Prompt 06 acceptance items were manually verified and that the complete final acceptance gate passed. This is recorded as user-confirmed manual verification; no automated result, CI run ID, report, screenshot, log, or timestamp is inferred.
+
+| Prompt 06 item / criterion | Evidence | Result |
+|---|---|---|
+| Session restoration after application closure or process death (`US-003-AC2`) | Project-owner confirmation of manual verification. Existing local automated valid and revoked session process-death tests remain separately recorded above. | PASS — owner-confirmed manual verification |
+| Automatic token refresh following HTTP `401` (`US-002-AC3`) | Project-owner confirmation of manual verification. Existing local `AuthenticatorRefreshTest` result remains separately recorded above. | PASS — owner-confirmed manual verification |
+| CI environment preparation with backend, PostgreSQL, and Mailpit | Project-owner confirmation of manual verification. Existing workflow fixture inspection remains separately recorded above. | PASS — owner-confirmed manual verification |
+| Android workflow execution and complete final acceptance gate | Project-owner confirmation of manual verification. No run ID or separate execution artifact was supplied. | PASS — owner-confirmed manual verification |
+
+## Decision evidence — Prompt 07 prerequisites
+
+| Decision | Approved value | Approval record | Result |
+|---|---|---|---|
+| D-03 — Profile fields | Optional editable display name; email visible and read-only; no additional profile fields beyond approved requirements. | Project-owner explicit confirmation, recorded 2026-12-29; name not supplied. See both Decision Register copies. | APPROVED |
+| D-04 — Learning preferences | No customizable learning preferences in V1; retain settings framework for future extensibility; no additional V1 preference controls. | Project-owner explicit confirmation, recorded 2026-12-29; name not supplied. See both Decision Register copies. | APPROVED |
+
+Prompt 06 is **PASS**. Prompt 07 is **PASS** as of 2026-12-30; final PostgreSQL E2E and filtered Compose instrumentation results are recorded below.
+
+## Prompt 07 — EP-02 profile and preferences (in progress, 2026-12-29)
+
+| Criterion | Implementation | Verification / evidence | Result |
+|---|---|---|---|
+| US-005-AC1 | `backend/src/users/users.controller.ts`, `user-profile.service.ts`; `android/feature/profile` profile screen and ViewModel. Profile exposes approved email and nullable display name. | PostgreSQL E2E passed authenticated profile read. `US_005_AC1_US_005_AC2_emptyProfileShowsEmptyNameAndReadOnlyEmailInRtlAtLargeFont` passed on SM-A217F API 31, rendering email and display-name field. Email is rendered as `Text`, not an editable field. | PASSED |
+| US-005-AC2 | Nullable display name is retained as empty and rendered without an invented default. | Backend service and Android ViewModel unit tests passed. The Compose test passed at RTL and 2× font scale and asserted the empty-name helper after scrolling it into view. | PASSED |
+| US-005-AC3 | Learner-only route guards and `CurrentUser` derive the record ID from the authenticated request. | PostgreSQL E2E passed unauthenticated 401 and ADMIN 403 checks for profile GET/PATCH. | PASSED |
+| US-006-AC1 | `PreferenceRegistry` drives settings controls; production registry is empty per D-04, with an honest empty state. | Both `US_006_AC1_emptyPreferencesShowsHonestEmptyState` and `US_006_AC1_testOnlyRegistryEntryShowsOnlyItsConfiguredValues` passed on SM-A217F API 31; registry/ViewModel tests and preference API E2E passed. | PASSED |
+| US-006-AC2 | Preference values merge into existing `user_profiles.preferences`; Android repository reloads the profile state. | PostgreSQL E2E saved the test-only supported preference and reread the persisted value; Android ViewModel reload unit test passed. | PASSED |
+| US-006-AC3 | Registry validates supported keys/types/allowed values before any persistence; unsupported input returns `VALIDATION_FAILED`. | PostgreSQL E2E passed invalid/unknown value rejection and verified the prior valid value remained. | PASSED |
+
+### Prompt 07 verification record
+
+| Command/check | Result |
+|---|---|
+| `npm.cmd run lint --workspace backend` | PASS. |
+| Root `npm.cmd run build` and `npm.cmd run typecheck` | PASS with a temporary local PostgreSQL-shaped `DATABASE_URL`; these steps generate Prisma and compile but do not require a live database. |
+| Root `npm.cmd test` | PASS: 6 assessment-scope, 16 backend, and 2 admin tests. |
+| `npm.cmd run format:check` | PASS after Prettier formatted the five new backend files. |
+| Android profile unit tests, Android test-source compile, app assemble, `ktlintCheck`, `detekt` | PASS (combined Gradle command completed successfully). |
+| Filtered `:app:connectedDebugAndroidTest` for `org.qrl.app.ProfileScreenTest` | PASS: 3 tests, 0 failures/errors/skips on SM-A217F API 31. The XML report is under `android/app/build/outputs/androidTest-results/connected/debug/TEST-SM-A217F - 12.xml`. |
+| Android relevant regression checks | PASS: `:feature:profile:testDebugUnitTest ktlintCheck detekt` completed successfully after the Compose fixes. |
+| Backend `npm.cmd run test:e2e --workspace backend` | PASS: 2 files, 12 tests. The final run used the production-equivalent `ValidationPipe`; health readiness returned HTTP 200. |
+| Database migration | No schema change was needed; no migration was added or executed. |
+
+Implementation adds authenticated learner-owned profile/preferences endpoints, a server preference registry empty in production, profile/settings UI and navigation, and tests. No new environment variables were added, so `.env.example` is unchanged. The OpenAPI document is generated dynamically from controller annotations; this repository has no committed OpenAPI artifact. Root lint, build, typecheck, unit suites, formatting, and whitespace checks passed after final formatting. Android profile unit tests, filtered Compose instrumentation, app assembly, ktlint and detekt passed. All six Prompt 07 criteria have passing evidence.
+
+### Superseding environment verification (2026-12-29)
+
+The earlier PostgreSQL readiness HTTP 503 record is historical and superseded by this run. `docker info` reached Docker Engine 29.10.2 (`desktop-linux`). Existing PostgreSQL, Mailpit and MinIO containers were stopped, then started without recreation or volume changes. All reported healthy; `pg_isready -U qrl -d qrl` succeeded and read-only SQL returned database/user `qrl|qrl`. Mailpit and MinIO readiness endpoints each returned HTTP 200.
+
+Reran `npm.cmd run test:e2e --workspace backend` with `DATABASE_URL=postgresql://qrl:qrl-local-only@localhost:5432/qrl?schema=public`: **PASS**, 2 test files and 12 tests. The first run revealed that the Nest test application lacked production's global `ValidationPipe`; the E2E setup was aligned with `main.ts`, and its registration fixture was adjusted from whitespace-wrapped to uppercase-valid email so the registered DTO passes that validator. The passing run exercises Prompt 07 profile/preferences E2E cases against PostgreSQL.
+
+Android device verification on 2026-12-30: `adb devices -l` returned `RF8N92WGFRY device`, model SM-A217F, API 31, 720×1600 at density 280. `emulator -list-avds` returned no AVDs; the connected physical device was used.
+
+The first instrumented run failed 3/3 because `createAndroidComposeRule<MainActivity>()` attempted to set content after `MainActivity` had already done so. Switching to `createComposeRule()` made the settings tests pass. The empty-profile test then exposed a missing test tag on its supporting text, followed by a viewport/semantics assertion issue at 2× font. The supporting text now has the criterion tag, and the test scrolls the display-name field into view and asserts the supporting text in the unmerged tree. Final command: `$env:GRADLE_USER_HOME='C:\Users\HP\.gradle'; $env:ANDROID_USER_HOME='C:\Users\HP\.android'; .\gradlew.bat :app:connectedDebugAndroidTest '-Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.ProfileScreenTest' --console=plain` — **PASS, 3 tests, 0 failures, 0 errors, 0 skipped**. All prior device-unavailable and failing-run records are superseded by this successful execution.
+
+Prompt 07 acceptance gate: **PASS (2026-12-30)**. All six criteria have passing evidence; backend PostgreSQL E2E is 12/12 and the three Prompt 07 Compose tests passed on the connected device.

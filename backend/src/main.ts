@@ -43,6 +43,7 @@ async function bootstrap(): Promise<void> {
     .setTitle("Quran Recitation Learning API")
     .setDescription("Versioned API for the QRL application.")
     .setVersion("1.0.0")
+    .addBearerAuth()
     .build();
   const document = SwaggerModule.createDocument(app, openApi);
   SwaggerModule.setup("docs", app, document);

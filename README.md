@@ -42,6 +42,8 @@ Admin: `http://localhost:5173` (Arabic RTL)
 
 Registration sends an email verification link. In local development, open the Mailpit inbox at `http://localhost:8025`, follow the verification link, then sign in from the Android app. Account recovery uses a single-use link that expires after 30 minutes; requesting another invalidates the previous link.
 
+Authenticated learner profile endpoints are `GET/PATCH /api/v1/me/profile` and `GET/PATCH /api/v1/me/preferences`. The profile contains only an optional editable display name and the account email, which is read-only here. The V1 preference registry is intentionally empty, so Settings shows an empty state and preference patches reject unknown keys with `VALIDATION_FAILED`. These operations use the authenticated token subject; clients cannot choose a profile owner.
+
 `DATABASE_URL` must be set. The backend validates configuration and exits on an invalid/missing value. Copy `.env.example` to `.env` for the documented local defaults.
 
 ## Quality commands
