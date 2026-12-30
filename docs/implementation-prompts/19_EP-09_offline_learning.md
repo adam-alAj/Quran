@@ -4,6 +4,8 @@
 **Depends on prompts:** 18  
 **Decisions required:** D-07 (file 02)
 
+D-07’s preliminary owner choice is text-only offline downloads, not approved yet. Do not implement offline audio or infer expiry/sign-out behavior before final approval.
+
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-09 end to end: data, server, clients, integration and tests, as far as each applies.
 

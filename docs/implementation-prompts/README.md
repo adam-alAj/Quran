@@ -28,16 +28,16 @@ Prompts 26, 27 and 28 Part B run only if assessments are approved (D-00); otherw
 | 06 | `06_EP-01_registration_authentication.md` | EP-01 Registration and Authentication | 05 | D-01, D-02 |
 | 07 | `07_EP-02_profile_preferences.md` | EP-02 User Profile and Preferences | 06 | D-03, D-04 |
 | 08 | `08_EP-17_cms_access.md` | EP-17 Content Management System | 05, 06 | D-17 |
-| 09 | `09_EP-18_content_authoring.md` | EP-18 Educational Content Creation and Editing | 08 | D-06, D-12, D-18, D-28, D-30 |
+| 09 | `09_EP-18_content_authoring.md` | EP-18 Educational Content Creation and Editing | 08 | D-06, D-12, D-18, D-28, D-30 (all approved) |
 | 10 | `10_EP-19_review_approval.md` | EP-19 Content Review and Approval Workflow | 09 | D-19, D-17 |
 | 11 | `11_EP-23_roles_permissions.md` | EP-23 System Administration and Permissions | 10 | D-17 |
-| 12 | `12_EP-20_publication_updates.md` | EP-20 Content Publication and Updates | 10, 11 | D-28 |
+| 12 | `12_EP-20_publication_updates.md` | EP-20 Content Publication and Updates | 10, 11 | D-28 (approved) |
 | 13 | `13_EP-03_curriculum_navigation.md` | EP-03 Learning Curriculum and Navigation | 12, 06 | D-10 |
-| 14 | `14_EP-04_lesson_content.md` | EP-04 Lesson Details and Educational Content | 13 | D-06, D-22 |
+| 14 | `14_EP-04_lesson_content.md` | EP-04 Lesson Details and Educational Content | 13 | D-22 (D-06 approved) |
 | 15 | `15_EP-06_quran_visualization.md` | EP-06 Quranic Verses and Tajweed Visualization | 14 | D-10, D-29 |
 | 16 | `16_EP-05_text_to_speech.md` | EP-05 Text-to-Speech | 14, 15 | D-08 |
-| 17 | `17_EP-07_recitation_player.md` | EP-07 Human Recitation Audio Player | 15, 16 | D-12 |
-| 18 | `18_EP-08_streaming_downloading.md` | EP-08 Audio Streaming and Downloading | 17 | D-07, D-12 |
+| 17 | `17_EP-07_recitation_player.md` | EP-07 Human Recitation Audio Player | 15, 16 | D-12 (approved; D-11 rights inputs remain) |
+| 18 | `18_EP-08_streaming_downloading.md` | EP-08 Audio Streaming and Downloading | 17 | D-07 (D-12 approved) |
 | 19 | `19_EP-09_offline_learning.md` | EP-09 Offline Learning | 18 | D-07 |
 | 20 | `20_EP-13_progress_resume.md` | EP-13 User Progress Tracking | 14, 19, 06 | D-14 |
 | 21 | `21_EP-14_levels_rewards.md` | EP-14 Levels and Rewards | 20 | D-15 |

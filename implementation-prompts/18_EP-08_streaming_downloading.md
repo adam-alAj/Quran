@@ -2,7 +2,9 @@
 
 **Stories:** US-028, US-029, US-030, US-031  
 **Depends on prompts:** 17  
-**Decisions required:** D-07, D-12 (file 02)
+**Decisions required:** D-07 (file 02). D-12 is APPROVED (file 02, 2026-12-30).
+
+D-07's preliminary text-only offline selection and remaining expiry/sign-out details are still pending. D-12 approves AAC-LC/M4A mono at 128 kbps, maximum 10 MB per asset and one rendition; this settles the format contract, not whether D-07 permits audio downloads.
 
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-08 end to end: data, server, clients, integration and tests, as far as each applies.
@@ -42,7 +44,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 - **NFR-011** (Offline availability): Successfully downloaded content shall remain accessible without network connectivity, subject to device storage and licensing constraints.
 - **NFR-014** (Reliability): The system shall handle transient network/audio failures without corrupting learner progress or content records.
 
-**Backlog notes:** Audio formats, bitrate, and streaming defaults are TBD (OQ-014).
+**Backlog notes:** D-12 delivery format and size are approved. D-07 still controls whether audio may be downloaded and other offline/streaming defaults remain unresolved.
 
 ### US-029 — Download Lesson Audio for Offline Use
 

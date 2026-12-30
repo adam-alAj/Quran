@@ -4,6 +4,8 @@
 **Depends on prompts:** 20, 11  
 **Decisions required:** D-21, D-25 (file 02)
 
+D-21’s preliminary direction is four existing basic events, aggregate reporting and proposed 12-month retention. D-25’s preliminary audience is adults. These are not approvals; do not begin analytics collection until privacy approval. D-30’s aggregate read-only endpoint/export scope is approved, with no dashboard.
+
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-22 end to end: data, server, clients, integration and tests, as far as each applies.
 

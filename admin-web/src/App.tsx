@@ -2,15 +2,18 @@ import { useEffect, useState, type FormEvent } from "react";
 import {
   AdminApiError,
   AdminSessionExpiredError,
+  AdminApiClient,
   adminApi,
   type AdminApi,
+  type ContentAdminApi,
   type AdminSession,
 } from "./admin-api";
 import { AdminSessionContext, useCan } from "./admin-session";
+import { ContentWorkspace } from "./ContentWorkspace";
 
-type AppProps = { api?: AdminApi };
+type AppProps = { api?: AdminApi; contentApi?: ContentAdminApi };
 
-export function App({ api = adminApi }: AppProps) {
+export function App({ api = adminApi, contentApi }: AppProps) {
   const [session, setSession] = useState<AdminSession | null>(null);
   const [booting, setBooting] = useState(true);
   const [email, setEmail] = useState("");
@@ -131,6 +134,9 @@ export function App({ api = adminApi }: AppProps) {
           busy={busy}
           onCheckSession={() => void checkSession()}
           onLogout={() => void logout()}
+          contentApi={
+            contentApi ?? (api instanceof AdminApiClient ? api : undefined)
+          }
         />
       ) : (
         <section
@@ -222,6 +228,7 @@ type AdminWorkspaceProps = {
   busy: boolean;
   onCheckSession: () => void;
   onLogout: () => void;
+  contentApi?: ContentAdminApi;
 };
 
 function AdminWorkspace({
@@ -229,6 +236,7 @@ function AdminWorkspace({
   busy,
   onCheckSession,
   onLogout,
+  contentApi,
 }: AdminWorkspaceProps) {
   return (
     <AdminSessionContext.Provider value={session}>
@@ -251,6 +259,7 @@ function AdminWorkspace({
           </button>
         </header>
         <AdminNavigation />
+        {contentApi && <ContentWorkspace api={contentApi} />}
         <div className="workspace-panel">
           <h3>إدارة المحتوى</h3>
           <p>

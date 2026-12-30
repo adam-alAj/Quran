@@ -4,6 +4,8 @@
 **Depends on prompts:** 14, 19, 06  
 **Decisions required:** D-14 (file 02)
 
+The owner preliminarily selected the existing proposed completion/resume behavior. D-14 remains pending final approval; do not treat this selection as an approved behavior contract.
+
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-13 end to end: data, server, clients, integration and tests, as far as each applies.
 

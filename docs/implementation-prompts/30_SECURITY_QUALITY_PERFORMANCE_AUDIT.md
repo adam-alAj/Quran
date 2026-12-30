@@ -7,7 +7,7 @@ Independent auditor. Assume earlier work may contain mistakes.
 Verify the non-functional requirements with evidence, fix findings, and list what remains.
 
 ## Prerequisites
-Prompt 29 passed. D-24 approved (otherwise report measurements without a pass or fail).
+Prompt 29 passed. D-24 remains pending; the owner’s preliminary choice defers numeric service/recovery targets. Report measurements without pass/fail threshold claims unless D-24 is later approved.
 
 ## Tasks
 - [ ] Threat model: accounts, admin, publication pipeline, media access.

@@ -7,7 +7,7 @@ Release and operations engineer.
 A repeatable staging and production deployment, a signed Android release, and tested rollback.
 
 ## Prerequisites
-Prompt 30 passed. D-23, D-24, D-25 approved. The owner provides hosting, domain, email, ad and store accounts. **Never deploy to production, publish to a store, or spend money without explicit approval in the current session.**
+Prompt 30 passed. D-23 software stack is approved, but hosting/database/media/email/region providers remain pending; D-24 targets and D-25 privacy/legal decisions also remain pending. Do not treat the owner’s preliminary provider, adult-audience or launch selections as approvals. The owner provides hosting, domain, email, ad and store accounts. **Never deploy to production, publish to a store, or spend money without explicit approval in the current session.**
 
 ## Tasks
 - [ ] Container images; static admin build; infrastructure configuration for the chosen provider.

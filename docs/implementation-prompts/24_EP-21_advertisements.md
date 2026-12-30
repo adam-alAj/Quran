@@ -4,6 +4,8 @@
 **Depends on prompts:** 15, 17, 06  
 **Decisions required:** D-20, D-25 (file 02)
 
+The owner’s preliminary D-20 choice is contextual banners on approved curriculum/list screens only, no interstitials or pre-roll. D-25 preliminarily names adults as the audience. Neither choice is final approval; privacy/legal approval remains required before ad collection or serving.
+
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-21 end to end: data, server, clients, integration and tests, as far as each applies.
 

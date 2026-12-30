@@ -15,7 +15,7 @@ The application has exactly two role values:
 
 No `CONTENT_MANAGER`, `REVIEWER`, `SYSTEM_ADMIN`, publisher role, guest role, or separately assignable permission group exists. Do not emulate those roles with claim sets, permission bundles, or user-specific grants. Constants may name protected actions for code clarity, but they are not roles and cannot be independently assigned.
 
-Whether one account may hold both `ADMIN` and `LEARNER` is not specified by this decision. D-19 remains pending on the remaining dual-role governance questions. Do not infer a combined-role policy in registration, account management, database constraints, or UI until that question is resolved. The bootstrap account is `ADMIN`.
+D-19 approved one role per account on 2026-12-28: exactly one of `ADMIN` or `LEARNER`. Remaining D-19 qualification/evidence and rejection-governance details are pending. The owner preliminarily directed (2026-12-30; not final approval) that a qualified ADMIN manages the content lifecycle and the owner verifies prospective ADMIN qualifications before granting access. The verification procedure and evidence remain undocumented; do not claim evidence has been collected or create a separate reviewer role. The bootstrap account is `ADMIN`.
 
 ## 2. Authorization matrix
 
@@ -46,7 +46,7 @@ Draft → Review (UNDER_REVIEW) → Approved → Published → Retired
 - Only Approved content may become Published. The published content hash/version must be the exact approved version; post-approval edits create a new Draft.
 - There is no separate reviewer, author, or publisher role. D-17 excludes mandatory multi-person approval and role-based separation of content entry from approval.
 - The ADMIN who performs a transition is identified in the audit and review records. Approval is not an automatic consequence of ADMIN status.
-- BR-003's requirement for qualified verification of Qur'anic text and Tajweed educational content remains. The two-role decision does not establish anyone's qualifications or make content accurate. The appropriate owner/qualified expertise must govern the verification. D-19 remains pending for qualification/evidence standards and rejection-workflow details. Do not add a third role or invent qualification fields or a quorum.
+- BR-003's requirement for qualified verification of Qur'anic text and Tajweed educational content remains. The two-role decision does not establish anyone's qualifications or make content accurate. The owner preliminarily says to verify prospective ADMIN qualifications before grant; the procedure/evidence and rejection-workflow details remain pending under D-19. Do not claim collected evidence, add a third role, or invent qualification fields or a quorum.
 - `Retired` is a supported lifecycle state. The effect on offline copies and restoration behavior remains subject to D-28.
 
 ## 4. Backend enforcement requirements
@@ -78,11 +78,11 @@ These requirements establish the D-17 policy. Authentication method, credential 
 
 ## 6. Out of scope and pending decisions
 
-- D-19 remains pending for reviewer qualification/evidence and rejection workflow. D-17 already settles that no separate reviewer role and no mandatory multi-person approval may be introduced.
+- D-19 remains partially approved: one role per account is approved; reviewer qualification/evidence and rejection workflow remain pending. Its owner-verification direction is preliminary only. D-17 settles that no separate reviewer role and no mandatory multi-person approval may be introduced.
 - D-25 remains pending for privacy, personal-data access, retention, and child-audience requirements.
-- D-28 remains pending for retirement effects on offline copies and restoration.
-- D-01/D-02 remain pending for authentication, registration, passwords, verification and recovery.
-- D-09/D-18 remain pending for Qur'anic source, editorial governance, and required content metadata.
+- D-28 is approved: temporary hide/disable preserves history and audit, with review and approval required before reactivation; disconnected clients receive a tombstone only after reconnect.
+- D-01 and D-02 are approved. Their approved authentication, registration, password, email-verification, and recovery requirements remain as recorded in the authoritative Decision Register; this specification does not change them.
+- D-09 remains pending for Qur'anic source and editorial governance. D-18 metadata requirements are approved; required metadata does not approve any source, content, qualification or rights.
 - This specification does not approve educational content, a reciter, a source, a license, or a religious interpretation.
 
 ## 7. Implementation status

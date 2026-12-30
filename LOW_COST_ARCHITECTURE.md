@@ -4,7 +4,7 @@
 
 ## Constraints and comparison approach
 
-AWS is completely excluded. D-23 approves Kotlin/Compose, NestJS/TypeScript, PostgreSQL/Prisma, React/Vite and OpenAPI 3, but explicitly does not approve a hosting, database or media provider. This document compares candidates and portability constraints; it does not select a provider. Almost-zero budget is a constraint, but no numeric ceiling was supplied. Launch geography, residency, audience size, availability, recovery targets, billing ownership and team skills remain unspecified.
+AWS is completely excluded. D-23 approves Kotlin/Compose, NestJS/TypeScript, PostgreSQL/Prisma, React/Vite and OpenAPI 3, but explicitly does not approve a hosting, database or media provider; the owner preliminarily chose to defer providers on 2026-12-30. This document compares candidates and portability constraints; it does not select a provider. Almost-zero budget is a constraint, but no numeric ceiling was supplied. Adults are the preliminary intended audience, not a final D-25 approval; launch geography, residency, audience size, availability, recovery targets, billing ownership and team skills remain unresolved.
 
 | Concern | Proposed V1 choice | Reason |
 |---|---|---|
@@ -64,8 +64,8 @@ Render documents point-in-time recovery windows by plan (3 days on Hobby and 7 d
 
 ## Dependencies and open risks
 
-1. D-25: legal/privacy, age audience, launch countries, data residency, provider retention and account deletion.
-2. D-24: availability, latency, RPO/RTO, backup cadence and capacity. Confirm Render plan recovery limits against approved targets.
+1. D-25: legal/privacy review, preliminary adult audience, launch countries, data residency, provider retention and account deletion.
+2. D-24: availability, latency, RPO/RTO, backup cadence and capacity. Confirm Render plan recovery limits against owner-approved targets once D-24 is approved.
 3. D-23 owner approval: provider, region, billing owner and allowed recurring ceiling.
 4. Audio size, expected library and playback/download volume are unknown; media cost and capacity cannot be forecast yet.
 5. D-01/D-02 must settle password and recovery behavior; D-17 must settle admin roles; D-07/D-28 must settle offline deletion and retirement behavior.

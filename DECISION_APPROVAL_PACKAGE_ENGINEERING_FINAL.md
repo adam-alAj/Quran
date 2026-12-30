@@ -2,22 +2,59 @@
 
 **Prepared:** 25 December 2026  
 **Purpose:** Group the pending project decisions by the type of input and validation they need.  
-**Approval state:** D-10, D-23 (software stack only), D-27, and D-17 have been approved by the project owner in chat. D-23 infrastructure-provider selection remains pending. Qualified review of Qur'anic font, Tajweed conventions and text presentation remains pending. Other decisions remain pending. Owner name was not supplied.
+**Approval state (updated 30 December 2026):** D-01 through D-04, D-06, D-10, D-12, D-17, D-18, D-23 (software stack only), D-27, D-28 and D-30 are approved to the exact scope recorded in the authoritative Decision Register. D-19 remains partially approved. Other preliminary choices remain proposals, not approvals. D-06, D-12, D-18 and D-28 no longer block Prompt 09. Provider selection, qualified content review, privacy/legal review and other unresolved inputs remain pending. The owner name was not supplied.
 
 ## Owner decisions recorded
 
-The following approvals supersede the blank approval fields in the original advisory entries below. The project owner approved D-10, D-23 and D-27 in chat on 2026-12-25 and D-17 on 2026-12-26; no approver name was supplied.
+The following approvals supersede the blank approval fields in the original advisory entries below. The project owner approved D-10, D-23 and D-27 in chat on 2026-12-25, D-17 on 2026-12-26, and D-30 on 2026-12-30; no approver name was supplied.
 
 - **D-10 — APPROVED:** `minSdk 26 (Android 8.0); target latest stable Google Play-compliant API at release (API 37 if stable and compliant); test API 26 small-width phone, API 33–35 mainstream phone, API 37 current phone, and API 35–37 tablet of 600dp+ width; test RTL and 1.3x/2.0x text scaling.`
 - **D-23 — APPROVED WITH AMENDMENTS, software stack only:** `Android Kotlin + Jetpack Compose; backend NestJS + TypeScript; database PostgreSQL + Prisma; admin CMS React + Vite; API documentation OpenAPI 3.` AWS is excluded. Almost-zero budget applies. Hosting, database and media provider selection remains pending; compare realistic free-tier limits and sustainable cost across Supabase, Cloudflare, Neon, Render and other suitable alternatives. Production email and deployment region remain pending. Use an email adapter and portable provider interfaces.
 - **D-27 — APPROVED WITH CONTENT-RELATED RESERVATIONS:** Calm, respectful, clear and encouraging identity; proposed light/dark palettes; Arabic-first scalable typography; Material 3; RTL-first layouts; restrained motion; high contrast and non-color state indicators. Quranic font selection, Tajweed color conventions and any visual treatment affecting Quranic text remain pending qualified review.
 - **D-17 — APPROVED:** Exactly two roles, `ADMIN` and `LEARNER`. `ADMIN` has all administrative/management capabilities, including content entry, review, approval, publication, user/role management, supported configuration, reports and audit viewing. `LEARNER` has learner-facing functions and own-data access. No separate Content Manager, Reviewer, System Admin, publisher role or separately assignable permission group. Backend authorization requires `ADMIN` for all administrative endpoints, enforces ownership on learner data and serves learners Published content only. No mandatory multi-person approval. Reviewer qualification/rejection governance and the other pending decisions remain outside D-17.
+- **D-30 — APPROVED:** Minimal CMS screens for rules, dictionary entries, reciters and disclaimer using the reviewed content workflow; versioned reward configuration through audited admin commands; aggregate read-only analytics endpoint and export; no dashboard; no seed content or predefined reward values. Approved 2026-12-30.
 
 The owner-approved values are not approval of any provider, deployment, procurement, or pending qualified-review item.
 
+- **D-06 — APPROVED:** References/resources are optional and display only when supplied and approved. Supplied resources require their approved metadata; do not fabricate missing references and their absence does not block publication. Approved 2026-12-30; owner name not supplied.
+- **D-12 — APPROVED:** AAC-LC/M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition. Validate an actual converted sample before release for preserved clarity/recitation; flag oversize items for review and never silently degrade quality. This does not establish reciter identity or rights evidence. Approved 2026-12-30; owner name not supplied.
+- **D-18 — APPROVED:** Always require verse reference, Tajweed rule name, span and explanation; require audio metadata when audio is supplied and resource metadata when a resource is supplied. Do not create placeholders or infer qualification/rights. Approved 2026-12-30; owner name not supplied.
+- **D-28 — APPROVED:** ADMIN may temporarily hide/disable published content while preserving version/history/audit; hidden content is not served as Published. Reactivation requires review and approval. Emit tombstones on next successful sync; disconnected devices cannot receive them until reconnect. No new version is required solely for each reactivation. Approved 2026-12-30; owner name not supplied.
+
+## Owner preliminary choices (not approvals; 2026-12-30)
+
+The following owner choices are preliminary. The current status and exact wording are maintained in `implementation-prompts/02_DECISION_REGISTER.md`; no item below changes to APPROVED unless the owner later explicitly confirms it.
+
+| Decision | Preliminary choice |
+|---|---|
+| D-00 | Gated assessments; each unlocks after its specifically configured prerequisite lessons. Do not require all prior lessons or points. ADMIN configures prerequisites. |
+| D-05 | Progressive curriculum structure; source and exact pedagogical order remain unresolved. |
+| D-06 | References/resources optional, shown only when supplied and approved; approved 2026-12-30. |
+| D-07 | Text-only offline downloads; remaining expiry/sign-out details unresolved. |
+| D-08 | Native Android TTS with a specified, device-tested Arabic voice; offline operation not required; explanation text only. |
+| D-09 | Defer verified Qur'anic source selection to qualified/content owners. |
+| D-11 | Licensed recitation recordings; identities and rights evidence remain to be supplied. |
+| D-12 | AAC-LC/M4A mono, 128 kbps, maximum 10 MB, one rendition; approved 2026-12-30. |
+| D-13 | Limited assessments; no assessment types or scoring rules selected. |
+| D-14 | Keep the existing proposed completion/resume behavior. |
+| D-15 | Points-based rewards; thresholds and catalogue undefined. |
+| D-16 | Internal approved dictionary; diacritics ignored for matching only, displayed text preserved. |
+| D-18 | Core metadata plus conditional audio/resource metadata; approved 2026-12-30. |
+| D-19 | Preliminary governance: qualified ADMIN manages the content lifecycle; owner verifies qualifications before granting ADMIN. Verification procedure/evidence remain undocumented. |
+| D-20 | Contextual banners only on approved curriculum/list screens; no interstitials/pre-roll; privacy approval required. |
+| D-21 | Four existing basic events, aggregate reports only, proposed 12-month retention; privacy approval required before collection. |
+| D-22 | First-run disclaimer placement; approved Arabic wording still required. |
+| D-23 | Defer infrastructure-provider decisions; AWS remains excluded. |
+| D-24 | Defer performance and recovery targets. |
+| D-25 | Adults are the preliminary intended audience; legal/privacy review and launch-country decision remain necessary. |
+| D-26 | Public launch, conditional on readiness; readiness is not established. |
+| D-27 | Preserve approved visual direction; Qur'anic font, Tajweed conventions and verse presentation need qualified review. |
+| D-28 | Temporary hide/disable with history and audit retained; review/approval before reactivation; approved 2026-12-30. |
+| D-29 | Highlight the complete grapheme cluster, subject to qualified review. |
+
 ## How to use this package
 
-Each decision below appears once, in the category that should lead its review. Earlier alternatives and recommendations are retained as historical analysis. D-10, D-23, D-27 and D-17 have recorded owner outcomes in the section above; all other entries remain proposals or pending decisions. For any later decision, record the exact value, approver and date in the Decision Register.
+Each decision below appears once, in the category that should lead its review. Earlier alternatives and recommendations are retained as historical analysis. D-01 through D-04, D-06, D-10, D-12, D-17, D-18, D-23 (software stack only), D-27, D-28 and D-30 have owner outcomes recorded above and in the Decision Register; D-19 remains partially approved. Other decisions remain proposals or pending decisions, and preliminary selections are not approvals. D-30's analytics endpoint/export approval does not authorize event collection; D-21 collection remains subject to privacy approval. For any later decision, record the exact value, approver and date in the Decision Register.
 
 Some decisions require more than one kind of sign-off. A project owner remains the approver of record; qualified educational/religious reviewer and privacy/legal/financial/cloud review fields are included where needed. A recommendation is not an approval.
 
@@ -108,14 +145,11 @@ Approver name: ______________________________  Approval date: __________________
 
 **Alternatives.** AAC-LC/M4A mono 128 kbps with a 10 MB cap gives broad compatibility and controlled downloads. MP3 is widely supported but may be less efficient. Opus can be efficient but adds compatibility/packaging checks. Higher bitrates or multiple renditions may improve quality/choice but increase storage, transcoding and QA work.
 
-**Recommendation and exact proposed value.** AAC-LC in M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition. Keep an approved source master separately if provided; validate audible quality with the reviewer/reciter before release.
+**Owner-approved value (2026-12-30).** AAC-LC in M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition. Validate an actual converted sample before release for preserved clarity/recitation. Flag oversize assets for review and never silently degrade quality. Retain a source master only if supplied and permitted. D-11 identity and rights evidence remain separate and unresolved; no recording is thereby approved.
 
 **Dependencies and risks.** Reciter/source rights, offline policy and cloud storage/egress budget. If an approved long example exceeds 10 MB, obtain a content-owner decision rather than silently changing quality.
 
-**Owner approval**  
-Proposed value: `AAC-LC/M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition.`  
-Approve: â˜ Yes  â˜ No  â˜ Amend  
-Approver name: ______________________________  Approval date: __________________
+**Owner approval recorded:** APPROVED. Project owner; name not supplied. Date: 2026-12-30.
 
 ### D-14 â€” Completion and resume
 
@@ -155,7 +189,7 @@ Approver name: ______________________________  Approval date: __________________
 
 **Owner-approved value.** Exactly `ADMIN` and `LEARNER`. `ADMIN` has all administrative/management capabilities; `LEARNER` has learner-facing functions and own-data access. There are no separate Content Manager, Reviewer, System Admin, publisher roles or assignable permission groups. Use responsive web administration, backend checks on every request, current server-side role assignments, learner ownership checks, and Published-only learner catalog. D-17 excludes mandatory multi-person approval. Qualified verification remains a content governance requirement; the ADMIN role does not certify qualification.
 
-**Dependencies and risks.** D-19 qualification/evidence and rejection workflow, D-25 privacy, and D-28 retirement semantics remain pending. Negative authorization tests are required. Role assignment and revocation must be audited. The signed decision is in the Decision Register and `D-17_TWO_ROLE_AUTHORIZATION_SPEC.md`.
+**Dependencies and risks.** D-19 qualification/evidence and rejection workflow and D-25 privacy remain pending. D-28 retirement behavior is approved. Negative authorization tests are required. Role assignment and revocation must be audited. The decision is in the Decision Register and `D-17_TWO_ROLE_AUTHORIZATION_SPEC.md`.
 
 **Owner approval recorded**
 Proposed value: `Exactly ADMIN and LEARNER; ADMIN has all administrative/management operations; learner has learner-facing functions and own-data access; no other role or assignable permission group; all admin endpoints require ADMIN; learner records are ownership-checked; learners receive Published content only; role changes apply next request; no mandatory multi-person approval; responsive web admin.`
@@ -168,14 +202,11 @@ Approver: Project owner (explicit decision in chat; name not supplied)  Approval
 
 **Alternatives.** Immediate retirement responds quickly to inaccurate or unsafe material. Scheduled sunset allows communication but keeps content live longer. Hiding only from new requests preserves old access but can continue exposing a known issue.
 
-**Recommendation and exact proposed value.** A publisher can retire a published item immediately with an audit record; online clients stop receiving it; restoration requires a newly reviewed version. A tombstone hides cached content at next sync.
+**Owner-approved value (2026-12-30).** ADMIN may temporarily hide/disable published content; preserve version, history and audit, and do not serve it as Published. Reactivation requires review and approval. A tombstone applies at the next successful sync; disconnected devices cannot receive it until reconnect. A new version is not required solely for each reactivation.
 
-**Dependencies and risks.** Offline downloads with no expiry create a hard limit: a disconnected device cannot receive withdrawal. Define severity and learner communication; coordinate the retirement tombstone with sign-out/download deletion behavior.
+**Dependencies and risks.** A disconnected device cannot receive a retirement tombstone until reconnect. D-07's other offline behavior remains pending; this approved D-28 value does not settle it.
 
-**Owner approval**  
-Proposed value: `Publisher may retire a published item immediately with audit; online learners stop receiving it; restoration requires a newly reviewed version; offline retirement tombstones apply at next sync.`  
-Approve: â˜ Yes  â˜ No  â˜ Amend  
-Approver name: ______________________________  Approval date: __________________
+**Owner approval recorded:** APPROVED. Project owner; name not supplied. Date: 2026-12-30.
 
 ### D-29 â€” Single combining-mark highlighting
 
@@ -278,14 +309,11 @@ Qualified reviewer/content lead name: __________________________  Approval date:
 
 **Alternatives.** No references; optional approved references; references required on every lesson; inline citations. No references conflicts with the project brief. Requiring citations everywhere increases authoring work without an explicit source rule.
 
-**Recommendation and exact proposed value.** References/resources are optional and shown only when supplied and approved. Keep label, URL and rights information where applicable.
+**Owner-approved value (2026-12-30).** References/resources are optional and display only when supplied and approved. Supplied resources require their approved metadata; do not fabricate missing references and their absence does not block publication.
 
 **Dependencies and risks.** Required metadata and authoring screens. Do not create a citation or claim a source not supplied.
 
-**Owner approval**  
-Proposed value: `References/resources are optional; display only approved supplied references.`  
-Approve: â˜ Yes  â˜ No  â˜ Amend  
-Approver name: ______________________________  Approval date: __________________
+**Owner approval recorded:** APPROVED. Project owner; name not supplied. Date: 2026-12-30.
 
 ### D-09 â€” Verified Qurâ€™anic source
 
@@ -353,14 +381,11 @@ Approver name: ______________________________  Approval date: __________________
 
 **Alternatives.** Use the proposed minimum; reduce fields (less CMS burden but weaker auditability); require expansive metadata (stronger records but more effort). Empty optional resources should remain absent, not receive fake values.
 
-**Recommendation and exact proposed value.** Require verse reference, rule, span and explanation; audio reciter, source, rights reference and provenance; resource label, URL and rights status.
+**Owner-approved value (2026-12-30).** Always require verse reference, Tajweed rule name, span and explanation. Require audio metadata when audio is supplied and resource metadata when a resource is supplied. Do not create placeholders or infer qualification/rights.
 
 **Dependencies and risks.** Curriculum, approved verse source, reciters/rights and reviewer process. These values must be supplied by content owners.
 
-**Owner and reviewer approval**  
-Proposed value: `Require verse reference, rule, span and explanation; audio reciter, source, rights reference and provenance; resource label, URL and rights status.`  
-Project owner name: __________________________  Approval date: __________________  
-Qualified reviewer name: _____________________  Approval date: __________________
+**Owner approval recorded:** APPROVED. Project owner; name not supplied. Date: 2026-12-30.
 
 ### D-19 â€” Reviewer governance
 
@@ -463,7 +488,7 @@ Privacy/legal reviewer name: __________________  Review date: __________________
 
 **Recommendation and exact proposed value.** The software stack is owner-approved: Kotlin/Jetpack Compose Android; TypeScript strict-mode NestJS modular monolith; PostgreSQL/Prisma; React/Vite Arabic RTL admin; OpenAPI 3. No hosting, database or media provider is approved. Compare Supabase, Cloudflare, Neon, Render and other suitable alternatives on realistic free-tier limitations, sustainable minimum cost, backup/recovery, privacy/data location and migration effort. AWS is excluded. Keep production email provider and region pending; put email behind a backend adapter and keep provider interfaces portable. Local PostgreSQL, MinIO and Mailpit remain local development services only. See `LOW_COST_ARCHITECTURE.md` for the comparison and list-price scenarios; its example costs are not a provider selection.
 
-**Dependencies and risks.** D-25 must settle age audience, countries, lawful basis, retention, provider processing and residency; D-24 must settle SLO, backup, RPO/RTO and capacity. Actual audio size/traffic, learner volume, budget ceiling, account ownership and deployment skills are unknown. Render’s free database expires and free web services sleep; do not use them as production. Render paid recovery windows and R2 object recovery must be checked against approved D-24 targets. Resend is only an email candidate: its published 30-day retention requires privacy review. No prices here are a quote or authorization to procure/deploy.
+**Dependencies and risks.** D-25 must settle age audience, countries, lawful basis, retention, provider processing and residency; D-24 must settle SLO, backup, RPO/RTO and capacity. Actual audio size/traffic, learner volume, budget ceiling, account ownership and deployment skills are unknown. Render’s free database expires and free web services sleep; do not use them as production. Render paid recovery windows and R2 object recovery must be checked against owner-approved D-24 targets once set. Resend is only an email candidate: its published 30-day retention requires privacy review. No prices here are a quote or authorization to procure/deploy.
 
 **Owner decision recorded: APPROVED WITH AMENDMENTS (software stack only; 2026-12-25; approver name not supplied).**  
 Approved software values: `Android Kotlin + Jetpack Compose; backend NestJS + TypeScript; database PostgreSQL + Prisma; admin CMS React + Vite; API documentation OpenAPI 3.`  
@@ -489,7 +514,7 @@ Capacity/budget assumptions supplied: __________________________________________
 
 **Meaning and importance.** Defines intended ages/countries, lawful basis/consent, collected data, retention, account deletion, processors/transfers and privacy-policy ownership. It gates ads, analytics, account lifecycle and hosting region.
 
-**Alternatives.** Adult-only launch; child-inclusive/general audience; defer launch until audience is defined. Retention may be minimal or purpose-bound. Deletion may retain only records legally required, with transparent retention. The right answer depends on audience and jurisdictions, neither of which is specified.
+**Alternatives.** Adult-only launch; child-inclusive/general audience; defer launch until audience is defined. The owner preliminarily selected adults as the intended audience, but this is not a final approved audience or legal determination. Launch countries and applicable jurisdictions remain undecided. Retention may be minimal or purpose-bound. Deletion may retain only records legally required, with transparent retention. Privacy/legal review, consent, retention, account deletion and jurisdictional requirements remain unresolved.
 
 **Recommendation and exact proposed value.** No legal default. Obtain privacy/legal review for age audience, launch countries, lawful basis/consent, retention schedule, processors/transfers, deletion workflow and privacy policy. Treat account deletion as a release requirement: Google Play requires in-app and external account-deletion request paths for apps that create accounts, plus deletion of associated data subject to disclosed legitimate retention. [Google Play account deletion requirements](https://support.google.com/googleplay/android-developer/answer/13327111?hl=en).
 

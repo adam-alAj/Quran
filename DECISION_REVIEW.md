@@ -1,6 +1,8 @@
-﻿> **Decision update (2026-12-25):** The project owner approved D-10, D-27 with content-related reservations, and the D-23 software stack with amendments. D-23 infrastructure-provider selection remains pending. AWS is completely excluded. The former AWS recommendation is withdrawn; use `DECISION_APPROVAL_PACKAGE_ENGINEERING_FINAL.md` and `LOW_COST_ARCHITECTURE.md` for the current provider comparison. The owner name was not supplied.
+> **Decision update (2026-12-25):** The project owner approved D-10, D-27 with content-related reservations, and the D-23 software stack with amendments. D-23 infrastructure-provider selection remains pending. AWS is completely excluded. The former AWS recommendation is withdrawn; use `DECISION_APPROVAL_PACKAGE_ENGINEERING_FINAL.md` and `LOW_COST_ARCHITECTURE.md` for the current provider comparison. The owner name was not supplied.
 
 # QRL Decision Review
+
+> **Owner-choice update (2026-12-30):** The project owner supplied preliminary selections for D-00, D-05 through D-09, D-11 through D-16, D-19 through D-26 and D-29; those remain proposals, not approvals. D-06, D-12, D-18 and D-28 were subsequently explicitly approved on 2026-12-30, and D-30 remains approved. The authoritative statuses and wording are in `implementation-prompts/02_DECISION_REGISTER.md`. Historical “Exact approval” snippets below are templates only where the register does not record approval; approved decisions supersede conflicting recommendations.
 
 > **Owner decision update (2026-12-26):** The project owner explicitly approved D-17 with exactly two application roles, `ADMIN` and `LEARNER`. ADMIN owns all administrative and CMS operations; LEARNER has learner-facing functions and own-data access. No separate Content Manager, Reviewer, System Admin, publisher role, permission group, or mandatory multi-person approval is authorized. This decision supersedes the earlier four-role recommendation below. Qualified content verification remains a governance requirement; D-19's qualification/evidence and rejection details remain pending. See `D-17_TWO_ROLE_AUTHORIZATION_SPEC.md`.
 
@@ -12,7 +14,7 @@
 
 I reviewed the SRS, User Stories Backlog, master guide, architecture and requirements analysis, traceability matrix, implementation sequence, and all rows in the Decision Register. The sources count 62 functional requirements, 24 non-functional requirements, 10 business rules, 65 stories, and 205 story acceptance criteria. The SRS additionally has 20 SRS-level acceptance criteria. The backlog's US-066 dependency defect was resolved on 2026-12-26: US-050 now depends on US-002, and US-062 depends on US-040 and US-063. No story was added. See `US_066_DEFECT_RESOLUTION.md`.
 
-The current product facts support an Arabic-first Android app, a responsive web CMS, a single backend team, a modular monolith, PostgreSQL, private object storage, human recitation audio, offline learning, and server-side authorization. They do not specify a cloud account or cloud skills, monthly budget, launch geography, data-residency rule, expected learner count, audio library size or egress, audience age, or device-distribution evidence. Those omissions prevent a reliable cost estimate or final region choice. Recommendations below use the projectâ€™s stated V1 scope and label the choices that still require owner or qualified-specialist input.
+The current product facts support an Arabic-first Android app, a responsive web CMS, a single backend team, a modular monolith, PostgreSQL, private object storage, human recitation audio, offline learning, and server-side authorization. They do not specify a cloud account or cloud skills, monthly budget, launch geography, data-residency rule, expected learner count, audio library size or egress, or device-distribution evidence. The owner preliminarily selected adults as the intended audience on 2026-12-30, but D-25 remains pending legal/privacy review and launch-country decisions. Those omissions prevent a reliable cost estimate or final region choice. Recommendations below use the projectâ€™s stated V1 scope and label the choices that still require owner or qualified-specialist input.
 
 Googleâ€™s current platform documentation identifies Android 17 as API 37. Google Playâ€™s published policy requires new apps and updates to target API 36 or higher from 31 August 2026; API 37 is the current target recommendation here, subject to rechecking the Play rule at submission time. [Android 17 release](https://developer.android.com/blog/posts/android-17-is-here), [Google Play target API policy](https://support.google.com/googleplay/android-developer/answer/11926878?hl=en-US-u-mu-fahrenhe).
 
@@ -102,7 +104,7 @@ The suggested foreground/background pairs have calculated WCAG contrast above 4.
 
 ### Dependencies and exact owner approval requested
 
-The UI language defaults to Arabic per the guide, but additional locales and age audience are unknown. Qurâ€™anic script/font is explicitly dependent on D-09; detailed highlighting depends on D-29; ad slots depend on D-20/D-25. The palette above does not approve any Qurâ€™anic text styling or Tajweed rule color.
+The UI language defaults to Arabic per the guide; additional locales are unknown. Adults are the owner’s preliminary intended audience, but D-25 is not approved and legal/privacy plus launch-country decisions remain open. Qurâ€™anic script/font is explicitly dependent on D-09; detailed highlighting depends on D-29; ad slots depend on D-20/D-25. The palette above does not approve any Qurâ€™anic text styling or Tajweed rule color.
 
 `D-27 = APPROVED â€” quiet academic identity with light background #F7F5EF, white surfaces, navy #132B4A, restrained gold #765A13, text #17212B/#435160; dark background #101826 and surface #192538 with text #F3F4F6/#CBD5E1 and gold #E5C56B; Arabic-first scalable typography, Material 3, RTL start/end layouts, calm motion, accessibility-first contrast and non-color state cues. Qurâ€™anic font and rule colors remain subject to D-09/D-29 approval.`
 
@@ -162,16 +164,16 @@ The following recommendations do not change any register status. Religious/edito
 
 - **Meaning / why:** says whether a lesson can carry citations/resources and what evidence an editor must provide.
 - **Options:** no references; optional references; required references on every lesson; in-text citations plus references. No references reduces authoring burden but conflicts with the brief; mandatory citations add burden without source requirement.
-- **Recommendation:** optional references/resources, shown only when approved and supplied. Keep external URL, title/label, rights status and provenance as metadata; do not claim a source that was not supplied.
+- **Approved value (2026-12-30):** references/resources are optional and shown only when supplied and approved. Supplied resources carry approved metadata; do not fabricate a reference and its absence does not block publication.
 - **Dependencies / risks:** D-18 metadata and D-30 authoring. Q35 conflict is documented; owner must confirm this resolution.
-- **Exact approval:** `D-06 = APPROVED â€” references/resources are optional; display only approved supplied references.`
+- **Recorded approval:** Optional references/resources; display only supplied and approved references. Approved 2026-12-30.
 
 ### D-07 â€” Offline policy
 
 - **Meaning / why:** decides package granularity, device storage, refresh, authentication and sign-out behavior for offline lessons/audio.
 - **Options:** manual per-lesson download; automatic whole-curriculum sync; individual blocks/audio only; time-limited encrypted cache. Whole-curriculum downloads increase storage/data use; expiry complicates offline use; per-lesson is predictable.
 - **Recommendation:** manual per-lesson text+audio download; no content expiry; offer refresh when a newer version exists; download only while signed in; allow read after session expiry if the user has not signed out; sign-out hides downloads and clears personal data.
-- **Dependencies / risks:** D-12 audio size, D-28 retirement. Offline storage cannot learn about an emergency retirement until connectivity returns; D-28 must specify revocation/tombstone handling.
+- **Dependencies / risks:** D-12 audio size and D-28 approved retirement behavior. Offline storage cannot receive a retirement tombstone until connectivity returns; D-07's other offline details remain pending.
 - **Exact approval:** `D-07 = APPROVED â€” manual per-lesson text/audio; no expiry; offer refresh for newer content; signed-in download; expired but not signed-out session may read downloads; sign-out hides them and clears personal data.`
 
 ### D-08 â€” TTS
@@ -202,9 +204,9 @@ The following recommendations do not change any register status. Religious/edito
 
 - **Meaning / why:** sets the stored/delivered audio encoding, channel count, bitrate, size and rendition strategy.
 - **Options:** AAC-LC/M4A mono 128 kbps and 10 MB cap; MP3; Opus; higher bitrate or multiple quality renditions. Higher bitrate improves fidelity but raises storage and downloads; more renditions increase pipeline and QA complexity.
-- **Recommendation:** AAC-LC in M4A, mono, 128 kbps, maximum 10 MB per lesson example, one rendition, as proposed. Retain a rights-approved source master separately if supplied, and validate audible quality with the reviewer/reciter before release.
+- **Approved value (2026-12-30):** AAC-LC in M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition. Validate an actual converted sample before release for preserved clarity/recitation; flag oversize assets for review and do not silently degrade quality. D-11 identity and rights evidence remain separate and unresolved.
 - **Dependencies / risks:** D-11 source recordings and rights; D-07 offline; D-23 storage/egress budget. Very long examples may exceed 10 MB and need explicit review rather than silent transcoding.
-- **Exact approval:** `D-12 = APPROVED â€” AAC-LC/M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition.`
+- **Recorded approval:** AAC-LC/M4A mono, 128 kbps, maximum 10 MB per asset, one delivery rendition, with sample quality validation and no silent degradation. Approved 2026-12-30.
 
 ### D-13 â€” Assessment rules
 
@@ -250,9 +252,9 @@ The following recommendations do not change any register status. Religious/edito
 
 - **Meaning / why:** defines the minimum data required to create/review/publish content and media so provenance and access rights are auditable.
 - **Options:** proposed metadata; smaller minimum with weaker provenance; add every possible authoring field. Smaller metadata risks unreviewable content; expansive metadata increases CMS burden.
-- **Recommendation:** adopt the proposed minimum: verse reference; Tajweed rule; span; rule explanation; audio reciter/source/rights reference/provenance; resource label/URL/rights status. Keep absent optional resources absent rather than fake-filled.
+- **Approved value (2026-12-30):** always require verse reference, Tajweed rule name, span and explanation. Require audio metadata only when audio is supplied and resource metadata only when a resource is supplied. Do not create placeholders or infer qualification/rights.
 - **Dependencies / risks:** D-05, D-09, D-11, D-19. Source/rights evidence must be supplied; application cannot manufacture it.
-- **Exact approval:** `D-18 = APPROVED â€” require verse reference, rule, span, explanation; audio reciter, source, rights reference and provenance; resource label, URL and rights status.`
+- **Recorded approval:** Require verse reference, rule name/span/explanation; audio metadata when supplied; resource metadata when supplied. Approved 2026-12-30.
 
 ### D-19 â€” Reviewer governance
 
@@ -312,11 +314,12 @@ The following recommendations do not change any register status. Religious/edito
 
 ### D-28 â€” Retiring published content
 
+The immediate-retirement wording below was a prior recommendation and is superseded by the owner's approved D-28 value recorded on 2026-12-30: ADMIN may temporarily hide/disable published content while preserving version/history/audit; it is not served as Published; reactivation requires review and approval; a tombstone applies on next successful sync. A new version is not required solely for each reactivation.
+
 - **Meaning / why:** determines how a published lesson/version is removed and whether it can return without review.
 - **Options:** immediate audited retirement; scheduled sunset; hide only for new requests but preserve existing access. Immediate retirement responds fastest to inaccurate/unsafe content; scheduled retirement helps communication; preserving offline copies can conflict with correction safety.
-- **Recommendation:** allow publisher immediate audited retirement; restoration requires a new reviewed version. On online clients, stop serving retired content immediately. Add a retirement/tombstone state to the sync contract so cached copies are hidden at next connectivity; offline users may retain a previously downloaded copy until reconnect, which must be stated as a residual risk and handled by content severity policy.
+- **Approved value (2026-12-30):** ADMIN may temporarily hide/disable published content while preserving version/history/audit; it is not served as Published. Reactivation requires review and approval. A tombstone applies on next successful sync, and disconnected devices cannot receive it until reconnect. A new version is not required solely for each reactivation.
 - **Dependencies / risks:** D-07 offline with no expiry, D-19 review and audit NFR-022. An offline device cannot receive an emergency withdrawal. Owner/reviewer must define urgent-error severity and communications.
-- **Exact approval:** `D-28 = APPROVED â€” publisher may retire a published item immediately with audit; learners stop receiving it online; restoration requires a newly reviewed version; offline retirement tombstones apply at next sync.`
 
 ### D-29 â€” Single combining-mark highlighting
 
@@ -338,7 +341,7 @@ The following recommendations do not change any register status. Religious/edito
 
 1. **Privacy precedes external services:** D-25 should be resolved before committing to production region (D-23), ad SDK/placements (D-20), analytics (D-21), or account deletion/retention behavior.
 2. **Content governance precedes content release:** D-05, D-09, D-11 and D-19 require qualified educational/religious owners. D-18 metadata and D-29 rendering depend on those inputs.
-3. **Offline and retirement interact:** D-07â€™s no-expiry offline policy means D-28 cannot guarantee immediate removal from a disconnected device. Choose a documented severity policy and make retirement tombstones take effect on reconnect.
+3. **Offline and retirement interact:** D-28 tombstones take effect on the next successful sync; a disconnected device cannot receive the change. D-07's other offline details remain pending.
 4. **Rewards need owner policy:** D-15 cannot be made functional with invented thresholds or labels; D-30â€™s command mechanism only provides a delivery path.
 5. **Cost is not yet estimable:** budget ceiling, region, learner count, storage/egress, email volume, backup retention and D-24 availability/RTO/RPO targets are unspecified. The D-23 selection is an architecture recommendation, not a quote.
 6. **Resolved source backlog defect:** US-066 was not a defined story. The references were corrected only where the existing SRS, story behavior, prompt architecture, and dependency graph supported the correction. See `US_066_DEFECT_RESOLUTION.md`.

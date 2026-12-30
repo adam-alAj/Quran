@@ -46,6 +46,8 @@ The Arabic RTL admin interface signs in through `POST /api/v1/auth/web/login`, k
 
 Authenticated learner profile endpoints are `GET/PATCH /api/v1/me/profile` and `GET/PATCH /api/v1/me/preferences`. The profile contains only an optional editable display name and the account email, which is read-only here. The V1 preference registry is intentionally empty, so Settings shows an empty state and preference patches reject unknown keys with `VALIDATION_FAILED`. These operations use the authenticated token subject; clients cannot choose a profile owner.
 
+The Prompt 09 CMS manages curriculum and content records as audited Draft versions at `/api/v1/admin/items`; it supports ordered stages/topics/lessons, imported verse references, grapheme-safe annotations, private human-audio assets, HTTPS resources, and a D-18 completeness report. The browser CMS is available after ADMIN sign-in. No verse or reciter content is seeded. Source-specific import remains unavailable until D-09 supplies an approved source; the generic manifest command accepts only a caller-provided manifest and an existing ADMIN actor (`npm run quran:import --workspace backend -- <manifest.json>`). The OpenAPI document is generated dynamically at `/api/v1/docs`.
+
 `DATABASE_URL` must be set. The backend validates configuration and exits on an invalid/missing value. Copy `.env.example` to `.env` for the documented local defaults.
 
 ## Quality commands

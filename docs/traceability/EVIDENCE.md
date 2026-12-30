@@ -164,3 +164,42 @@ Prompt 07 acceptance gate: **PASS (2026-12-30)**. All six criteria have passing 
 | Environment | No new configuration variables; `.env.example` remains applicable. |
 
 Prompt 08 is **PASS** based on executed local build, lint, type check, unit tests, PostgreSQL E2E, and Playwright results. D-17 is APPROVED and defines exactly `ADMIN` and `LEARNER`.
+
+## Prompt 09 readiness check (2026-12-30)
+
+The owner approvals for D-06, D-12, D-18 and D-28 are recorded in both Decision Register copies. No Prompt 09 implementation or test was run. Environment preflight found that Docker CLI is installed, but `docker info` could not access `npipe:////./pipe/docker_engine` and returned a permission-denied error; Compose service status was likewise inaccessible. Therefore PostgreSQL/private-object-storage integration readiness is **BLOCKED / unverified** in this execution environment. No container, database, volume, schema, source code or test file was changed for this check. Prompt 09 may resume after Docker API access is available or an approved equivalent PostgreSQL and private-object-storage integration environment is provided.
+
+**Recheck after owner-reported service recovery (2026-12-30):** From the Codex execution environment, `docker info` still failed: Docker warned that `C:\Users\HP\.docker\config.json` was inaccessible (`Access is denied`) and the Server request was denied on `npipe:////./pipe/docker_engine`. `docker compose -f infra/compose.yaml ps` also failed on that named pipe. The owner reports PostgreSQL (`qrl-local-postgres-1`), MinIO (`qrl-local-minio-1`) and Mailpit (`qrl-local-mailpit-1`) healthy in their PowerShell session, but those states and connectivity are not independently verified from Codex. Prompt 09 implementation and tests remain NOT RUN; required service access is still BLOCKED. Minimum corrective action: grant this execution environment access to the Docker config and Engine named pipe, or provide an approved equivalent integration environment, then rerun preflight.
+
+## Prompt 09 final implementation and verification (2026-12-30)
+
+The earlier Prompt 09 readiness entries are retained as history. Their Docker permission-denied conclusion is **superseded** by this verification: `docker info` succeeded from the Codex execution environment (Docker Engine 29.10.2, `desktop-linux`), and Compose reported PostgreSQL (`qrl-local-postgres-1`), MinIO (`qrl-local-minio-1`) and Mailpit (`qrl-local-mailpit-1`) healthy. PostgreSQL accepted connections with `pg_isready`; Prisma reported five applied migrations and an up-to-date schema. MinIO readiness and console endpoints returned HTTP 200. The local endpoint, access credentials, bucket and region were compared to Compose without printing secret values. The PostgreSQL/MinIO E2E suite performed a synthetic private-object upload, signed read URL check, and fixture cleanup. No containers were restarted and no volumes were reset.
+
+The Prompt 09 migration is additive and applied on the existing database. All five migrations also deployed successfully against a temporary empty database; the temporary database was removed after the check. No existing application rows were reset. An initial E2E launch rejected the existing local `MAIL_FROM=no-reply@qrl.local`; the active ignored `.env` and `.env.example` now use a syntactically valid local development sender. The final E2E run passed without a process override.
+
+| Criterion | Implementation | Verification | Result |
+|---|---|---|---|
+| US-051-AC1 | `ContentController`, `ContentService`, `ContentWorkspace` | PostgreSQL E2E created stage/topic/lesson, checked audit records and persisted reorder. Playwright created a full lesson and confirmed it after reload. | PASS |
+| US-051-AC2 | `ContentService.updateDraftVersion`, `audit_log`, optimistic `lockVersion` | PostgreSQL E2E verified edited payload, actor/time audit, lock increment, and stale-write HTTP 409. Playwright saved and reloaded lesson edits. | PASS |
+| US-051-AC3 | Deferred to Prompt 12 | Prompt 12 owns learner-catalog retirement/tombstone behavior. | DEFERRED -> 12 |
+| US-051-AC4 | ADMIN-protected `ContentController` endpoints | E2E confirmed unauthenticated HTTP 401 and LEARNER HTTP 403 management denial. | PASS |
+| US-052-AC1 | Generic checksummed `QuranSourceImportService`, verse registry and lesson picker | Synthetic manifest exact-text/hash round-trip and imported verse reference passed against PostgreSQL. No production source or verse text was used; D-09 remains AWAITING CONTENT. | PASS |
+| US-052-AC2 | `ContentService` annotation checks and `highlight-contract.ts` | E2E accepted valid imported reference and rejected invalid grapheme split. Two shared synthetic vectors passed. | PASS |
+| US-052-AC3 | `AudioService`, private `StorageAdapter`, resource validation and CMS | PostgreSQL/MinIO E2E verified immutable M4A metadata, private storage, signed URL and lesson audio/resource association; invalid media was rejected. Rights values were test placeholders only. | PASS |
+| US-052-AC4 | `ContentService.completeness`, `GET /admin/items/:itemId/completeness` | E2E verified that missing D-18 metadata is returned. Review submission and block behavior remain in Prompt 10. | DEFERRED -> 10 |
+
+Validation commands and outcomes:
+
+- `docker info` - PASS; Engine API accessible.
+- `docker compose -f infra/compose.yaml ps` - PASS; PostgreSQL, MinIO and Mailpit healthy.
+- `docker exec qrl-local-postgres-1 pg_isready -U qrl -d qrl` - PASS.
+- `npx prisma migrate status` from `backend/` - PASS; five migrations, schema up to date.
+- Empty-database `npx prisma migrate deploy` - PASS; all five migrations applied to the temporary check database.
+- MinIO readiness and console HTTP checks - PASS (200).
+- `npm.cmd run format:check`, `npm.cmd run typecheck`, `npm.cmd run lint`, `npm.cmd test`, and `npm.cmd run build` - PASS. Unit counts: 6 assessment-scope, 18 backend, 2 admin-web.
+- `npm.cmd run test:e2e --workspace backend` - PASS; 3 files, 17 PostgreSQL/MinIO E2E tests.
+- `npm.cmd run test:e2e --workspace admin-web` - PASS; 5 Chromium Playwright tests, including the full lesson create/edit/order/reload path.
+
+Files added for Prompt 09 include the additive Prisma migration, content module/services/DTOs/controller/import command and E2E tests, the admin content workspace and Playwright test, and `docs/contracts/highlight-vectors.json` plus its consumer test. Existing CMS auth/session behavior remains covered by regression tests. `.env.example` has no new variables; only the sender example was made syntactically valid. OpenAPI remains dynamically generated and is available at `/api/v1/docs`; the root README now documents the Prompt 09 routes and import command.
+
+D-06, D-12, D-18, D-28 and D-30 values were not changed. No seed content was introduced. D-05 curriculum content, D-09 Quranic source, and D-11 reciter/rights evidence remain pending or AWAITING CONTENT. Prompt 09 is **PASS** with only the two prompt-specified deferrals above; Prompt 10 was not started.

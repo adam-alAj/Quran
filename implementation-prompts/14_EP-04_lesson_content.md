@@ -2,7 +2,9 @@
 
 **Stories:** US-011, US-012, US-013, US-014, US-015, US-065  
 **Depends on prompts:** 13  
-**Decisions required:** D-06, D-22 (file 02)
+**Decision status:** D-06 is APPROVED (file 02, 2026-12-30); D-22 remains pending (file 02).
+
+Under D-06, references/resources are optional and shown only when supplied and approved; required metadata is recorded for a supplied resource. The owner’s preliminary D-22 choice is first-run placement only; exact Arabic wording is still required and D-22 is not approved. Do not treat the earlier About/lesson-menu proposal as an approved requirement.
 
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-04 end to end: data, server, clients, integration and tests, as far as each applies.
@@ -189,7 +191,7 @@ In this order:
 1. **Android:** lesson screen; sealed `LessonBlock` renderer; section headings; hide absent sections.
 2. A distinct `QuranText` component and style with its own accessibility label; explanation components cannot accept verse types.
 3. References and resources area; open links externally with failure handling.
-4. Disclaimer on first run, in About and in the lesson menu (D-22), from the published disclaimer item.
+4. Render the owner-approved disclaimer from the published disclaimer item in the placement confirmed by D-22. The current preliminary first-run choice is not final approval.
 5. Refresh on open using ETag; keep the loaded version stable while the learner reads.
 
 ## F. Technical Requirements

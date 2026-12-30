@@ -4,6 +4,8 @@
 **Depends on prompts:** 14, 15  
 **Decisions required:** D-08 (file 02)
 
+The owner’s preliminary choice is native Android `TextToSpeech`, a specifically selected and device-tested Arabic voice, and no offline requirement. D-08 is still pending final approval; do not select a voice or claim device-matrix validation before that approval. TTS remains explanation-only and never substitutes for human Qur’anic recitation.
+
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-05 end to end: data, server, clients, integration and tests, as far as each applies.
 

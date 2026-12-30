@@ -4,6 +4,8 @@
 **Depends on prompts:** 09  
 **Decisions required:** D-19, D-17 (file 02)
 
+D-19 is partially approved: one role per account, exactly `ADMIN` or `LEARNER`. The owner’s preliminary governance direction (not approved) is that a qualified ADMIN manages the content lifecycle and the project owner verifies prospective ADMIN qualifications before granting access. The verification procedure and evidence remain to be documented; do not claim evidence exists or introduce another role.
+
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-19 end to end: data, server, clients, integration and tests, as far as each applies.
 

@@ -35,6 +35,78 @@ export interface AdminApi {
   logout(): Promise<void>;
 }
 
+export type ContentType =
+  | "STAGE"
+  | "TOPIC"
+  | "LESSON"
+  | "TAJWEED_RULE"
+  | "DICTIONARY_ENTRY"
+  | "DISCLAIMER"
+  | "RECITER";
+
+export type ContentItem = {
+  id: string;
+  type: ContentType;
+  parentId: string | null;
+  position: number;
+  hiddenAt: string | null;
+  reciter?: { id: string; nameAr: string } | null;
+  versions: Array<{
+    id: string;
+    number: number;
+    state: string;
+    lockVersion: number;
+    payload: Record<string, unknown>;
+  }>;
+};
+
+export type ImportedVerse = {
+  id: string;
+  surahNo: number;
+  surahNameAr: string;
+  ayahNo: number;
+  text: string;
+  textSha256: string;
+};
+
+export type AudioAsset = {
+  id: string;
+  reciterId: string;
+  bytes: number;
+  durationMs: number;
+  mime: string;
+  sha256: string;
+  source: string;
+  rightsRef: string;
+};
+
+export interface ContentAdminApi {
+  listItems(type?: ContentType, parentId?: string): Promise<ContentItem[]>;
+  createItem(input: {
+    type: ContentType;
+    parentId?: string;
+    position: number;
+    payload: Record<string, unknown>;
+  }): Promise<ContentItem>;
+  updateVersion(
+    versionId: string,
+    lockVersion: number,
+    payload: Record<string, unknown>,
+  ): Promise<ContentItem["versions"][number]>;
+  reorder(
+    parentId: string | undefined,
+    items: Array<{ id: string; position: number }>,
+  ): Promise<ContentItem[]>;
+  listVerses(): Promise<ImportedVerse[]>;
+  listAudio(): Promise<AudioAsset[]>;
+  uploadAudio(input: {
+    file: File;
+    reciterId: string;
+    source: string;
+    rightsRef: string;
+  }): Promise<unknown>;
+}
+
 const configuredBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
 const API_BASE = (configuredBase ?? "http://localhost:3000/api/v1/").replace(
   /\/?$/,
@@ -95,6 +167,79 @@ export class AdminApiClient implements AdminApi {
       this.accessToken = null;
       this.csrfToken = null;
     }
+  }
+
+  async listItems(
+    type?: ContentType,
+    parentId?: string,
+  ): Promise<ContentItem[]> {
+    const query = new URLSearchParams();
+    if (type) query.set("type", type);
+    if (parentId) query.set("parentId", parentId);
+    return this.authorizedRequest(
+      `admin/items${query.size ? `?${query}` : ""}`,
+    );
+  }
+
+  async createItem(input: {
+    type: ContentType;
+    parentId?: string;
+    position: number;
+    payload: Record<string, unknown>;
+  }): Promise<ContentItem> {
+    return this.authorizedRequest("admin/items", {
+      method: "POST",
+      body: JSON.stringify(input),
+    });
+  }
+
+  async updateVersion(
+    versionId: string,
+    lockVersion: number,
+    payload: Record<string, unknown>,
+  ) {
+    return this.authorizedRequest<ContentItem["versions"][number]>(
+      `admin/versions/${versionId}`,
+      {
+        method: "PATCH",
+        body: JSON.stringify({ lockVersion, payload }),
+      },
+    );
+  }
+
+  async reorder(
+    parentId: string | undefined,
+    items: Array<{ id: string; position: number }>,
+  ) {
+    return this.authorizedRequest<ContentItem[]>("admin/items/reorder", {
+      method: "POST",
+      body: JSON.stringify({ ...(parentId ? { parentId } : {}), items }),
+    });
+  }
+
+  async listVerses(): Promise<ImportedVerse[]> {
+    return this.authorizedRequest("admin/verses");
+  }
+
+  async listAudio(): Promise<AudioAsset[]> {
+    return this.authorizedRequest("admin/audio");
+  }
+
+  async uploadAudio(input: {
+    file: File;
+    reciterId: string;
+    source: string;
+    rightsRef: string;
+  }) {
+    const form = new FormData();
+    form.set("file", input.file);
+    form.set("reciterId", input.reciterId);
+    form.set("source", input.source);
+    form.set("rightsRef", input.rightsRef);
+    return this.authorizedRequest("admin/audio", {
+      method: "POST",
+      body: form,
+    });
   }
 
   private async restoreSession(): Promise<AdminSession | null> {
@@ -180,6 +325,31 @@ export class AdminApiClient implements AdminApi {
       this.csrfToken = String(body.csrfToken);
     }
     return body as T;
+  }
+
+  private async authorizedRequest<T>(
+    path: string,
+    init: RequestInit = {},
+  ): Promise<T> {
+    if (!this.accessToken) throw new AdminSessionExpiredError();
+    const send = () =>
+      fetch(`${API_BASE}${path}`, {
+        ...init,
+        credentials: "include",
+        headers: {
+          ...(init.body instanceof FormData
+            ? {}
+            : { "Content-Type": "application/json" }),
+          ...init.headers,
+          Authorization: `Bearer ${this.accessToken}`,
+        },
+      });
+    let response = await send();
+    if (response.status === 401) {
+      await this.rotateRefreshCookie();
+      response = await send();
+    }
+    return this.readResponse<T>(response);
   }
 
   private saveAccessReply(reply: AccessReply): void {

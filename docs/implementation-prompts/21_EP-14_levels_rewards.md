@@ -13,7 +13,7 @@ Learners see their level and rewards, computed only from approved rules.
 Success means every criterion in section D is met and verified, and section I passes.
 
 ## C. Context
-Traces FR-043, NFR-010. Thresholds and catalogue are undefined until D-15.
+Traces FR-043, NFR-010. D-15 has a preliminary points-based direction, but it is not approved. Thresholds and catalogue remain undefined; do not invent or seed reward values.
 
 Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the handoff sections of prompts 20.
 

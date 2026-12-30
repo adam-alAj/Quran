@@ -2,7 +2,7 @@
 
 **Stories:** US-048, US-049  
 **Depends on prompts:** 12, 14  
-**Decisions required:** D-16, D-30 (file 02)
+**Decisions required:** D-16. D-30 is approved; see file 02.
 
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-16 end to end: data, server, clients, integration and tests, as far as each applies.
@@ -13,7 +13,7 @@ Learners browse and search approved terms and open configured definitions from l
 Success means every criterion in section D is met and verified, and section I passes.
 
 ## C. Context
-Dictionary entries use the item/version workflow (prompt 09, D-30). Traces FR-048, FR-049, BR-003.
+Dictionary entries use the item/version workflow (prompt 09, D-30). The preliminary D-16 direction is an internal approved dictionary with diacritics ignored for matching only and displayed text preserved; D-16 still requires final approval. Traces FR-048, FR-049, BR-003.
 
 Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the handoff sections of prompts 12, 14.
 

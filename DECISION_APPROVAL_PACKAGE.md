@@ -99,7 +99,7 @@ Approver name: ______________________________  Approval date: __________________
 
 **Alternatives.** AAC-LC/M4A mono 128 kbps with a 10 MB cap gives broad compatibility and controlled downloads. MP3 is widely supported but may be less efficient. Opus can be efficient but adds compatibility/packaging checks. Higher bitrates or multiple renditions may improve quality/choice but increase storage, transcoding and QA work.
 
-**Recommendation and exact proposed value.** AAC-LC in M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition. Keep an approved source master separately if provided; validate audible quality with the reviewer/reciter before release.
+**Owner-approved value (2026-12-30).** AAC-LC in M4A, mono, 128 kbps, maximum 10 MB per asset, one delivery rendition. Validate an actual converted sample for preserved clarity/recitation; flag oversize items for review and do not silently degrade quality. D-11 identity and rights evidence remain separate and unresolved.
 
 **Dependencies and risks.** Reciter/source rights, offline policy and cloud storage/egress budget. If an approved long example exceeds 10 MB, obtain a content-owner decision rather than silently changing quality.
 
@@ -159,7 +159,7 @@ Approver name: ______________________________  Approval date: __________________
 
 **Alternatives.** Immediate retirement responds quickly to inaccurate or unsafe material. Scheduled sunset allows communication but keeps content live longer. Hiding only from new requests preserves old access but can continue exposing a known issue.
 
-**Recommendation and exact proposed value.** A publisher can retire a published item immediately with an audit record; online clients stop receiving it; restoration requires a newly reviewed version. A tombstone hides cached content at next sync.
+**Owner-approved value (2026-12-30).** ADMIN may temporarily hide/disable published content while preserving version/history/audit; it is not served as Published. Reactivation requires review and approval, without a new version solely for reactivation. A tombstone applies on next successful sync; disconnected devices cannot receive it until reconnect.
 
 **Dependencies and risks.** Offline downloads with no expiry create a hard limit: a disconnected device cannot receive withdrawal. Define severity and learner communication; coordinate the retirement tombstone with sign-out/download deletion behavior.
 
@@ -269,7 +269,7 @@ Qualified reviewer/content lead name: __________________________  Approval date:
 
 **Alternatives.** No references; optional approved references; references required on every lesson; inline citations. No references conflicts with the project brief. Requiring citations everywhere increases authoring work without an explicit source rule.
 
-**Recommendation and exact proposed value.** References/resources are optional and shown only when supplied and approved. Keep label, URL and rights information where applicable.
+**Owner-approved value (2026-12-30).** References/resources are optional and shown only when supplied and approved. Supplied resources require applicable metadata; do not fabricate references and their absence does not block publication.
 
 **Dependencies and risks.** Required metadata and authoring screens. Do not create a citation or claim a source not supplied.
 
@@ -344,7 +344,7 @@ Approver name: ______________________________  Approval date: __________________
 
 **Alternatives.** Use the proposed minimum; reduce fields (less CMS burden but weaker auditability); require expansive metadata (stronger records but more effort). Empty optional resources should remain absent, not receive fake values.
 
-**Recommendation and exact proposed value.** Require verse reference, rule, span and explanation; audio reciter, source, rights reference and provenance; resource label, URL and rights status.
+**Owner-approved value (2026-12-30).** Always require verse reference, Tajweed rule name/span/explanation; require audio metadata when audio is supplied and resource metadata when a resource is supplied. Do not create placeholders or infer qualification/rights.
 
 **Dependencies and risks.** Curriculum, approved verse source, reciters/rights and reviewer process. These values must be supplied by content owners.
 

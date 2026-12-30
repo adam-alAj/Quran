@@ -21,20 +21,49 @@ enum UserRoleName {
   @@map("user_role")
 }
 
+enum ContentItemType {
+  STAGE
+  TOPIC
+  LESSON
+  TAJWEED_RULE
+  DICTIONARY_ENTRY
+  DISCLAIMER
+  RECITER
+
+  @@map("content_item_type")
+}
+
+enum ContentVersionState {
+  DRAFT
+  UNDER_REVIEW
+  APPROVED
+  PUBLISHED
+
+  @@map("content_version_state")
+}
+
+enum AudioProvenanceType {
+  HUMAN_RECORDING
+
+  @@map("audio_provenance_type")
+}
+
 model User {
-  id             String          @id @default(uuid()) @db.Uuid
-  email          String          @unique @db.VarChar(320)
-  passwordHash   String          @map("password_hash") @db.VarChar(255)
-  emailVerifiedAt DateTime?      @map("email_verified_at") @db.Timestamptz(3)
-  status         UserStatus      @default(ACTIVE)
-  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  profile        UserProfile?
-  roles          UserRole[]
-  sessions       Session[]
-  recoveryTokens RecoveryToken[]
+  id                 String                   @id @default(uuid()) @db.Uuid
+  email              String                   @unique @db.VarChar(320)
+  passwordHash       String                   @map("password_hash") @db.VarChar(255)
+  emailVerifiedAt    DateTime?                @map("email_verified_at") @db.Timestamptz(3)
+  status             UserStatus               @default(ACTIVE)
+  createdAt          DateTime                 @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime                 @updatedAt @map("updated_at") @db.Timestamptz(3)
+  profile            UserProfile?
+  roles              UserRole[]
+  sessions           Session[]
+  recoveryTokens     RecoveryToken[]
   verificationTokens EmailVerificationToken[]
-  grantedRoles   UserRole[]      @relation("RoleGrantedBy")
+  grantedRoles       UserRole[]               @relation("RoleGrantedBy")
+  authoredContent    ContentVersion[]         @relation("ContentAuthor")
+  hiddenContent      ContentItem[]            @relation("ContentHider")
 
   @@map("users")
 }
@@ -51,12 +80,12 @@ model UserProfile {
 }
 
 model UserRole {
-  userId      String        @map("user_id") @db.Uuid
+  userId      String       @map("user_id") @db.Uuid
   role        UserRoleName
-  grantedById String?       @map("granted_by_id") @db.Uuid
-  grantedAt   DateTime      @default(now()) @map("granted_at") @db.Timestamptz(3)
-  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  grantedBy   User?         @relation("RoleGrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
+  grantedById String?      @map("granted_by_id") @db.Uuid
+  grantedAt   DateTime     @default(now()) @map("granted_at") @db.Timestamptz(3)
+  user        User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grantedBy   User?        @relation("RoleGrantedBy", fields: [grantedById], references: [id], onDelete: SetNull)
 
   @@id([userId, role])
   @@unique([userId], map: "user_roles_user_id_key")
@@ -124,10 +153,10 @@ model AuditLog {
 }
 
 model RateLimitBucket {
-  keyHash    String   @map("key_hash") @db.Char(64)
-  windowAt   DateTime @map("window_at") @db.Timestamptz(3)
-  hits       Int      @default(1)
-  expiresAt  DateTime @map("expires_at") @db.Timestamptz(3)
+  keyHash   String   @map("key_hash") @db.Char(64)
+  windowAt  DateTime @map("window_at") @db.Timestamptz(3)
+  hits      Int      @default(1)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
 
   @@id([keyHash, windowAt])
   @@index([expiresAt])
@@ -139,4 +168,108 @@ model ServiceProbe {
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@map("service_probe")
+}
+
+model ContentItem {
+  id                 String           @id @default(uuid()) @db.Uuid
+  type               ContentItemType
+  parentId           String?          @map("parent_id") @db.Uuid
+  position           Int              @default(0)
+  publishedVersionId String?          @unique @map("published_version_id") @db.Uuid
+  hiddenAt           DateTime?        @map("hidden_at") @db.Timestamptz(3)
+  hiddenById         String?          @map("hidden_by_id") @db.Uuid
+  visibilityRevision Int              @default(0) @map("visibility_revision")
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(3)
+  parent             ContentItem?     @relation("ContentTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children           ContentItem[]    @relation("ContentTree")
+  versions           ContentVersion[] @relation("ItemVersions")
+  publishedVersion   ContentVersion?  @relation("PublishedVersion", fields: [publishedVersionId], references: [id], onDelete: SetNull)
+  hiddenBy           User?            @relation("ContentHider", fields: [hiddenById], references: [id], onDelete: SetNull)
+  reciter            Reciter?
+
+  @@index([type, parentId, position])
+  @@index([hiddenAt, visibilityRevision])
+  @@map("content_items")
+}
+
+model ContentVersion {
+  id           String              @id @default(uuid()) @db.Uuid
+  itemId       String              @map("item_id") @db.Uuid
+  number       Int
+  state        ContentVersionState @default(DRAFT)
+  payload      Json                @db.JsonB
+  contentHash  String              @map("content_hash") @db.Char(64)
+  authorId     String              @map("author_id") @db.Uuid
+  lockVersion  Int                 @default(1) @map("lock_version")
+  createdAt    DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt    DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  item         ContentItem         @relation("ItemVersions", fields: [itemId], references: [id], onDelete: Cascade)
+  publishedFor ContentItem?        @relation("PublishedVersion")
+  author       User                @relation("ContentAuthor", fields: [authorId], references: [id], onDelete: Restrict)
+
+  @@unique([itemId, number])
+  @@index([itemId, state, number])
+  @@index([authorId, createdAt])
+  @@map("content_versions")
+}
+
+model QuranSource {
+  id          String       @id @default(uuid()) @db.Uuid
+  sourceKey   String       @unique @map("source_key") @db.VarChar(160)
+  name        String       @db.VarChar(240)
+  edition     String       @db.VarChar(240)
+  riwayah     String       @db.VarChar(120)
+  checksum    String       @unique @db.Char(64)
+  approvalRef String       @map("approval_ref") @db.VarChar(500)
+  importedAt  DateTime     @default(now()) @map("imported_at") @db.Timestamptz(3)
+  verses      QuranVerse[]
+
+  @@map("quran_sources")
+}
+
+model QuranVerse {
+  id          String      @id @default(uuid()) @db.Uuid
+  sourceId    String      @map("source_id") @db.Uuid
+  surahNo     Int         @map("surah_no") @db.SmallInt
+  surahNameAr String      @map("surah_name_ar") @db.VarChar(100)
+  ayahNo      Int         @map("ayah_no") @db.SmallInt
+  text        String      @db.Text
+  textSha256  String      @map("text_sha256") @db.Char(64)
+  source      QuranSource @relation(fields: [sourceId], references: [id], onDelete: Restrict)
+
+  @@unique([sourceId, surahNo, ayahNo])
+  @@index([surahNo, ayahNo])
+  @@map("quran_verses")
+}
+
+model Reciter {
+  id            String       @id @default(uuid()) @db.Uuid
+  contentItemId String       @unique @map("content_item_id") @db.Uuid
+  nameAr        String       @map("name_ar") @db.VarChar(200)
+  createdAt     DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  contentItem   ContentItem  @relation(fields: [contentItemId], references: [id], onDelete: Cascade)
+  audioAssets   AudioAsset[]
+
+  @@map("reciters")
+}
+
+model AudioAsset {
+  id             String              @id @default(uuid()) @db.Uuid
+  reciterId      String              @map("reciter_id") @db.Uuid
+  objectKey      String              @unique @map("object_key") @db.VarChar(500)
+  sha256         String              @db.Char(64)
+  bytes          Int
+  durationMs     Int                 @map("duration_ms")
+  mime           String              @db.VarChar(100)
+  provenanceType AudioProvenanceType @default(HUMAN_RECORDING) @map("provenance_type")
+  source         String              @db.VarChar(500)
+  rightsRef      String              @map("rights_ref") @db.VarChar(500)
+  downloadable   Boolean             @default(false)
+  withdrawnAt    DateTime?           @map("withdrawn_at") @db.Timestamptz(3)
+  createdAt      DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  reciter        Reciter             @relation(fields: [reciterId], references: [id], onDelete: Restrict)
+
+  @@index([reciterId, createdAt])
+  @@map("audio_assets")
 }

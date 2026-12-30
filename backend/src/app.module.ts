@@ -13,6 +13,7 @@ import { StorageModule } from "./storage/storage.module.js";
 import { MailerModule } from "./mailer/mailer.module.js";
 import { HealthModule } from "./health/health.module.js";
 import { AdminModule } from "./admin/admin.module.js";
+import { ContentModule } from "./content/content.module.js";
 import { validateEnvironment } from "./config/environment.js";
 
 @Module({
@@ -49,6 +50,7 @@ import { validateEnvironment } from "./config/environment.js";
     MailerModule,
     HealthModule,
     AdminModule,
+    ContentModule,
   ],
   providers: [
     { provide: APP_GUARD, useExisting: AuthGuard },

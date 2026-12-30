@@ -2,7 +2,9 @@
 
 **Stories:** US-024, US-025, US-026, US-027  
 **Depends on prompts:** 15, 16  
-**Decisions required:** D-12 (file 02)
+**Decision status:** D-12 is APPROVED in file 02 on 2026-12-30. D-11 recording identities and rights evidence remain pending.
+
+D-12 specifies AAC-LC/M4A, mono, 128 kbps, maximum 10 MB per asset and one delivery rendition. Validate an actual converted sample before release for preserved clarity/recitation; flag oversize audio for review and never silently degrade quality. D-11 identities and rights evidence are not supplied by this technical format approval.
 
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-07 end to end: data, server, clients, integration and tests, as far as each applies.
@@ -43,7 +45,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 - **BR-002**: Qur’anic recitation must be represented by authentic human recordings; TTS is for educational explanations only.
 - **NFR-005** (Recitation authenticity): Qur’anic recitation audio shall be sourced from authentic human recordings approved for use.
 
-**Backlog notes:** Recording model and audio formats are TBD (OQ-013, OQ-014).
+**Backlog notes:** Recording model, identity and rights evidence remain unresolved under D-11 (OQ-013). Delivery format/size are specified by approved D-12; this does not approve a recording or distribution rights.
 
 ### US-025 — See the Reciter Identity
 

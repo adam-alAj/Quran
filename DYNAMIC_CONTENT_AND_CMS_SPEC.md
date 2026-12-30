@@ -1,12 +1,14 @@
 # Dynamic Content and CMS Specification
 
+**Decision status note (2026-12-30):** The owner approved D-06, D-12, D-18 and D-28 on 2026-12-30; D-30 was already approved. They are not Prompt 09 decision blockers. Other preliminary choices remain unapproved. The authoritative values and statuses are in `implementation-prompts/02_DECISION_REGISTER.md`.
+
 **Status:** V1 technical proposal for owner and qualified reviewer approval. No lesson content, Qur’anic text, provider, or workflow decision is approved by this document.
 
 ## Purpose and content boundary
 
 The CMS is the source of truth for curriculum and lesson content. A content editor must be able to author, review, publish, revise and retire content without rebuilding or republishing the Android application when the content uses an already supported block type. New content renderer behavior, a new block type or a new client capability requires a compatible app release; a CMS cannot add executable presentation behavior to an installed client.
 
-The project guide prohibits freehand Qur’anic text entry. The CMS therefore accepts verse references and approved source selections, not arbitrary verse text. Exact text is imported from an approved, versioned source through a controlled import. The system stores the source identifier, source version, exact imported bytes/text, checksum and provenance. It must not normalize, rewrite, “correct,” or silently substitute imported text. D-05, D-09, D-11, D-18, D-19 and D-29 remain pending; no source, religious ruling, curriculum, reciter or reviewer qualification is invented here.
+The project guide prohibits freehand Qur’anic text entry. The CMS therefore accepts verse references and approved source selections, not arbitrary verse text. Exact text is imported from an approved, versioned source through a controlled import. The system stores the source identifier, source version, exact imported bytes/text, checksum and provenance. It must not normalize, rewrite, “correct,” or silently substitute imported text. D-05, D-09, D-11, D-19 and D-29 remain pending; D-18 metadata requirements are approved. No source, religious ruling, curriculum, reciter or reviewer qualification is invented here.
 
 ## Roles and authorization
 
@@ -18,7 +20,7 @@ The API is authoritative for authorization. D-17 is owner-approved: the only rol
 | Browse published learning content and access personal learner functions | `LEARNER`; private data is scoped to the authenticated learner |
 | Read or mutate another learner’s private data | Denied unless a separate approved SRS/privacy purpose explicitly defines it; no blanket ADMIN data-read permission is inferred |
 
-Action constants may name API operations, but they are not separately assignable permission groups or roles. D-17 excludes mandatory multi-person approval and separate author, reviewer, or publisher roles. Whether a user account can hold both roles remains a D-19 question. Qualification and rejection governance remain pending under D-19; ADMIN status does not certify religious or educational expertise.
+Action constants may name API operations, but they are not separately assignable permission groups or roles. D-17 excludes mandatory multi-person approval and separate author, reviewer, or publisher roles. D-19's one-role-per-account rule is approved. Qualification and rejection governance remain pending under D-19; ADMIN status does not certify religious or educational expertise.
 
 ## Content model
 
@@ -35,7 +37,7 @@ Use stable IDs and immutable content versions. PostgreSQL is authoritative; JSON
 | `audit_event` | Actor, action, target, before/after references or hashes, request ID, timestamp; append-only access controlled |
 | `learner_progress` / `favorite` | Learner-owned state separated from published curriculum versions |
 
-Each block payload carries a stable block ID and order. V1 block families should be limited to what the source requirements and app can render: heading/intro, explanation, Tajweed rule reference, Qur’anic example reference, note/callout, approved media reference and section/container. Final block inventory and required metadata remain subject to D-18 and D-30.
+Each block payload carries a stable block ID and order. V1 block families should be limited to what the source requirements and app can render: heading/intro, explanation, Tajweed rule reference, Qur’anic example reference, note/callout, approved media reference and section/container. D-18 requires verse reference, Tajweed rule name/span/explanation; audio metadata only when audio is supplied; resource label/URL/rights status only when a resource is supplied. Authoring scope for rules, dictionary entries, reciters and disclaimer is approved under D-30.
 
 Example shape is illustrative and contains no Qur’anic text:
 
@@ -53,7 +55,7 @@ The placeholder offsets above are not valid editorial data. The actual annotatio
 
 ## Version and review lifecycle
 
-Lifecycle roles are settled by D-17; retirement effects remain subject to D-28 and remaining review governance remains subject to D-19:
+Lifecycle roles are settled by D-17; the approved D-28 retirement behavior applies, while remaining review governance stays subject to D-19:
 
 ```text
 DRAFT -> UNDER_REVIEW -> APPROVED -> PUBLISHED -> RETIRED
@@ -66,7 +68,7 @@ DRAFT -> UNDER_REVIEW -> APPROVED -> PUBLISHED -> RETIRED
 - An `ADMIN` explicitly approves or rejects the exact canonical hash under review. Approval is not automatic and the decision, ADMIN actor, time, request ID, version and hash are audited. BR-003 still requires qualified verification before publication; ADMIN role membership does not itself establish that expertise. Rejection-comment behavior remains subject to D-19.
 - Publication points to an immutable approved version. Never mutate content behind a published version ID.
 - Every transition records actor, timestamp, request ID, version and hash in the audit log.
-- Retiring content creates an explicit tombstone/version event. What a disconnected device does with a downloaded version is a D-07/D-28 decision; immediate remote deletion is impossible while it is offline.
+- ADMIN may temporarily hide/disable published content while preserving version/history/audit; it is not served as Published. Reactivation requires review and approval. Emit a tombstone on the next successful sync. A disconnected device cannot receive the tombstone until reconnect; D-07's separate offline policy remains in force.
 - Role assignment, review, publication and retirement are audited. Do not allow a client-supplied role claim to authorize an operation.
 
 ## Safe import and validation
@@ -84,7 +86,7 @@ An approved Qur’anic source import must have a provenance record and a qualifi
 5. An `ADMIN` checks the asset and rights evidence and performs the explicit workflow approval; the ADMIN role does not certify qualification or licensing. Publishing references an immutable object key.
 6. Learner API returns only published content and issues short-lived signed GET URLs through the object-storage adapter. Cache downloaded audio only according to approved D-07 behavior.
 
-Do not allow overwrite of a published asset key. Keep object operations behind a provider-neutral interface compatible with private S3-style storage where available; document differences in presigned URL, lifecycle, checksum and recovery behavior before selecting a provider. No storage vendor is approved by this spec. Upload limits and allowed formats are governed by D-12/D-18. No TTS is generated from or substituted for Qur’anic recitation (D-08/source-guide constraints). Rights and retention rules remain unresolved under D-11/D-25.
+Do not allow overwrite of a published asset key. Keep object operations behind a provider-neutral interface compatible with private S3-style storage where available; document differences in presigned URL, lifecycle, checksum and recovery behavior before selecting a provider. No storage vendor is approved by this spec. D-12 approves AAC-LC/M4A mono, 128 kbps, maximum 10 MB per asset, one rendition; validate converted sample clarity before release and flag oversize assets for review without silent degradation. D-18 audio metadata is conditional on an audio asset being supplied. No TTS is generated from or substituted for Qur’anic recitation (D-08/source-guide constraints). Rights and retention rules remain unresolved under D-11/D-25.
 
 ## API outline
 
@@ -94,7 +96,7 @@ All routes are under `/api/v1`; OpenAPI is generated from the NestJS API. Use th
 |---|---|
 | `/admin/content-items`, `/versions` | Authorized editors list/create drafts and submit immutable versions |
 | `/admin/reviews/{id}/approve`, `/reject` | ADMIN role; bind outcome to exact version hash. Required qualified verification remains a governance condition, not a separate software role. |
-| `/admin/publish/{versionId}`, `/retire/{itemId}` | Publisher permission; only approved immutable version can publish |
+| `/admin/publish/{versionId}`, `/retire/{itemId}` | ADMIN authorization; only an approved immutable content version can be published. No separate Publisher role or assignable publisher permission/group exists. |
 | `/admin/imports/validate`, `/commit` | Authorized editor; dry-run then atomic validated commit |
 | `/admin/media/upload-sessions`, `/complete` | Authorized editor; constrained short-lived upload session and verified completion |
 | `/content/catalog`, `/content/items/{id}`, `/content/packages/{id}` | Learner-facing published versions only; include version, hash, schema and ETag |
@@ -106,7 +108,7 @@ Every public response excludes draft, rejected and under-review content. Enforce
 
 The app downloads a package with schema version, content item/version IDs, canonical hash, ordered supported blocks, exact approved verse source/text references, annotation basis, media manifest and SHA-256 checksums. It stores package data in app-private storage. The client verifies hashes before marking a download available. If the app does not support a schema/block type, it must fail safely and explain that an app update is needed; the CMS cannot assume all installed app versions can render new behavior.
 
-Published curriculum is server-authoritative. On reconnect, the client checks version/hash and applies published updates or retirement tombstones according to D-07/D-28. A device disconnected from the network cannot receive revocation or retirement changes. Progress and favorites are separate user-scoped records, with idempotent sync; they are not embedded in content packages. Sign-out byte deletion is unresolved in D-07 and must not be inferred by this spec.
+Published curriculum is server-authoritative. On reconnect, the client checks version/hash and applies published updates or D-28 retirement tombstones. A device disconnected from the network cannot receive revocation or retirement changes. Progress and favorites are separate user-scoped records, with idempotent sync; they are not embedded in content packages. Sign-out byte deletion is unresolved in D-07 and must not be inferred by this spec.
 
 ## Privacy, audit and operations
 
@@ -118,6 +120,6 @@ Published curriculum is server-authoritative. On reconnect, the client checks ve
 
 ## Decisions and blockers
 
-This design depends on D-05 curriculum and segmentation; D-09 approved Qur’anic source; D-11 reciter and recording rights; D-12 audio limits; D-18 metadata; D-19 qualification/evidence and rejection governance; D-25 privacy/retention; D-28 retirement; D-29 annotation/highlighting; and D-30 authoring scope. D-17's two-role model is approved and recorded in `D-17_TWO_ROLE_AUTHORIZATION_SPEC.md`; that approval does not settle the other decisions or approve any content. Content production cannot start until qualified owners supply the missing content inputs.
+This design depends on D-05 curriculum and segmentation; D-09 approved Qur’anic source; D-11 reciter and recording rights; D-19 qualification/evidence and rejection governance; and D-25 privacy/retention. D-06, D-12, D-18 and D-28 are approved. D-30 authoring scope and D-17's two-role model are also approved and recorded in the authoritative register. D-17 does not settle the other decisions or approve any content. Content production cannot start until qualified owners supply the missing content inputs.
 
 The historical **US-066 dependency defect** was resolved on 2026-12-26 in the source backlog: US-050 depends on US-002; US-062 depends on US-040 and US-063. No new story was added. See `US_066_DEFECT_RESOLUTION.md` for the traceability analysis.

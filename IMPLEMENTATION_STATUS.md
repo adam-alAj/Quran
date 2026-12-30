@@ -9,10 +9,43 @@ Last updated: 2026-12-30
 | 06 | EP-01: Registration and Authentication | US-001, US-002, US-003, US-004 | PASS — project-owner-confirmed manual verification of remaining acceptance items and final gate | 2026-12-29 |
 | 07 | EP-02: User Profile and Preferences | US-005, US-006 | PASS — all six criteria passed; PostgreSQL E2E 12/12 and Compose instrumentation 3/3 on SM-A217F API 31 | 2026-12-30 |
 | 08 | EP-17: Content Management System | US-050 | PASS — protected ADMIN web access, cookie/CSRF session flow, and acceptance tests passed | 2026-12-30 |
+| 09 | EP-18: Educational Content Creation and Editing | US-051, US-052 | PASS - all in-scope criteria passed; US-051-AC3 deferred to Prompt 12 and US-052-AC4 deferred to Prompt 10 | 2026-12-30 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-No prompt is in progress. Prompt 08 passed its acceptance gate on 2026-12-30. D-17 is APPROVED (exactly ADMIN and LEARNER).
+No prompt currently in progress. Prompt 09 passed its acceptance gate with the two documented deferrals. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/10_EP-19_review_approval.md; do not start it without its required decision gate.
+## Prompt 09 preflight (2026-12-30)
+
+| Check | Result |
+|---|---|
+| Decision gate | PASS — D-06, D-12, D-18 and D-28 approved by the project owner on 2026-12-30; D-30 already approved. Exact values are in `implementation-prompts/02_DECISION_REGISTER.md`. |
+| Environment gate | PASS - Docker Engine accessible; PostgreSQL, MinIO and Mailpit healthy. See final verification below. |
+| `npm.cmd test` baseline | PASS — 6 assessment-scope, 16 backend, and 2 admin unit tests. |
+| Existing worktree | Prompt 08 files remain in the shared working tree; preserved without reset or cleanup. |
+
+Additional content inputs D-05 (progressive structure selected preliminarily; source/sequence/segmentation/depth still need approval), D-09 (source selection deferred), and D-11 (licensed recordings selected preliminarily; identities and rights evidence missing) remain PENDING. Prompt 09 can use synthetic data for generic importer tests; production source-specific import and content remain `AWAITING CONTENT` until their owners supply approved inputs.
+## Prompt 09 implementation and final verification (2026-12-30)
+
+| Check | Result |
+|---|---|
+| Docker Engine | PASS - `docker info` reached Docker Engine 29.10.2 (`desktop-linux`) from this Codex environment. No service/container restart was required. |
+| Compose services | PASS - PostgreSQL (`qrl-local-postgres-1`), MinIO (`qrl-local-minio-1`) and Mailpit (`qrl-local-mailpit-1`) report healthy. |
+| PostgreSQL | PASS - `pg_isready` accepts connections; Prisma reports five migrations and schema up to date. DATABASE_URL is present and targets the local qrl database. |
+| MinIO | PASS - readiness and console returned HTTP 200; local endpoint, credentials, bucket and region match Compose. Prompt 09 E2E wrote and removed a synthetic private object and verified its signed URL. Secret values were not printed. |
+| Migration safety | PASS - the additive Prompt 09 migration applied on the existing database. All five migrations also applied successfully to a temporary empty database; that temporary database was removed. Existing volumes and application rows were not reset. |
+| `npm.cmd run format:check` | PASS - all backend and admin-web checked files formatted. |
+| `npm.cmd run typecheck` | PASS - backend and admin-web. |
+| `npm.cmd run lint` | PASS - backend and admin-web. |
+| `npm.cmd test` | PASS - 6 assessment-scope, 18 backend, and 2 admin unit tests. Shared synthetic highlight vectors are included. |
+| `npm.cmd run build` | PASS - backend and admin-web production builds. |
+| `npm.cmd run test:e2e --workspace backend` | PASS - 3 files, 17 PostgreSQL/MinIO E2E tests. |
+| `npm.cmd run test:e2e --workspace admin-web` | PASS - 5 Chromium Playwright tests, including full lesson creation/edit/order and reload persistence flow. |
+| Initial E2E setup failure | Superseded - the first rerun rejected the existing local MAIL_FROM value `no-reply@qrl.local`. `.env.example` and the ignored local `.env` now use a syntactically valid development sender; the successful final run required no process override. |
+| Content and governance | D-09 source-specific import, actual curriculum, reciter identity, recording and rights evidence remain AWAITING CONTENT. E2E uses only clearly synthetic fixtures. Prompt 10 owns review submission; Prompt 12 owns learner retirement/tombstone behavior. |
+| Prompt 09 gate | PASS - all in-scope criteria are passed; only the two listed criteria are deferred to their specified prompts. |
+
+No prompt currently in progress. Prompt 09 passed its acceptance gate with the two documented deferrals. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/10_EP-19_review_approval.md; do not start it without its required decision gate.
+
 ## Prompt 08 verification results (2026-12-30)
 
 | Check | Result |
@@ -69,8 +102,8 @@ The project owner has since manually verified all Prompt 04 blocks. The environm
 - D-27 reservations: qualified review of Qur'anic font, Tajweed color conventions and any visual treatment affecting accurate Qur'anic text presentation; related D-09/D-29 inputs remain pending.
 - D-10's approved compatibility strategy still needs exact device models chosen using owner-supplied audience/device availability evidence.
 - D-05, D-09 and D-11 require early curriculum, source and reciter/rights input from qualified owners/reviewers.
-- D-17 is approved: exactly `ADMIN` and `LEARNER`, with server-side admin enforcement, ownership checks, published-only learner content, audit, and last-active-ADMIN protection. D-19 remains pending for qualification/evidence, rejection workflow, and whether one account may hold both roles. Authorization implementation belongs to the next phase. D-07/D-28 control offline deletion and retirement semantics.
-- No owner, reviewer, legal contact, audience size, launch geography, billing account or budget ceiling is supplied; none is inferred here.
+- D-17 is approved: exactly `ADMIN` and `LEARNER`, with server-side admin enforcement, ownership checks, published-only learner content, audit, and last-active-ADMIN protection. D-19 is partially approved: one role per account; qualification/evidence and rejection workflow remain pending. The owner preliminarily proposes verifying prospective ADMIN qualifications before grant, but the procedure/evidence are not documented. D-07/D-28 control offline and retirement semantics.
+- The intended audience is preliminarily adults; D-25 legal/privacy review and launch-country decisions remain pending. No reviewer name, launch geography, billing account or budget ceiling is supplied; none is inferred here.
 - US-066 dependency defect resolved on 2026-12-26 in both tracked copies of the source backlog and in EP-17/EP-22 prompt dependency text; no new story or requirement was added. See `US_066_DEFECT_RESOLUTION.md`.
 - U-003 assessment dependency cycle resolved on 2026-12-26: removed the unsupported US-034 â†’ US-038 prerequisite and retained US-034 â†’ US-036 â†’ US-038. Assessment scope still requires the owner decision under OI-01/OQ-015. See `U_003_DEPENDENCY_INVESTIGATION.md`.
 - SRS Â§13's 30-day schedule is a proposal; OI-20 flags it as unvalidated. No schedule commitment is made.
@@ -153,7 +186,7 @@ Acceptance evidence is in `docs/traceability/EVIDENCE.md`, with historical Gradl
 
 ## Next execution step
 
-Prompt: implementation-prompts/09_EP-18_content_authoring.md. Prompt 08 is PASS; do not begin Prompt 09 until the user requests it. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10.
+Prompt: implementation-prompts/09_EP-18_content_authoring.md. Decision approvals D-06, D-12, D-18 and D-28 are recorded 2026-12-30; D-30 is approved. Resume Prompt 09 only after Docker API access or an approved equivalent PostgreSQL/private-object-storage integration environment is available. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10.
 
 ## Prompt 07 implementation checkpoint (2026-12-29)
 

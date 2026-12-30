@@ -18,7 +18,8 @@
     "db:migrate:deploy": "prisma migrate deploy",
     "db:reset": "prisma migrate reset --force",
     "admin:bootstrap": "node dist/commands/bootstrap-admin.js",
-    "admin:role": "node dist/commands/manage-role.js"
+    "admin:role": "node dist/commands/manage-role.js",
+    "quran:import": "node dist/commands/import-quran-source.js"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1197.0",

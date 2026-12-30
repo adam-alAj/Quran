@@ -2,7 +2,9 @@
 
 **Stories:** US-056, US-057, US-058  
 **Depends on prompts:** 10, 11  
-**Decisions required:** D-28 (file 02)
+**Decision status:** D-28 is APPROVED in file 02 on 2026-12-30.
+
+Under D-28, ADMIN may temporarily hide/disable published content while preserving version/history/audit; it is not served as Published. Reactivation requires review and approval, without requiring a new version solely for each reactivation. Emit a tombstone on the next successful sync; disconnected devices cannot receive it until reconnect.
 
 ## A. Agent Role
 You are the senior full-stack engineer who owns EP-20 end to end: data, server, clients, integration and tests, as far as each applies.
@@ -34,7 +36,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 **Acceptance criteria**
 
 - [ ] `US-056-AC1` Given that content is Draft or Under Review, when a user attempts to publish it, then the system blocks publication.
-- [ ] `US-056-AC2` Given that content is Approved, when an authorized publisher publishes it, then the approved version becomes Published.
+- [ ] `US-056-AC2` Given that content is Approved, when an authenticated ADMIN publishes it, then the approved version becomes Published.
 - [ ] `US-056-AC3` Given that content was changed after approval, when publication is attempted, then the changed version must be reviewed and approved again before publication.
 
 **Business rules and quality constraints**
