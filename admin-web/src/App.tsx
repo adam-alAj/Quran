@@ -10,6 +10,7 @@ import {
 } from "./admin-api";
 import { AdminSessionContext, useCan } from "./admin-session";
 import { ContentWorkspace } from "./ContentWorkspace";
+import { ReviewWorkspace } from "./ReviewWorkspace";
 
 type AppProps = { api?: AdminApi; contentApi?: ContentAdminApi };
 
@@ -260,6 +261,7 @@ function AdminWorkspace({
         </header>
         <AdminNavigation />
         {contentApi && <ContentWorkspace api={contentApi} />}
+        {contentApi && <ReviewWorkspace api={contentApi} />}
         <div className="workspace-panel">
           <h3>إدارة المحتوى</h3>
           <p>

@@ -203,3 +203,35 @@ Validation commands and outcomes:
 Files added for Prompt 09 include the additive Prisma migration, content module/services/DTOs/controller/import command and E2E tests, the admin content workspace and Playwright test, and `docs/contracts/highlight-vectors.json` plus its consumer test. Existing CMS auth/session behavior remains covered by regression tests. `.env.example` has no new variables; only the sender example was made syntactically valid. OpenAPI remains dynamically generated and is available at `/api/v1/docs`; the root README now documents the Prompt 09 routes and import command.
 
 D-06, D-12, D-18, D-28 and D-30 values were not changed. No seed content was introduced. D-05 curriculum content, D-09 Quranic source, and D-11 reciter/rights evidence remain pending or AWAITING CONTENT. Prompt 09 is **PASS** with only the two prompt-specified deferrals above; Prompt 10 was not started.
+## Prompt 10 final implementation and verification (2026-12-30)
+
+Implemented the content lifecycle state machine in `ContentWorkflowService`: `DRAFT -> UNDER_REVIEW`, `UNDER_REVIEW -> APPROVED`, rejection `UNDER_REVIEW -> DRAFT`, and the reserved `APPROVED -> PUBLISHED` transition for Prompt 12. All transitions run in a transaction with a row lock. Submit runs the D-18 completeness validator and freezes the version; approval recomputes and records the content hash; rejection requires and stores a comment. Added append-only `review_records` (no foreign keys so append-only history survives row cleanup) and database triggers that reject payload/hash mutation of `UNDER_REVIEW`, `APPROVED` and `PUBLISHED` versions. Added ADMIN-only endpoints `GET /api/v1/admin/review-queue`, `GET /api/v1/admin/versions/{id}`, `POST /api/v1/admin/versions/{id}/submit`, `POST /api/v1/admin/versions/{id}/approve`, `POST /api/v1/admin/versions/{id}/reject`. Added the admin review workspace with status badges, submit action, review queue, highlighted imported verses, rule/annotation list, audio player, resources, published-version diff and approve/reject comments.
+
+| Criterion | Implementation | Verification | Result |
+|---|---|---|---|
+| US-053-AC1 | `ContentWorkflowService.submit`, `ContentController.submitVersion` | PostgreSQL E2E submitted a complete synthetic lesson and verified `UNDER_REVIEW`, `SUBMITTED` review record and audit entry. | PASS |
+| US-053-AC2 | `ContentWorkflowService.submit`, `ContentService.completenessFor` | PostgreSQL E2E blocked incomplete submission with HTTP 400, code `CONTENT_INCOMPLETE`, and `fields.missingFields` containing `examples.verseIds`. | PASS |
+| US-053-AC3 | `ALLOWED_CONTENT_TRANSITIONS`, `assertContentTransition` | Unit test checked all 16 state pairs including every invalid pair; E2E verified repeated/invalid approve, reject and submit return 409. | PASS |
+| US-054-AC1 | `ContentWorkflowService.versionDetail`, `ReviewWorkspace` | E2E detail returned explanation blocks, imported verse text/hash, rule, annotation, private audio signed URL, resources and published diff. Playwright rendered the review screen with highlighted verse, audio element and diff table. | PASS |
+| US-054-AC2 | `ContentWorkflowService.approve`, `review_records`, `audit_log` | E2E verified `APPROVED` state, actor id, decision, timestamp, recorded content hash and audit row; Playwright approved with a comment. | PASS |
+| US-054-AC3 | `ContentWorkflowService.reject`, `review_records` | E2E verified rejection returns `DRAFT` and preserves actor, comment, time and review history visible in version detail; whitespace-only comment is rejected; Playwright rejected with a comment. | PASS |
+| US-054-AC4 | ADMIN guards on all workflow endpoints | E2E verified unauthenticated 401 and LEARNER 403 for approve/reject and all new endpoints. | PASS |
+| US-055-AC1 | `AuthGuard`, `requirePermission`, `ContentController` | E2E verified 401/403 on review queue, version detail, submit, approve and reject; existing admin route-enumeration test also covers the new routes. | PASS |
+| US-055-AC2 | `ContentWorkflowService`, `audit_log` | E2E verified ADMIN submit/approve actions succeed and audit rows carry the acting ADMIN identity and time. | PASS |
+| US-055-AC3 | `SessionTokenService.authenticateAccessToken` reads roles per request | E2E removed an ADMIN role mid-session and the same access token received 403 on the next protected request. | PASS |
+| US-052-AC4 (inherited from Prompt 09) | `ContentWorkflowService.submit` completeness blocking | PostgreSQL E2E verified missing D-18 fields block submission and are identified in `fields.missingFields`. | PASS |
+
+Additional verification recorded: two simultaneous approve/reject requests on one version produced exactly one 201 and one 409 with a single decision record; direct service and direct Prisma payload mutation of an approved version was rejected; direct update/delete of a review record was rejected; fresh PostgreSQL migration `20261230000_ep19_review_workflow` applied cleanly.
+
+Validation commands and outcomes:
+
+- `npm run format:check` - PASS.
+- `DATABASE_URL=<temporary valid local value> npm run build` - PASS (backend and admin-web production builds).
+- `DATABASE_URL=<temporary valid local value> npm run typecheck` - PASS.
+- `npm run lint` - PASS.
+- `npm test` - PASS (assessment-scope 6, backend 21 including new state-machine/diff tests, admin-web 2).
+- `npm run test:e2e --workspace backend` - PASS; 4 files, 22 PostgreSQL/MinIO E2E tests. E2E files run sequentially to avoid shared-database sibling-order races between test files.
+- `npm run test:e2e --workspace admin-web` - PASS; 6 Chromium Playwright tests including the review/reject/approve flow.
+- `npm run db:migrate:deploy --workspace backend` - PASS; migration `20261230030000_ep19_review_workflow` applied to the existing local database.
+
+No new environment variables were needed. `.env.example` is unchanged. OpenAPI is generated from controller annotations; no committed OpenAPI artifact exists. D-19 qualification/evidence and rejection-governance details remain pending and are preserved as a governance condition; no separate reviewer role, permission group or mandatory multi-person approval was introduced. Publication beyond `APPROVED` remains Prompt 12. Prompt 10 gate is **PASS**.

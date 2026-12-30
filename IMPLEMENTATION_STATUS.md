@@ -10,10 +10,29 @@ Last updated: 2026-12-30
 | 07 | EP-02: User Profile and Preferences | US-005, US-006 | PASS — all six criteria passed; PostgreSQL E2E 12/12 and Compose instrumentation 3/3 on SM-A217F API 31 | 2026-12-30 |
 | 08 | EP-17: Content Management System | US-050 | PASS — protected ADMIN web access, cookie/CSRF session flow, and acceptance tests passed | 2026-12-30 |
 | 09 | EP-18: Educational Content Creation and Editing | US-051, US-052 | PASS - all in-scope criteria passed; US-051-AC3 deferred to Prompt 12 and US-052-AC4 deferred to Prompt 10 | 2026-12-30 |
+| 10 | EP-19: Content Review and Approval Workflow | US-053, US-054, US-055 | PASS - all criteria passed; inherited US-052-AC4 closed | 2026-12-30 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-No prompt currently in progress. Prompt 09 passed its acceptance gate with the two documented deferrals. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/10_EP-19_review_approval.md; do not start it without its required decision gate.
+No prompt currently in progress. Prompt 10 passed its acceptance gate and closed inherited US-052-AC4. D-19 qualification/evidence and rejection-governance details remain pending as a governance condition; no separate reviewer role or mandatory multi-person approval was added. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/11_EP-23_roles_permissions.md; follow its decision gate.
+
+## Prompt 10 implementation and final verification (2026-12-30)
+
+| Check | Result |
+|---|---|
+| Domain and backend | PASS - `ContentWorkflowService` state machine with row-locked transitions, completeness-gated submit, approve with content hash, reject with required comment, review queue and version detail; ADMIN-only workflow endpoints. |
+| Database | PASS - additive migration `20261230030000_ep19_review_workflow` adds `review_records` (append-only trigger) and frozen-version payload trigger; applied to the existing database. |
+| Admin web | PASS - status badges, submit action, review queue and review screen with highlighted verses, audio, resources and published diff. |
+| `npm run format:check` | PASS. |
+| `DATABASE_URL=<temporary valid value> npm run build` | PASS - backend and admin-web. |
+| `DATABASE_URL=<temporary valid value> npm run typecheck` | PASS. |
+| `npm run lint` | PASS. |
+| `npm test` | PASS - assessment-scope 6, backend 21, admin-web 2. |
+| `npm run test:e2e --workspace backend` | PASS - 4 files, 22 PostgreSQL/MinIO E2E tests. E2E files now run sequentially to avoid shared-database sibling-order races. |
+| `npm run test:e2e --workspace admin-web` | PASS - 6 Chromium Playwright tests including review/reject/approve flow. |
+| `npm run db:migrate:deploy --workspace backend` | PASS - Prompt 10 migration applied. |
+| Governance and scope | D-17 approved; D-19 remains partially approved. Qualification/evidence and rejection-governance details are not invented. Publication remains Prompt 12. |
+| Prompt 10 gate | PASS - all US-053/US-054/US-055 criteria and inherited US-052-AC4 passed. |
 ## Prompt 09 preflight (2026-12-30)
 
 | Check | Result |

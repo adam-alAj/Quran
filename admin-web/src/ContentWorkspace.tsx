@@ -5,6 +5,7 @@ import {
   useState,
   type FormEvent,
 } from "react";
+import { AdminApiError } from "./admin-api";
 import type {
   AudioAsset,
   ContentAdminApi,
@@ -12,6 +13,7 @@ import type {
   ContentType,
   ImportedVerse,
 } from "./admin-api";
+import { stateLabel } from "./content-states";
 
 const sections: Array<{ type: ContentType; label: string }> = [
   { type: "STAGE", label: "المراحل" },
@@ -184,6 +186,32 @@ export function ContentWorkspace({ api }: Props) {
     }
   }
 
+  async function submitForReview(versionId: string) {
+    setBusy(true);
+    setFailure("");
+    try {
+      await api.submitVersion(versionId);
+      setMessage("أُرسلت النسخة للمراجعة وحُفظ سجل الإرسال.");
+      await refresh();
+    } catch (cause) {
+      if (
+        cause instanceof AdminApiError &&
+        cause.code === "CONTENT_INCOMPLETE"
+      ) {
+        const missing = Array.isArray(cause.fields?.missingFields)
+          ? (cause.fields.missingFields as unknown[]).join(", ")
+          : "";
+        setFailure(`لا يمكن الإرسال. الحقول الناقصة: ${missing}`);
+      } else {
+        setFailure(
+          "تعذّر إرسال النسخة للمراجعة. تحقّق من الحالة ثم أعد المحاولة.",
+        );
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
   function move(index: number, delta: number) {
     const target = index + delta;
     if (target < 0 || target >= items.length) return;
@@ -323,9 +351,7 @@ export function ContentWorkspace({ api }: Props) {
         2,
       ),
     );
-    setMessage(
-      "Ø£ÙØ¶ÙŠÙ Ø§Ù„Ø£ØµÙ„ Ø§Ù„ØµÙˆØªÙŠ Ø¥Ù„Ù‰ Ø§Ù„Ù…Ø³ÙˆØ¯Ø©. Ø§Ø­ÙØ¸ Ø§Ù„Ù†Ø³Ø®Ø© Ù„Ø¥ØªÙ…Ø§Ù… Ø§Ù„Ø±Ø¨Ø·.",
-    );
+    setMessage("أُضيف الأصل الصوتي إلى المسودة. احفظ النسخة لإتمام الربط.");
   }
 
   return (
@@ -425,7 +451,10 @@ export function ContentWorkspace({ api }: Props) {
                 }}
               >
                 {itemLabel(item)}{" "}
-                <small>مسودة · ترتيب {item.position + 1}</small>
+                <small>
+                  {stateLabel(item.versions[0]?.state)} · ترتيب{" "}
+                  {item.position + 1}
+                </small>
               </button>
               <div className="order-buttons">
                 <button
@@ -587,8 +616,13 @@ export function ContentWorkspace({ api }: Props) {
           {selected ? (
             <>
               <p>
-                النسخة {selected.versions[0]?.number ?? 1} · الحالة: Draft · قفل{" "}
-                {selected.versions[0]?.lockVersion ?? 1}
+                النسخة {selected.versions[0]?.number ?? 1} · الحالة:{" "}
+                <span
+                  className={`status-badge status-${(selected.versions[0]?.state ?? "DRAFT").toLowerCase()}`}
+                >
+                  {stateLabel(selected.versions[0]?.state)}
+                </span>{" "}
+                · قفل {selected.versions[0]?.lockVersion ?? 1}
               </p>
               <form onSubmit={(event) => void save(event)}>
                 <label>
@@ -597,17 +631,37 @@ export function ContentWorkspace({ api }: Props) {
                     aria-label="بيانات النسخة JSON"
                     dir="ltr"
                     rows={14}
+                    disabled={selected.versions[0]?.state !== "DRAFT"}
                     value={payloadText}
                     onChange={(event) => setPayloadText(event.target.value)}
                   />
                 </label>
-                <button
-                  className="primary-button"
-                  disabled={busy}
-                  type="submit"
-                >
-                  حفظ التعديلات
-                </button>
+                {selected.versions[0]?.state === "DRAFT" ? (
+                  <div className="workflow-actions">
+                    <button
+                      className="primary-button"
+                      disabled={busy}
+                      type="submit"
+                    >
+                      حفظ التعديلات
+                    </button>
+                    <button
+                      className="quiet-button"
+                      disabled={busy}
+                      type="button"
+                      onClick={() =>
+                        void submitForReview(selected.versions[0]?.id ?? "")
+                      }
+                    >
+                      إرسال للمراجعة
+                    </button>
+                  </div>
+                ) : (
+                  <p className="field-note">
+                    النسخة المرسلة أو المعتمدة غير قابلة للتعديل. أنشئ مسودة
+                    جديدة للتغييرات.
+                  </p>
+                )}
               </form>
               {selected.type === "LESSON" && (
                 <>

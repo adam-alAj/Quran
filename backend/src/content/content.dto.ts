@@ -4,6 +4,7 @@ import {
   IsArray,
   IsEnum,
   IsInt,
+  IsNotEmpty,
   IsObject,
   IsOptional,
   IsString,
@@ -112,6 +113,20 @@ export class QuranVerseManifestDto {
 
   @IsString()
   textSha256!: string;
+}
+
+export class ApproveContentDto {
+  @IsOptional()
+  @IsString()
+  @MaxLength(4000)
+  comment?: string;
+}
+
+export class RejectContentDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(4000)
+  comment!: string;
 }
 
 export class AudioUploadDto {

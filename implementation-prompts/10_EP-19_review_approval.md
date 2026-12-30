@@ -35,9 +35,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-053-AC1` Given that content is in Draft and all required metadata is present, when I submit it, then its status changes to Under Review.
-- [ ] `US-053-AC2` Given that required metadata is missing, when I submit, then the transition is blocked and the missing fields are identified.
-- [ ] `US-053-AC3` Given that content is already Under Review, Approved, or Published, when I attempt an invalid transition, then the system enforces the allowed state model.
+- [x] `US-053-AC1` Given that content is in Draft and all required metadata is present, when I submit it, then its status changes to Under Review.
+- [x] `US-053-AC2` Given that required metadata is missing, when I submit, then the transition is blocked and the missing fields are identified.
+- [x] `US-053-AC3` Given that content is already Under Review, Approved, or Published, when I attempt an invalid transition, then the system enforces the allowed state model.
 
 **Business rules and quality constraints**
 
@@ -59,10 +59,10 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-054-AC1` Given that content is Under Review and I am authenticated as ADMIN, when I open it, then I can inspect the explanation, Qur’anic text, rule, verse reference, and associated media.
-- [ ] `US-054-AC2` Given that the content is accurate, when I approve it, then the status changes to Approved and my identity, decision, and timestamp are recorded.
-- [ ] `US-054-AC3` Given that the content contains an error, when I reject it, then the status returns for correction with my recorded decision and comments.
-- [ ] `US-054-AC4` Given that I am not authenticated as ADMIN, when I attempt to approve or reject, then the backend denies the action.
+- [x] `US-054-AC1` Given that content is Under Review and I am authenticated as ADMIN, when I open it, then I can inspect the explanation, Qur’anic text, rule, verse reference, and associated media.
+- [x] `US-054-AC2` Given that the content is accurate, when I approve it, then the status changes to Approved and my identity, decision, and timestamp are recorded.
+- [x] `US-054-AC3` Given that the content contains an error, when I reject it, then the status returns for correction with my recorded decision and comments.
+- [x] `US-054-AC4` Given that I am not authenticated as ADMIN, when I attempt to approve or reject, then the backend denies the action.
 
 **Business rules and quality constraints**
 
@@ -86,9 +86,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-055-AC1` Given that I am authenticated only as LEARNER, when I attempt any CMS or administrative action, then the backend denies the action.
-- [ ] `US-055-AC2` Given that I am authenticated as ADMIN, when I perform a valid content lifecycle action, then the backend allows it and records the action under my identity.
-- [ ] `US-055-AC3` Given that role assignments change, when permissions are evaluated, then the updated authorization is enforced on the next protected action.
+- [x] `US-055-AC1` Given that I am authenticated only as LEARNER, when I attempt any CMS or administrative action, then the backend denies the action.
+- [x] `US-055-AC2` Given that I am authenticated as ADMIN, when I perform a valid content lifecycle action, then the backend allows it and records the action under my identity.
+- [x] `US-055-AC3` Given that role assignments change, when permissions are evaluated, then the updated authorization is enforced on the next protected action.
 
 **Business rules and quality constraints**
 
@@ -99,7 +99,7 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 ### Inherited criteria you must close
 
-- [ ] `US-052-AC4` (from prompt 09): Given that required verification metadata is missing, when I attempt to submit the content for review, then the system blocks submission and identifies the missing fields.
+- [x] `US-052-AC4` (from prompt 09): Given that required verification metadata is missing, when I attempt to submit the content for review, then the system blocks submission and identifies the missing fields.
 
 ## E. Implementation Tasks
 
@@ -152,24 +152,25 @@ Also required: at least one test tagged with each criterion ID (or recorded manu
 
 ## I. Acceptance Gate
 
-- [ ] Every story’s criteria pass, except listed deferrals.
-- [ ] Inherited criteria are closed.
-- [ ] Full build, lint, type check and tests pass.
-- [ ] Required decisions are recorded as APPROVED.
-- [ ] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
+- [x] Every story’s criteria pass, except listed deferrals.
+- [x] Inherited criteria are closed (`US-052-AC4`).
+- [x] Full build, lint, type check and tests pass.
+- [x] Required decisions are recorded as APPROVED (D-17 approved; D-19 partially approved, pending qualification/evidence and rejection governance preserved as a governance condition).
+- [x] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
 
 | Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
 |---|---|---|---|
-| US-053-AC1 | | | |
-| US-053-AC2 | | | |
-| US-053-AC3 | | | |
-| US-054-AC1 | | | |
-| US-054-AC2 | | | |
-| US-054-AC3 | | | |
-| US-054-AC4 | | | |
-| US-055-AC1 | | | |
-| US-055-AC2 | | | |
-| US-055-AC3 | | | |
+| US-053-AC1 | `ContentWorkflowService.submit`, `ContentController.submitVersion` | PostgreSQL E2E submits a complete lesson, verifies `UNDER_REVIEW`, a `SUBMITTED` review record and audit entry | PASS |
+| US-053-AC2 | `ContentWorkflowService.submit`, `ContentService.completenessFor` | PostgreSQL E2E blocks submission with HTTP 400, code `CONTENT_INCOMPLETE`, and `fields.missingFields`; draft remains `DRAFT` | PASS |
+| US-053-AC3 | `ALLOWED_CONTENT_TRANSITIONS`, `assertContentTransition` | Unit test checks all 16 state pairs and every invalid pair; E2E verifies invalid approve/reject/submit return 409 | PASS |
+| US-054-AC1 | `ContentWorkflowService.versionDetail`, `ReviewWorkspace` | E2E detail returns explanation blocks, imported verse, rule, annotation, audio signed URL, resources and published diff; Playwright renders them with highlight, audio element and diff table | PASS |
+| US-054-AC2 | `ContentWorkflowService.approve`, `review_records`, `audit_log` | E2E verifies `APPROVED`, actor identity, decision, timestamp, stored hash and audit row; Playwright approves with comment | PASS |
+| US-054-AC3 | `ContentWorkflowService.reject`, `review_records` | E2E verifies rejection returns `DRAFT` and preserves actor, comment, time and visible review history; Playwright rejects with required comment | PASS |
+| US-054-AC4 | ADMIN guards on all workflow endpoints | E2E verifies unauthenticated 401 and LEARNER 403 on approve/reject and all new endpoints | PASS |
+| US-055-AC1 | `AuthGuard`, `requirePermission`, `ContentController` | E2E verifies 401/403 on queue, detail, submit, approve, reject; existing route-enumeration test also covers every admin route | PASS |
+| US-055-AC2 | `ContentWorkflowService`, `audit_log` | E2E verifies ADMIN submit/approve actions succeed and audit rows carry the acting ADMIN identity | PASS |
+| US-055-AC3 | `SessionTokenService.authenticateAccessToken` reads roles per request | E2E removes an ADMIN role mid-session and the same token receives 403 on the next protected action | PASS |
+| US-052-AC4 (inherited) | `ContentWorkflowService.submit` completeness blocking | PostgreSQL E2E verifies missing D-18 fields block submission and are identified in `fields.missingFields` | PASS |
 
 ## J. Completion Report
 

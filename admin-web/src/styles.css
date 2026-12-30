@@ -368,6 +368,63 @@ p {
 .success-message {
   color: #175b36;
 }
+.status-badge {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.1rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid #8793a2;
+  background: #f4f6f9;
+}
+.status-under_review {
+  border-color: #765a13;
+  background: #fbf3dc;
+}
+.status-approved {
+  border-color: #175b36;
+  background: #e5f4ea;
+}
+.status-published {
+  border-color: #132b4a;
+  background: #e4ebf5;
+}
+.workflow-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.review-queue-item {
+  margin-block: 0.4rem;
+}
+.review-block {
+  border-inline-start: 3px solid #765a13;
+  padding-inline-start: 0.75rem;
+  margin-block: 0.5rem;
+}
+.verse-text {
+  display: block;
+  margin-block: 0.4rem;
+  font-size: 1.4rem;
+  line-height: 2.1;
+}
+.verse-text mark {
+  background: #f4d57a;
+  color: #17212b;
+}
+.diff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+.diff-table th,
+.diff-table td {
+  border: 1px solid #d8dce2;
+  padding: 0.4rem;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
 @media (max-width: 760px) {
   .content-columns {
     grid-template-columns: 1fr;

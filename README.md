@@ -48,6 +48,8 @@ Authenticated learner profile endpoints are `GET/PATCH /api/v1/me/profile` and `
 
 The Prompt 09 CMS manages curriculum and content records as audited Draft versions at `/api/v1/admin/items`; it supports ordered stages/topics/lessons, imported verse references, grapheme-safe annotations, private human-audio assets, HTTPS resources, and a D-18 completeness report. The browser CMS is available after ADMIN sign-in. No verse or reciter content is seeded. Source-specific import remains unavailable until D-09 supplies an approved source; the generic manifest command accepts only a caller-provided manifest and an existing ADMIN actor (`npm run quran:import --workspace backend -- <manifest.json>`). The OpenAPI document is generated dynamically at `/api/v1/docs`.
 
+Prompt 10 adds the ADMIN-only content lifecycle at `POST /api/v1/admin/versions/{id}/(submit|approve|reject)`, `GET /api/v1/admin/review-queue` and `GET /api/v1/admin/versions/{id}`. All transitions go through one state machine (`DRAFT -> UNDER_REVIEW -> APPROVED -> PUBLISHED`, plus rejection `UNDER_REVIEW -> DRAFT`). Submitted and approved payloads are immutable at service and database level, `review_records` is append only, and approval stores the content hash. The admin web adds status badges, a submit action, a review queue and a review screen with highlighted verses, audio, resources and the diff against the published version. No separate reviewer role or mandatory multi-person approval was added; D-19 qualification/evidence and rejection governance remain pending governance inputs.
+
 `DATABASE_URL` must be set. The backend validates configuration and exits on an invalid/missing value. Copy `.env.example` to `.env` for the documented local defaults.
 
 ## Quality commands

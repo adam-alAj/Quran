@@ -18,13 +18,16 @@ import type { AuthenticatedUser } from "../auth/auth.types.js";
 import { requirePermission, ROUTE_ACTION } from "../auth/route-permissions.js";
 import { AudioService, type UploadedAudio } from "./audio.service.js";
 import {
+  ApproveContentDto,
   AudioUploadDto,
   CreateContentItemDto,
   QuranSourceManifestDto,
+  RejectContentDto,
   ReorderContentItemsDto,
   UpdateDraftVersionDto,
 } from "./content.dto.js";
 import { ContentService } from "./content.service.js";
+import { ContentWorkflowService } from "./content-workflow.service.js";
 import { QuranSourceImportService } from "./quran-source-import.service.js";
 
 @Controller("admin")
@@ -33,6 +36,7 @@ import { QuranSourceImportService } from "./quran-source-import.service.js";
 export class ContentController {
   constructor(
     private readonly content: ContentService,
+    private readonly workflow: ContentWorkflowService,
     private readonly quranImports: QuranSourceImportService,
     private readonly audio: AudioService,
   ) {}
@@ -61,6 +65,47 @@ export class ContentController {
   @requirePermission(ROUTE_ACTION.ADMIN_CONTENT_ACCESS)
   checkCompleteness(@Param("itemId", ParseUUIDPipe) itemId: string) {
     return this.content.completeness(itemId);
+  }
+
+  @Get("review-queue")
+  @requirePermission(ROUTE_ACTION.ADMIN_CONTENT_ACCESS)
+  reviewQueue() {
+    return this.workflow.reviewQueue();
+  }
+
+  @Get("versions/:versionId")
+  @requirePermission(ROUTE_ACTION.ADMIN_CONTENT_ACCESS)
+  getVersionDetail(@Param("versionId", ParseUUIDPipe) versionId: string) {
+    return this.workflow.versionDetail(versionId);
+  }
+
+  @Post("versions/:versionId/submit")
+  @requirePermission(ROUTE_ACTION.ADMIN_CONTENT_ACCESS)
+  submitVersion(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("versionId", ParseUUIDPipe) versionId: string,
+  ) {
+    return this.workflow.submit(user, versionId);
+  }
+
+  @Post("versions/:versionId/approve")
+  @requirePermission(ROUTE_ACTION.ADMIN_CONTENT_ACCESS)
+  approveVersion(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("versionId", ParseUUIDPipe) versionId: string,
+    @Body() body: ApproveContentDto,
+  ) {
+    return this.workflow.approve(user, versionId, body);
+  }
+
+  @Post("versions/:versionId/reject")
+  @requirePermission(ROUTE_ACTION.ADMIN_CONTENT_ACCESS)
+  rejectVersion(
+    @CurrentUser() user: AuthenticatedUser,
+    @Param("versionId", ParseUUIDPipe) versionId: string,
+    @Body() body: RejectContentDto,
+  ) {
+    return this.workflow.reject(user, versionId, body);
   }
 
   @Post("items")

@@ -17,6 +17,7 @@ export class AdminApiError extends Error {
   constructor(
     readonly status: number,
     readonly code?: string,
+    readonly fields?: Record<string, unknown>,
   ) {
     super(code ?? `HTTP_${status}`);
   }
@@ -58,6 +59,111 @@ export type ContentItem = {
     lockVersion: number;
     payload: Record<string, unknown>;
   }>;
+};
+
+export type ReviewRecord = {
+  id: string;
+  decision: "SUBMITTED" | "APPROVED" | "REJECTED";
+  comment: string | null;
+  contentHash: string;
+  at: string;
+  actor: { id: string; email: string } | null;
+};
+
+export type ReviewQueueEntry = {
+  id: string;
+  itemId: string;
+  number: number;
+  state: string;
+  lockVersion: number;
+  contentHash: string;
+  updatedAt: string;
+  item: {
+    id: string;
+    type: ContentType;
+    parentId: string | null;
+    position: number;
+    publishedVersionId: string | null;
+  };
+  author: { id: string; email: string };
+  reviewRecords: ReviewRecord[];
+};
+
+export type ReviewAnnotation = {
+  id?: string;
+  verseId: string;
+  startCp: number;
+  endCp: number;
+  ruleId: string;
+  explanationAr: string;
+};
+
+export type VersionDetail = {
+  version: {
+    id: string;
+    itemId: string;
+    number: number;
+    state: string;
+    lockVersion: number;
+    payload: Record<string, unknown>;
+    contentHash: string;
+    authorId: string;
+    createdAt: string;
+    updatedAt: string;
+  };
+  item: {
+    id: string;
+    type: ContentType;
+    parentId: string | null;
+    position: number;
+    publishedVersionId: string | null;
+    hiddenAt: string | null;
+  };
+  author: { id: string; email: string };
+  completeness: {
+    itemId: string;
+    versionId: string | null;
+    complete: boolean;
+    missingFields: string[];
+  };
+  references: {
+    verses: Array<{
+      id: string;
+      sourceId: string;
+      surahNo: number;
+      surahNameAr: string;
+      ayahNo: number;
+      text: string;
+      textSha256: string;
+    }>;
+    rules: Array<{ id: string; nameAr: string | null }>;
+    audio: Array<{
+      id: string;
+      reciterId: string;
+      bytes: number;
+      durationMs: number;
+      mime: string;
+      sha256: string;
+      source: string;
+      rightsRef: string;
+      provenanceType: string;
+      signedUrl: string | null;
+    }>;
+  };
+  publishedVersion: {
+    id: string;
+    number: number;
+    payload: Record<string, unknown>;
+    contentHash: string;
+    updatedAt: string;
+  } | null;
+  changes: Array<{
+    path: string;
+    kind: "added" | "removed" | "changed";
+    before: unknown;
+    after: unknown;
+  }>;
+  reviewRecords: ReviewRecord[];
 };
 
 export type ImportedVerse = {
@@ -105,6 +211,11 @@ export interface ContentAdminApi {
     source: string;
     rightsRef: string;
   }): Promise<unknown>;
+  submitVersion(versionId: string): Promise<ContentItem["versions"][number]>;
+  listReviewQueue(): Promise<ReviewQueueEntry[]>;
+  getVersionDetail(versionId: string): Promise<VersionDetail>;
+  approveVersion(versionId: string, comment?: string): Promise<unknown>;
+  rejectVersion(versionId: string, comment: string): Promise<unknown>;
 }
 
 const configuredBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
@@ -242,6 +353,35 @@ export class AdminApiClient implements AdminApi {
     });
   }
 
+  async submitVersion(versionId: string) {
+    return this.authorizedRequest<ContentItem["versions"][number]>(
+      `admin/versions/${versionId}/submit`,
+      { method: "POST" },
+    );
+  }
+
+  async listReviewQueue(): Promise<ReviewQueueEntry[]> {
+    return this.authorizedRequest("admin/review-queue");
+  }
+
+  async getVersionDetail(versionId: string): Promise<VersionDetail> {
+    return this.authorizedRequest(`admin/versions/${versionId}`);
+  }
+
+  async approveVersion(versionId: string, comment?: string) {
+    return this.authorizedRequest(`admin/versions/${versionId}/approve`, {
+      method: "POST",
+      body: JSON.stringify(comment ? { comment } : {}),
+    });
+  }
+
+  async rejectVersion(versionId: string, comment: string) {
+    return this.authorizedRequest(`admin/versions/${versionId}/reject`, {
+      method: "POST",
+      body: JSON.stringify({ comment }),
+    });
+  }
+
   private async restoreSession(): Promise<AdminSession | null> {
     await this.obtainCsrfToken();
     try {
@@ -319,7 +459,16 @@ export class AdminApiClient implements AdminApi {
         body && typeof body === "object" && "code" in body
           ? String(body.code)
           : undefined;
-      throw new AdminApiError(response.status, code);
+      const fields =
+        body &&
+        typeof body === "object" &&
+        "fields" in body &&
+        body.fields &&
+        typeof body.fields === "object" &&
+        !Array.isArray(body.fields)
+          ? (body.fields as Record<string, unknown>)
+          : undefined;
+      throw new AdminApiError(response.status, code, fields);
     }
     if (body && typeof body === "object" && "csrfToken" in body) {
       this.csrfToken = String(body.csrfToken);

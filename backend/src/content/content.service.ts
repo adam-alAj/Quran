@@ -350,8 +350,22 @@ export class ContentService {
     });
     if (!item) throw new NotFoundException("Content item was not found.");
     const payload = (item.versions[0]?.payload ?? {}) as JsonObject;
+    return this.completenessFor(
+      item.type,
+      payload,
+      itemId,
+      item.versions[0]?.id ?? null,
+    );
+  }
+
+  async completenessFor(
+    type: string,
+    payload: JsonObject,
+    itemId: string,
+    versionId: string | null,
+  ) {
     const missingFields: string[] = [];
-    if (item.type === "LESSON") {
+    if (type === "LESSON") {
       const examples = Array.isArray(payload.examples) ? payload.examples : [];
       if (!examples.length) missingFields.push("examples.verseIds");
       for (const [index, example] of examples.entries()) {
@@ -472,10 +486,14 @@ export class ContentService {
     }
     return {
       itemId,
-      versionId: item.versions[0]?.id ?? null,
+      versionId,
       complete: missingFields.length === 0,
       missingFields,
     };
+  }
+
+  async computeContentHash(payload: JsonObject): Promise<string> {
+    return this.contentHash(payload);
   }
 
   private async assertParent(type: string, parentId?: string) {
