@@ -296,3 +296,46 @@ Validation commands and outcomes:
 - `npx --workspace backend prisma migrate status` - PASS; 6 migrations applied, no pending migrations. No schema change was needed.
 
 Known limitations: D-28 learner sync tombstone emission is delivered with the later offline sync epic; this prompt removes retired items from catalog responses and changes the catalog version/ETag. D-07 offline policy remains pending. The catalog is API-only in this prompt; Android learner consumption of the catalog is Prompt 14. No new environment variables; `.env.example` unchanged. New endpoints use Swagger annotations for dynamically generated OpenAPI; no committed OpenAPI artifact exists. D-19 and content inputs D-05/D-09/D-11 remain pending/AWAITING CONTENT; tests use synthetic non-Qur'anic fixtures only. Prompt 12 gate is **PASS** with US-058-AC2 deferred to Prompt 14.
+
+## Prompt 13 — EP-03 learning curriculum and navigation
+
+D-10 is APPROVED (minSdk 26, API 35/37 device, RTL and 1.3x/2.0x text coverage). D-05 remains PENDING and real curriculum content is AWAITING CONTENT, so this prompt seeded no order and used only synthetic non-Qur'anic fixtures. No backend endpoint, schema migration or OpenAPI contract change was needed; `.env.example` is unchanged.
+
+Implemented:
+
+- `android/feature/curriculum`: Retrofit `CurriculumApi` (DTOs matching the existing catalog contract), `CurriculumRepository` with `EtagCache` (returns cached body only after a 304 revalidation and throws on failure so stale metadata is not shown), `CurriculumViewModel`, and Arabic RTL `CurriculumScreen`, `StageTopicsScreen`, `TopicLessonsScreen` with loading, empty, offline, error and retry states.
+- `android/core/model/.../LessonAvailability.kt`: available and unavailable reasons (withdrawn, general, requires connection). No locking was implemented.
+- `android/core/designsystem`: shared `StatePanel` with `StateMessages` and test tags, plus `isolateBidi` (FSI/PDI). Profile email uses `isolateBidi`.
+- `android/app`: `LearnerRoutes` routes `curriculum`, `curriculum/stage/{stageId}`, `curriculum/topic/{topicId}`, `lesson/{lessonId}`; `QrlNavHost` destination state; `LessonRouteScreen` shell.
+- Riwāyah label "رواية حفص عن عاصم" on curriculum, stage/topics, lesson list and lesson route shell, with the note that other riwāyāt are outside V1. Static V1 string per BR-001.
+
+| Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
+|---|---|---|---|
+| US-007-AC1 | `CurriculumScreen`, `CurriculumApi`, `toUiStages`; stages rendered in server order | `CurriculumScreenTest.US_007_AC1_US_009_AC1_US_009_AC2_US_010_AC1_US_010_AC3_US_064_AC1...` passed on API 35 emulator and asserted stage A appears before stage B; `CatalogContractTest.serverOrderIsPreservedEvenWhenTitlesAreNotAlphabetical` passed | PASS |
+| US-007-AC2 | `StageTopicsScreen`, `StageTopicsRoute`; topics filtered to selected stage | `CurriculumScreenTest.US_007_AC2_stageTopicsShowOnlyTopicsOfTheSelectedStage` passed; asserts selected stage's topic exists and another stage's topic does not | PASS |
+| US-007-AC3 | `UiState.Empty`, curriculum empty copy, `StatePanel` empty tag | `CurriculumScreenTest.US_007_AC3_emptyPublishedCatalogShowsExplanatoryEmptyStateNotAnError` passed; empty message shown, error and retry absent | PASS |
+| US-007-AC4 | `UiState.Offline`, `curriculum_offline` copy, repository `IOException` mapping, retry action | `CurriculumViewModelTest` offline test and `CurriculumScreenTest.US_007_AC4_offlineWithoutDownloadsExplainsConnectionRequirementAndRetries` passed | PASS |
+| US-008-AC1 | `TopicLessonsScreen`, `LessonRow`; title and availability label | `CurriculumScreenTest.US_008_AC1_US_008_AC2_US_010_AC1_US_064_AC2_lessonListShowsStatusAndUnavailableCannotOpen` passed; title and "متاح" shown | PASS |
+| US-008-AC2 | `LessonAvailability.Unavailable` reasons; non-clickable unavailable row; no restricted content shown | `CurriculumScreenTest.US_008_AC2_unavailableLessonShowsReasonWithoutRestrictedContent` and lesson-list test passed; withdrawn and connection reasons shown, unavailable row has no click action and tapping does not open | PASS |
+| US-008-AC3 | Lesson route `lesson/{lessonId}` and `LessonRouteScreen` shell exist; full lesson detail belongs to Prompt 14 | `LearnerRoutesTest.US_008_AC3_lessonRouteUsesIdPattern` passed; lesson list callback tested; detail screen not built here | DEFERRED -> 14 |
+| US-008-AC4 | `UiState.Error`, `TopicLessonsScreen` error state, retry; ETag cache used only on 304 and no stale fallback | `CurriculumScreenTest.US_008_AC4_lessonLoadFailureShowsRetryAndNoStaleLessons` passed (error, no lesson rows, retry click); `CurriculumRepositoryTest` (4) and `CurriculumViewModelTest` error tests passed | PASS |
+| US-009-AC1 | Curriculum order comes only from server positions; no seeded order | `CurriculumViewModelTest`/`CatalogContractTest` and Compose ordering test passed with synthetic foundation-then-Tajweed fixtures; real approved sequence is D-05 content | PASS (engineering order; D-05 content AWAITING CONTENT) |
+| US-009-AC2 | Position ordering in `toUiStages`, `toUiLessons`, stage/topic/lesson rendering; never title sort | `CatalogContractTest.serverOrderIsPreservedEvenWhenTitlesAreNotAlphabetical` and `CurriculumScreenTest` top-bound ordering assertion passed | PASS |
+| US-009-AC3 | No order seeded by code; unpublished/empty catalog shows empty state, not an invented order | `CurriculumScreenTest.US_007_AC3...` passed; D-05 remains PENDING, so no real curriculum is published | PASS (no unapproved order generated; D-05 content AWAITING CONTENT) |
+| US-010-AC1 | `RiwayahLabel` static string "رواية حفص عن عاصم" on curriculum, stage/topics, lesson list and lesson route shell | `CurriculumScreenTest` curriculum and lesson-list tests asserted the label; `LessonRouteScreen` renders the same label | PASS |
+| US-010-AC2 | Full V1 learning-screen riwāyah sweep deferred to Prompt 29; current screens only present Hafs label | Prompt deferral table | DEFERRED -> 29 |
+| US-010-AC3 | `curriculum_riwayah_note` marks other riwāyāt outside V1 | `CurriculumScreenTest` asserted the note text | PASS |
+| US-064-AC1 | RTL base from Prompt 04; curriculum screens tested under `LayoutDirection.Rtl`; Arabic text shaping via Compose | `CurriculumScreenTest` RTL ordering test passed and asserted `LayoutDirection.Rtl` from text layout result | PASS |
+| US-064-AC2 | `isolateBidi` wraps numeric counts and profile email; shared helper tested | `BidiTextTest` (2) passed; `CurriculumScreenTest` lesson count equals "عدد الدروس: \u20682\u2069" | PASS |
+| US-064-AC3 | 200% font tested on curriculum and lesson list with scroll-to and line-width/ellipsis checks | `CurriculumScreenTest.US_064_AC3_curriculumRemainsLegibleAndUnclippedAtTwiceFontSize` and `...lessonListRemainsLegibleAndUnclippedAtTwiceFontSize` passed on API 35 emulator; visual check of curriculum screen at 2x showed fully visible Arabic | PASS |
+
+Validation commands and outcomes:
+
+- `:app:testDebugUnitTest` — PASS (2 tests); `:feature:curriculum:testDebugUnitTest` — PASS (18 tests: ViewModel 11, repository 4, contract 3); `:core:designsystem:testDebugUnitTest` — PASS (2 tests); `:feature:auth:testDebugUnitTest` — PASS (12 tests); `:feature:profile:testDebugUnitTest` — PASS (3 tests).
+- `:app:assembleDebug`, `:app:compileDebugAndroidTestKotlin`, `ktlintCheck`, `detekt` — PASS.
+- `:app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=org.qrl.app.CurriculumScreenTest` — PASS, 9 tests, 0 failures/errors/skips on Android API 35 emulator `qrl-ep03` and on connected `model - 10`. Report: `android/app/build/outputs/androidTest-results/connected/debug/TEST-qrl-ep03(AVD) - 15.xml`.
+- `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm run build` — PASS.
+- `npm test` — PASS (assessment-scope 6, backend 36, admin-web 9).
+- `npm run test:e2e --workspace backend` — PASS (6 files, 37 tests); `npm run test:e2e --workspace admin-web` — PASS (8 Playwright tests).
+
+Known limitations: D-05 is PENDING / AWAITING CONTENT, so real curriculum order and lesson titles are not seeded; all fixtures are synthetic and non-Qur'anic. Device-matrix items outside API 35 emulator (small API 26, API 37 phone, tablet) were not run in this prompt. US-008-AC3 is deferred to Prompt 14 and US-010-AC2 to Prompt 29. No backend or OpenAPI change; no new environment variables. Prompt 13 gate is **PASS**.

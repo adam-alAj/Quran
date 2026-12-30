@@ -34,10 +34,10 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-007-AC1` Given that published curriculum exists, when I open the curriculum, then stages are listed in their approved order with their topics.
-- [ ] `US-007-AC2` Given that a stage contains topics, when I select it, then the system shows only topics belonging to that stage.
-- [ ] `US-007-AC3` Given that no published content is available, when I open the curriculum, then the system shows an explanatory empty state rather than an error.
-- [ ] `US-007-AC4` Given that I am offline and no curriculum has been downloaded, when I open the curriculum, then the system explains that published content requires a connection.
+- [x] `US-007-AC1` Given that published curriculum exists, when I open the curriculum, then stages are listed in their approved order with their topics.
+- [x] `US-007-AC2` Given that a stage contains topics, when I select it, then the system shows only topics belonging to that stage.
+- [x] `US-007-AC3` Given that no published content is available, when I open the curriculum, then the system shows an explanatory empty state rather than an error.
+- [x] `US-007-AC4` Given that I am offline and no curriculum has been downloaded, when I open the curriculum, then the system explains that published content requires a connection.
 
 **Business rules and quality constraints**
 
@@ -60,10 +60,10 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-008-AC1` Given that I open a topic, when lessons are retrieved, then each lesson shows its title and availability status.
-- [ ] `US-008-AC2` Given that a lesson is unavailable, when I view it in the list, then the reason for unavailability is communicated without exposing restricted content.
-- [ ] `US-008-AC3` Given that a lesson is available, when I select it, then the system opens the lesson detail screen.
-- [ ] `US-008-AC4` Given that lesson metadata fails to load, when I open the topic, then the system shows a retry action and does not display stale content as current.
+- [x] `US-008-AC1` Given that I open a topic, when lessons are retrieved, then each lesson shows its title and availability status.
+- [x] `US-008-AC2` Given that a lesson is unavailable, when I view it in the list, then the reason for unavailability is communicated without exposing restricted content.
+- [ ] `US-008-AC3` (DEFERRED) Given that a lesson is available, when I select it, then the system opens the lesson detail screen.
+- [x] `US-008-AC4` Given that lesson metadata fails to load, when I open the topic, then the system shows a retry action and does not display stale content as current.
 
 **Business rules and quality constraints**
 
@@ -85,9 +85,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-009-AC1` Given that the curriculum is published, when I browse it, then the approved sequence begins with Arabic letters and pronunciation foundations before advanced Tajweed topics.
-- [ ] `US-009-AC2` Given that a stage or topic has an approved sequence value, when it is displayed, then the system respects that order.
-- [ ] `US-009-AC3` Given that curriculum ordering has not been approved, when content is published, then the system must not present an unapproved order as final.
+- [x] `US-009-AC1` Given that the curriculum is published, when I browse it, then the approved sequence begins with Arabic letters and pronunciation foundations before advanced Tajweed topics.
+- [x] `US-009-AC2` Given that a stage or topic has an approved sequence value, when it is displayed, then the system respects that order.
+- [x] `US-009-AC3` Given that curriculum ordering has not been approved, when content is published, then the system must not present an unapproved order as final.
 
 **Business rules and quality constraints**
 
@@ -109,9 +109,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-010-AC1` Given that I view curriculum or lesson reference information, when the riwāyah is shown, then it is identified as Hafs ʿan ʿAsim.
-- [ ] `US-010-AC2` Given that I use any V1 learning screen, when recitation or Qur’anic references are presented, then no other riwāyah is represented as supported.
-- [ ] `US-010-AC3` Given that future riwāyāt are referenced in product information, when displayed, then they are clearly marked as outside V1.
+- [x] `US-010-AC1` Given that I view curriculum or lesson reference information, when the riwāyah is shown, then it is identified as Hafs ʿan ʿAsim.
+- [ ] `US-010-AC2` (DEFERRED) Given that I use any V1 learning screen, when recitation or Qur’anic references are presented, then no other riwāyah is represented as supported.
+- [x] `US-010-AC3` Given that future riwāyāt are referenced in product information, when displayed, then they are clearly marked as outside V1.
 
 **Business rules and quality constraints**
 
@@ -133,9 +133,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-064-AC1` Given that I open a learner screen, when it is displayed, then Arabic content uses right-to-left direction and correct character shaping.
-- [ ] `US-064-AC2` Given that text includes numbers, references, or mixed content, when it is rendered, then the approved bidirectional layout remains readable.
-- [ ] `US-064-AC3` Given that my device uses a supported configuration, when I change text size, then Arabic text and diacritics remain legible and unclipped.
+- [x] `US-064-AC1` Given that I open a learner screen, when it is displayed, then Arabic content uses right-to-left direction and correct character shaping.
+- [x] `US-064-AC2` Given that text includes numbers, references, or mixed content, when it is rendered, then the approved bidirectional layout remains readable.
+- [x] `US-064-AC3` Given that my device uses a supported configuration, when I change text size, then Arabic text and diacritics remain legible and unclipped.
 
 **Business rules and quality constraints**
 
@@ -202,31 +202,31 @@ Also required: at least one test tagged with each criterion ID (or recorded manu
 
 ## I. Acceptance Gate
 
-- [ ] Every story’s criteria pass, except listed deferrals.
-- [ ] Inherited criteria are closed.
-- [ ] Full build, lint, type check and tests pass.
-- [ ] Required decisions are recorded as APPROVED.
-- [ ] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
+- [x] Every story’s criteria pass, except listed deferrals.
+- [x] Inherited criteria are closed (no inherited criteria from Prompt 12/06).
+- [x] Full build, lint, type check and tests pass.
+- [x] Required decisions are recorded as APPROVED (D-10 APPROVED; D-05 content remains PENDING/AWAITING CONTENT).
+- [x] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
 
 | Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
 |---|---|---|---|
-| US-007-AC1 | | | |
-| US-007-AC2 | | | |
-| US-007-AC3 | | | |
-| US-007-AC4 | | | |
-| US-008-AC1 | | | |
-| US-008-AC2 | | | |
-| US-008-AC3 | | | |
-| US-008-AC4 | | | |
-| US-009-AC1 | | | |
-| US-009-AC2 | | | |
-| US-009-AC3 | | | |
-| US-010-AC1 | | | |
-| US-010-AC2 | | | |
-| US-010-AC3 | | | |
-| US-064-AC1 | | | |
-| US-064-AC2 | | | |
-| US-064-AC3 | | | |
+| US-007-AC1 | `CurriculumScreen`, `CurriculumApi`, `toUiStages` | `CurriculumScreenTest` ordering test on API 35; `CatalogContractTest` order test | PASS |
+| US-007-AC2 | `StageTopicsScreen`, stage route | `CurriculumScreenTest.US_007_AC2_stageTopicsShowOnlyTopicsOfTheSelectedStage` | PASS |
+| US-007-AC3 | `UiState.Empty`, `StatePanel`, curriculum empty copy | `CurriculumScreenTest.US_007_AC3_emptyPublishedCatalogShowsExplanatoryEmptyStateNotAnError` | PASS |
+| US-007-AC4 | `UiState.Offline`, repository IOException mapping, retry | `CurriculumViewModelTest` offline case; `CurriculumScreenTest.US_007_AC4_offlineWithoutDownloadsExplainsConnectionRequirementAndRetries` | PASS |
+| US-008-AC1 | `TopicLessonsScreen`, `LessonRow` title/availability | `CurriculumScreenTest.US_008_AC1_US_008_AC2_US_010_AC1_US_064_AC2_lessonListShowsStatusAndUnavailableCannotOpen` | PASS |
+| US-008-AC2 | Unavailable reasons; non-clickable row; no restricted content | `CurriculumScreenTest.US_008_AC2_unavailableLessonShowsReasonWithoutRestrictedContent` and lesson-list test | PASS |
+| US-008-AC3 | Lesson route shell only; detail screens are Prompt 14 | `LearnerRoutesTest.US_008_AC3_lessonRouteUsesIdPattern` | DEFERRED -> 14 |
+| US-008-AC4 | Error state, retry, ETag cache only on 304, no stale fallback | `CurriculumScreenTest.US_008_AC4_lessonLoadFailureShowsRetryAndNoStaleLessons`; `CurriculumRepositoryTest` (4) | PASS |
+| US-009-AC1 | Position-only order from server; no seeded order | `CurriculumScreenTest` ordering test with synthetic fixtures; D-05 content AWAITING CONTENT | PASS (engineering; D-05 AWAITING CONTENT) |
+| US-009-AC2 | Position ordering in mappers and UI | `CatalogContractTest.serverOrderIsPreservedEvenWhenTitlesAreNotAlphabetical`; Compose ordering assertion | PASS |
+| US-009-AC3 | No seeded order; empty state for no published content | `CurriculumScreenTest.US_007_AC3...`; D-05 PENDING so no real order is published | PASS (no unapproved order; D-05 AWAITING CONTENT) |
+| US-010-AC1 | `RiwayahLabel` in curriculum, stage/topics, lesson list and lesson route shell | `CurriculumScreenTest` label assertions; `LessonRouteScreen` label | PASS |
+| US-010-AC2 | Full V1 learning-screen sweep deferred to Prompt 29 | Prompt deferral | DEFERRED -> 29 |
+| US-010-AC3 | `curriculum_riwayah_note` says other riwāyāt are outside V1 | `CurriculumScreenTest` note assertion | PASS |
+| US-064-AC1 | RTL screens and `LayoutDirection.Rtl`; Arabic shaping via Compose | `CurriculumScreenTest` RTL ordering test asserted RTL text layout | PASS |
+| US-064-AC2 | `isolateBidi` around counts and profile email | `BidiTextTest` (2); Compose lesson count assertion with FSI/PDI | PASS |
+| US-064-AC3 | 200% font tests on curriculum and lesson list with scroll and line checks | Two `US_064_AC3_*` Compose tests passed on API 35 emulator; visual check at 2x showed unclipped Arabic | PASS |
 
 ## J. Completion Report
 
@@ -237,3 +237,8 @@ Report: implemented functionality; created and modified files; commands run with
 Navigation graph, lesson route `lesson/{id}`, availability model, shared state components.
 
 Keep these interfaces stable. A breaking change needs a migration, updated tests and a note in the status file.
+
+
+### Prompt 13 completion note
+
+Implemented on Android only: `feature/curriculum` screens, Retrofit catalog client with ETag cache, availability model, RTL/bidi helpers, navigation routes, and Compose/JVM tests. Commands: Android unit tests (curriculum 18, designsystem 2, app 2, auth 12, profile 3), `:app:assembleDebug`, `:app:compileDebugAndroidTestKotlin`, `ktlintCheck`, `detekt`, and connected `CurriculumScreenTest` 9/9 on API 35 emulator `qrl-ep03` passed; root `format:check`, `lint`, `typecheck`, `build`, `npm test`, backend E2E (6 files, 37 tests) and admin-web E2E (8 tests) passed. Known limitations: D-05 content is AWAITING CONTENT and no curriculum order is seeded; device matrix beyond API 35 emulator not run in this prompt; US-008-AC3 -> 14, US-010-AC2 -> 29. No backend contract or `.env.example` change. Handoff interfaces: `LearnerRoutes`, lesson route `lesson/{lessonId}`, `LessonAvailability`, and shared `StatePanel`/`StateMessages`.

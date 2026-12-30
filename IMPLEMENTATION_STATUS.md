@@ -1,4 +1,4 @@
-﻿# Implementation Status
+# Implementation Status
 Last updated: 2026-12-30
 
 ## Completed prompts
@@ -13,10 +13,29 @@ Last updated: 2026-12-30
 | 10 | EP-19: Content Review and Approval Workflow | US-053, US-054, US-055 | PASS - all criteria passed; inherited US-052-AC4 closed | 2026-12-30 |
 | 11 | EP-23: ADMIN and LEARNER Access Controls | US-063 | PASS - all criteria passed; D-17 matrix test generated and role changes effective on next request | 2026-12-30 |
 | 12 | EP-20: Content Publication and Updates | US-056, US-057, US-058 | PASS - all in-scope criteria passed, US-051-AC3 closed, US-058-AC2 deferred to Prompt 14 | 2026-12-30 |
+| 13 | EP-03: Learning Curriculum and Navigation | US-007, US-008, US-009, US-010, US-064 | PASS - all in-scope criteria passed; US-008-AC3 deferred to Prompt 14 and US-010-AC2 deferred to Prompt 29; D-05 content remains AWAITING CONTENT | 2026-12-30 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-No prompt currently in progress. Prompt 12 passed its acceptance gate. D-28 is approved: ADMIN can temporarily hide published content, and reactivation requires review and approval. The learner catalog API is published-only and returns ETags with version IDs. US-058-AC2 remains DEFERRED -> Prompt 14 (learner app consumption). D-17 remains the approved two-role policy. D-19 qualification/evidence and rejection-governance details remain pending as a governance condition. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/13_EP-03_curriculum_navigation.md; follow its decision gate.
+No prompt currently in progress. Prompt 13 passed its acceptance gate. D-10 is APPROVED (minSdk 26, API 35/37 device, RTL and 2x text coverage). D-05 remains PENDING and real curriculum content is AWAITING CONTENT: no curriculum order was seeded, and tests use synthetic non-Qur'anic fixtures only. The learner catalog API is published-only and returns ETags with version IDs. US-058-AC2 and US-008-AC3 remain DEFERRED -> Prompt 14 (lesson detail and learner app consumption); US-010-AC2 remains DEFERRED -> Prompt 29. D-17 remains the approved two-role policy. D-19 qualification/evidence and rejection-governance details remain pending as a governance condition. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/14_EP-04_lesson_content.md; follow its decision gate.
+
+## Prompt 13 implementation and final verification (2026-12-30)
+
+| Check | Result |
+|---|---|
+| Android curriculum UI | PASS - `feature/curriculum` Retrofit API with `If-None-Match`, ETag cache (304 only), repository/ViewModel, and Arabic RTL screens for curriculum, stage topics and topic lessons with loading, empty, offline, error and retry states. |
+| Availability and lesson route | PASS - `LessonAvailability` in `core:model`; available and unavailable/withdrawn/offline reasons shown; unavailable lessons have no open action and no locking; lesson route `lesson/{lessonId}` and `LessonRouteScreen` shell are defined. |
+| Riwāyah | PASS - static V1 label "رواية حفص عن عاصم" on curriculum, stage/topics, lesson list and lesson route shell; future riwāyāt note marked outside V1. Backend catalog contract unchanged. |
+| RTL, bidi and scaling | PASS - `isolateBidi` (FSI/PDI) for counts and profile email; `BidiTextTest` (2); curriculum Compose tests at RTL and 200% font. |
+| Navigation | PASS - `LearnerRoutes` adds `curriculum`, `curriculum/stage/{stageId}`, `curriculum/topic/{topicId}`, `lesson/{lessonId}`; `QrlNavHost` wires destination state; `LearnerRoutesTest` (2). |
+| Android unit tests | PASS - curriculum 18 (ViewModel 11, repository 4, contract 3), designsystem 2, app 2, auth 12, profile 3. |
+| Android build, lint, detekt | PASS - `:app:assembleDebug`, `:app:compileDebugAndroidTestKotlin`, `ktlintCheck`, `detekt`. |
+| Android connected instrumentation | PASS - `CurriculumScreenTest`: 9 tests, 0 failures on Android API 35 emulator `qrl-ep03` (and connected `model - 10`). Covers ordering, stage filtering, empty, offline, retry, lesson availability reasons, error/no-stale, riwāyah label/note, RTL layout, number isolation and 200% font. |
+| Root checks | PASS - `format:check`, `lint`, `typecheck`, `build`, `npm test` (scope 6, backend 36, admin 9), backend E2E (6 files, 37 tests), admin-web E2E (8 tests). |
+| Contract, schema and environment | PASS - no backend, schema or OpenAPI contract change; `.env.example` unchanged. Android catalog contract tests match the existing backend catalog JSON shape. |
+| Deferred criteria | US-008-AC3 DEFERRED -> Prompt 14 (lesson detail); US-010-AC2 DEFERRED -> Prompt 29. US-058-AC2 remains DEFERRED -> Prompt 14. |
+| Known limitations | D-05 is PENDING / AWAITING CONTENT: no production curriculum order is seeded; synthetic fixtures only. Device-matrix items beyond the API 35 emulator were not run in this prompt. |
+| Prompt 13 gate | PASS - all in-scope criteria passed; US-008-AC3 and US-010-AC2 are the listed deferrals; D-10 is APPROVED. |
 
 ## Prompt 10 implementation and final verification (2026-12-30)
 
@@ -246,7 +265,7 @@ Acceptance evidence is in `docs/traceability/EVIDENCE.md`, with historical Gradl
 
 ## Next execution step
 
-Prompt: implementation-prompts/09_EP-18_content_authoring.md. Decision approvals D-06, D-12, D-18 and D-28 are recorded 2026-12-30; D-30 is approved. Resume Prompt 09 only after Docker API access or an approved equivalent PostgreSQL/private-object-storage integration environment is available. D-00 remains pending, so assessment-dependent Part B is not authorized. D-19 reviewer qualification/evidence and rejection workflow decisions remain pending for Prompt 10.
+Prompt: implementation-prompts/14_EP-04_lesson_content.md. Prompt 13 passed with US-008-AC3 (lesson detail) and US-010-AC2 deferred to later prompts; US-058-AC2 also closes in Prompt 14. D-05 remains PENDING / AWAITING CONTENT and D-00 remains pending, so assessment-dependent Part B is not authorized.
 
 ## Prompt 07 implementation checkpoint (2026-12-29)
 

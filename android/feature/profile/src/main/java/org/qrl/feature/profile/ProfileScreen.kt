@@ -23,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.serialization.json.JsonPrimitive
+import org.qrl.designsystem.isolateBidi
 
 @Composable
 fun ProfileRoute(viewModel: ProfileViewModel = hiltViewModel()) {
@@ -117,7 +118,7 @@ private fun ProfileFields(
     val profile = state.profile ?: return
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.profile_email), style = MaterialTheme.typography.labelLarge)
-        Text(profile.email, modifier = Modifier.testTag("profile-email"))
+        Text(isolateBidi(profile.email), modifier = Modifier.testTag("profile-email"))
         OutlinedTextField(
             value = state.displayNameDraft,
             onValueChange = onDisplayNameChange,

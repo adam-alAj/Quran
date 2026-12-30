@@ -1,4 +1,26 @@
 <resources>
-    <string name="curriculum_home_title">مرحباً بك</string>
-    <string name="curriculum_home_description">ابدأ رحلة التعلم خطوة بخطوة</string>
+    <string name="curriculum_home_title">المنهج</string>
+    <string name="curriculum_home_description">تصفح المراحل والمواضيع والدروس المنشورة</string>
+    <string name="curriculum_riwayah_label">رواية حفص عن عاصم</string>
+    <string name="curriculum_riwayah_note">الإصدار الأول يدعم رواية حفص عن عاصم فقط. الروايات الأخرى خارج نطاق الإصدار الأول.</string>
+    <string name="curriculum_loading">جارٍ تحميل المنهج…</string>
+    <string name="curriculum_empty">لا يوجد محتوى منشور متاح الآن. سيظهر المنهج هنا بعد نشر المحتوى المعتمد.</string>
+    <string name="curriculum_offline">يتطلب عرض المحتوى المنشور اتصالاً بالإنترنت. لا يوجد منهج محمّل على هذا الجهاز.</string>
+    <string name="curriculum_error">تعذّر تحميل المنهج. حاول مرة أخرى.</string>
+    <string name="curriculum_retry">إعادة المحاولة</string>
+    <string name="curriculum_back">رجوع</string>
+    <string name="curriculum_topics_count">المواضيع: %1$s</string>
+    <string name="stage_topics_title">مواضيع المرحلة</string>
+    <string name="stage_topics_empty">لا توجد مواضيع منشورة في هذه المرحلة.</string>
+    <string name="stage_missing">هذه المرحلة غير متاحة حاليًا.</string>
+    <string name="topic_lessons_title">دروس الموضوع</string>
+    <string name="topic_lessons_loading">جارٍ تحميل الدروس…</string>
+    <string name="topic_lessons_empty">لا توجد دروس منشورة في هذا الموضوع.</string>
+    <string name="topic_lessons_offline">يتطلب عرض الدروس اتصالاً بالإنترنت. أعد المحاولة عند توفر الاتصال.</string>
+    <string name="topic_lessons_error">تعذّر تحميل الدروس. أعد المحاولة.</string>
+    <string name="topic_lessons_count">عدد الدروس: %1$s</string>
+    <string name="lesson_available">متاح</string>
+    <string name="lesson_unavailable_withdrawn">غير متاح: أُزيل هذا الدرس من المحتوى المنشور.</string>
+    <string name="lesson_unavailable_general">غير متاح حاليًا.</string>
+    <string name="lesson_unavailable_offline">غير متاح دون اتصال. يلزم الاتصال لعرض المحتوى المنشور.</string>
 </resources>
