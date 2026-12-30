@@ -1,11 +1,11 @@
 import { ForbiddenException, Injectable } from "@nestjs/common";
 import type { UserRoleName } from "../generated/prisma/client.js";
-import { REQUIRED_ROLE, type RouteAction } from "./route-permissions.js";
+import { roleAllowsAction, type RouteAction } from "./access-policy.js";
 
 @Injectable()
 export class AuthorizationService {
   allows(roles: readonly UserRoleName[], action: RouteAction): boolean {
-    return roles.includes(REQUIRED_ROLE[action]);
+    return roles.some((role) => roleAllowsAction(role, action));
   }
 
   assertAllowed(roles: readonly UserRoleName[], action: RouteAction): void {

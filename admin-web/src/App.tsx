@@ -5,16 +5,22 @@ import {
   AdminApiClient,
   adminApi,
   type AdminApi,
+  type AccessAdminApi,
   type ContentAdminApi,
   type AdminSession,
 } from "./admin-api";
+import { AccessWorkspace } from "./AccessWorkspace";
 import { AdminSessionContext, useCan } from "./admin-session";
 import { ContentWorkspace } from "./ContentWorkspace";
 import { ReviewWorkspace } from "./ReviewWorkspace";
 
-type AppProps = { api?: AdminApi; contentApi?: ContentAdminApi };
+type AppProps = {
+  api?: AdminApi;
+  contentApi?: ContentAdminApi;
+  accessApi?: AccessAdminApi;
+};
 
-export function App({ api = adminApi, contentApi }: AppProps) {
+export function App({ api = adminApi, contentApi, accessApi }: AppProps) {
   const [session, setSession] = useState<AdminSession | null>(null);
   const [booting, setBooting] = useState(true);
   const [email, setEmail] = useState("");
@@ -138,6 +144,9 @@ export function App({ api = adminApi, contentApi }: AppProps) {
           contentApi={
             contentApi ?? (api instanceof AdminApiClient ? api : undefined)
           }
+          accessApi={
+            accessApi ?? (api instanceof AdminApiClient ? api : undefined)
+          }
         />
       ) : (
         <section
@@ -230,6 +239,7 @@ type AdminWorkspaceProps = {
   onCheckSession: () => void;
   onLogout: () => void;
   contentApi?: ContentAdminApi;
+  accessApi?: AccessAdminApi;
 };
 
 function AdminWorkspace({
@@ -238,6 +248,7 @@ function AdminWorkspace({
   onCheckSession,
   onLogout,
   contentApi,
+  accessApi,
 }: AdminWorkspaceProps) {
   return (
     <AdminSessionContext.Provider value={session}>
@@ -262,6 +273,7 @@ function AdminWorkspace({
         <AdminNavigation />
         {contentApi && <ContentWorkspace api={contentApi} />}
         {contentApi && <ReviewWorkspace api={contentApi} />}
+        {accessApi && <AccessWorkspace api={accessApi} />}
         <div className="workspace-panel">
           <h3>إدارة المحتوى</h3>
           <p>
@@ -295,6 +307,8 @@ function AdminNavigation() {
       <a href="#content">إدارة المحتوى</a>
       <a href="#reviews">المراجعة</a>
       <a href="#publication">النشر</a>
+      <a href="#users">المستخدمون والأدوار</a>
+      <a href="#audit">سجل التدقيق</a>
     </nav>
   );
 }

@@ -18,6 +18,7 @@ import { AuthGuard } from "../src/auth/auth.guard.js";
 import { SessionTokenService } from "../src/auth/session-token.service.js";
 import { PasswordHashService } from "../src/auth/password-hash.service.js";
 import { AuthModule } from "../src/auth/auth.module.js";
+import { AuditModule } from "../src/audit/audit.module.js";
 import { RateLimitGuard } from "../src/security/rate-limit.guard.js";
 import { RoleAssignmentService } from "../src/users/role-assignment.service.js";
 import {
@@ -78,7 +79,7 @@ describe("PostgreSQL and local adapter integration", () => {
     process.env.MAILPIT_SMTP_PORT = "1025";
     process.env.MAIL_FROM = "no-reply@example.com";
     const builder = Test.createTestingModule({
-      imports: [AppModule, AuthModule],
+      imports: [AppModule, AuthModule, AuditModule],
       controllers: [TestOnlyAdminController, TestOnlyUndeclaredAdminController],
     });
     builder.overrideProvider(LEARNING_PREFERENCE_DEFINITIONS).useValue([

@@ -11,10 +11,11 @@ Last updated: 2026-12-30
 | 08 | EP-17: Content Management System | US-050 | PASS — protected ADMIN web access, cookie/CSRF session flow, and acceptance tests passed | 2026-12-30 |
 | 09 | EP-18: Educational Content Creation and Editing | US-051, US-052 | PASS - all in-scope criteria passed; US-051-AC3 deferred to Prompt 12 and US-052-AC4 deferred to Prompt 10 | 2026-12-30 |
 | 10 | EP-19: Content Review and Approval Workflow | US-053, US-054, US-055 | PASS - all criteria passed; inherited US-052-AC4 closed | 2026-12-30 |
+| 11 | EP-23: ADMIN and LEARNER Access Controls | US-063 | PASS - all criteria passed; D-17 matrix test generated and role changes effective on next request | 2026-12-30 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-No prompt currently in progress. Prompt 10 passed its acceptance gate and closed inherited US-052-AC4. D-19 qualification/evidence and rejection-governance details remain pending as a governance condition; no separate reviewer role or mandatory multi-person approval was added. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/11_EP-23_roles_permissions.md; follow its decision gate.
+No prompt currently in progress. Prompt 11 passed its acceptance gate. D-17 remains the approved two-role policy (ADMIN and LEARNER), with the D-17 matrix test as the final permission matrix. D-19 qualification/evidence and rejection-governance details remain pending as a governance condition; no separate reviewer role or mandatory multi-person approval was added. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/12_EP-20_publication_updates.md; follow its decision gate.
 
 ## Prompt 10 implementation and final verification (2026-12-30)
 
@@ -33,6 +34,24 @@ No prompt currently in progress. Prompt 10 passed its acceptance gate and closed
 | `npm run db:migrate:deploy --workspace backend` | PASS - Prompt 10 migration applied. |
 | Governance and scope | D-17 approved; D-19 remains partially approved. Qualification/evidence and rejection-governance details are not invented. Publication remains Prompt 12. |
 | Prompt 10 gate | PASS - all US-053/US-054/US-055 criteria and inherited US-052-AC4 passed. |
+## Prompt 11 implementation and final verification (2026-12-30)
+
+| Check | Result |
+|---|---|
+| Access policy | PASS - `backend/src/auth/access-policy.ts` holds the only D-17 role list (`ADMIN`, `LEARNER`) and the route-action allowed-role matrix. `AuthorizationService`, `AuthGuard`, `effectivePermissions` and the generated tests use this same definition. |
+| Backend | PASS - `GET /api/v1/admin/users` (search and cursor pagination), `GET /api/v1/admin/users/{id}`, `PUT /api/v1/admin/users/{id}/roles`, `DELETE /api/v1/admin/users/{id}/roles/{role}`, `PATCH /api/v1/admin/users/{id}/status`, `GET /api/v1/admin/audit`. Roles remain one per account; removal, demotion and deactivation of the last active ADMIN are blocked with HTTP 409. Grants, revocations and status changes are audited. Denied route actions are audited without tokens, emails or passwords. |
+| Admin web | PASS - `AccessWorkspace` lists/searches accounts, grants or revokes only ADMIN or LEARNER, toggles account status, and views/filters the audit log. Navigation links added. |
+| `npm run format:check` | PASS. |
+| `npm run build` | PASS - backend and admin-web production builds. |
+| `npm run typecheck` | PASS. |
+| `npm run lint` | PASS. |
+| `npm test` | PASS - assessment-scope 6, backend 25 (includes generated access-policy matrix), admin-web 5. |
+| `npm run test:e2e --workspace backend` | PASS - 5 files, 29 PostgreSQL/MinIO E2E tests. New matrix test checks every protected `/admin/**` and `/me/**` route for ADMIN and LEARNER, last-active-ADMIN protection, validation, auditing, self-escalation denial and next-request revocation. |
+| `npm run test:e2e --workspace admin-web` | PASS - 7 Chromium Playwright tests including users/roles and audit viewer flow. |
+| `npm run db:migrate:deploy --workspace backend` | PASS - 6 migrations, no pending migrations. No schema change was needed. |
+| OpenAPI and environment | PASS by inspection - new endpoints are documented with Swagger annotations; no committed OpenAPI artifact exists; no new configuration variables so `.env.example` is unchanged. |
+| Prompt 11 gate | PASS - all US-063 criteria passed; D-17 is approved. |
+
 ## Prompt 09 preflight (2026-12-30)
 
 | Check | Result |

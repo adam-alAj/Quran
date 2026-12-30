@@ -4,7 +4,12 @@ import { AuthGuard } from "./auth.guard.js";
 describe("AuthGuard", () => {
   it("denies a protected route that has no declared route action", async () => {
     const reflector = { getAllAndOverride: vi.fn().mockReturnValue(undefined) };
-    const guard = new AuthGuard(reflector as never, {} as never, {} as never);
+    const guard = new AuthGuard(
+      reflector as never,
+      {} as never,
+      {} as never,
+      { record: vi.fn() } as never,
+    );
     const context = {
       getHandler: () => ({}),
       getClass: () => ({}),

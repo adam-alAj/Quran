@@ -235,3 +235,26 @@ Validation commands and outcomes:
 - `npm run db:migrate:deploy --workspace backend` - PASS; migration `20261230030000_ep19_review_workflow` applied to the existing local database.
 
 No new environment variables were needed. `.env.example` is unchanged. OpenAPI is generated from controller annotations; no committed OpenAPI artifact exists. D-19 qualification/evidence and rejection-governance details remain pending and are preserved as a governance condition; no separate reviewer role, permission group or mandatory multi-person approval was introduced. Publication beyond `APPROVED` remains Prompt 12. Prompt 10 gate is **PASS**.
+
+## Prompt 11 final implementation and verification (2026-12-30)
+
+Implemented the D-17 access policy in `backend/src/auth/access-policy.ts`: exactly `ADMIN` and `LEARNER`, one shared route-action allowed-role matrix, and helpers used by `AuthorizationService`, `AuthGuard`, session permissions and generated tests. Added ADMIN-only account management endpoints `GET /api/v1/admin/users`, `GET /api/v1/admin/users/{id}`, `PUT /api/v1/admin/users/{id}/roles`, `DELETE /api/v1/admin/users/{id}/roles/{role}` and `PATCH /api/v1/admin/users/{id}/status`, plus `GET /api/v1/admin/audit`. Role updates are serializable transactions; setting a role replaces the single existing role; removing, demoting or deactivating the last active ADMIN returns HTTP 409. Grants, revocations, status changes and denied route actions are written to the append-only audit log. Denied attempts log only actor id, route action, allowed roles and actor roles, never tokens, email addresses or passwords. Added `AccessWorkspace` in the admin web with account search, role actions, status toggle and audit log viewer/filter.
+
+| Criterion | Implementation | Verification | Result |
+|---|---|---|---|
+| US-063-AC1 | `access-policy.ts`, `AuthorizationService`, `AuthGuard`, `AdminUsersController`, `OwnershipService`, `AccessWorkspace` | Generated unit tests check the full role/action matrix and exact two-role set. PostgreSQL E2E enumerates every protected `/admin/**` and `/me/**` endpoint for ADMIN and LEARNER from the policy, denies learners unpublished content and another learner's data, validates every management input, finds/paginates accounts, grants/changes/revokes roles, toggles status and protects the last active ADMIN. Playwright lists, searches and changes roles and views audit records. | PASS |
+| US-063-AC2 | ADMIN route actions on all admin controllers, `AuthGuard` denial logging, learner ownership checks | PostgreSQL E2E verifies LEARNER gets 403 on every admin endpoint and on self-escalation, that the role does not change, and that the `authorization.denied` audit row contains no sensitive data. Playwright uses the ADMIN-only management screen. | PASS |
+| US-063-AC3 | `SessionTokenService.authenticateAccessToken` reads roles and account status per request; `RoleAssignmentService`; `AdminUsersController`; `AccessWorkspace` | PostgreSQL E2E reuses an unexpired token after LEARNER or ADMIN role removal and gets 403 on the next protected request; deactivation gets 401 on the next request. Vitest and Playwright verify revocation through the new screens. | PASS |
+
+Validation commands and outcomes:
+
+- `npm run format:check` - PASS.
+- `npm run build` - PASS (backend and admin-web production builds).
+- `npm run typecheck` - PASS.
+- `npm run lint` - PASS.
+- `npm test` - PASS (assessment-scope 6, backend 25, admin-web 5).
+- `npm run test:e2e --workspace backend` - PASS; 5 files, 29 PostgreSQL/MinIO E2E tests.
+- `npm run test:e2e --workspace admin-web` - PASS; 7 Chromium Playwright tests.
+- `npm run db:migrate:deploy --workspace backend` - PASS; 6 migrations applied, no pending migrations. No schema change was needed.
+
+No new environment variables were needed; `.env.example` is unchanged. New routes use Swagger annotations for dynamically generated OpenAPI; no committed OpenAPI artifact exists. D-17 is approved and unchanged. D-19 qualification/evidence and rejection governance remain pending and are preserved as governance conditions; no third role, separate permission group or mandatory multi-person approval was added. Prompt 11 gate is **PASS**.

@@ -36,6 +36,64 @@ export interface AdminApi {
   logout(): Promise<void>;
 }
 
+export type ApplicationRole = "ADMIN" | "LEARNER";
+
+export type AdminUser = {
+  id: string;
+  email: string;
+  displayName: string | null;
+  status: "ACTIVE" | "DISABLED";
+  role: ApplicationRole | null;
+  grantedAt: string | null;
+  grantedById: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type AdminUserPage = {
+  items: AdminUser[];
+  nextCursor: string | null;
+};
+
+export type AuditEntry = {
+  id: string;
+  actorId: string | null;
+  action: string;
+  entityType: string;
+  entityId: string | null;
+  data: unknown;
+  at: string;
+};
+
+export type AuditPage = {
+  items: AuditEntry[];
+  nextCursor: string | null;
+};
+
+export type AuditFilters = {
+  action?: string;
+  actorId?: string;
+  entityType?: string;
+  entityId?: string;
+  cursor?: string;
+  limit?: number;
+};
+
+export interface AccessAdminApi {
+  listUsers(params?: {
+    q?: string;
+    cursor?: string;
+    limit?: number;
+  }): Promise<AdminUserPage>;
+  setUserRole(userId: string, role: ApplicationRole): Promise<AdminUser>;
+  removeUserRole(userId: string, role: ApplicationRole): Promise<void>;
+  setUserStatus(
+    userId: string,
+    status: "ACTIVE" | "DISABLED",
+  ): Promise<AdminUser>;
+  listAudit(filters?: AuditFilters): Promise<AuditPage>;
+}
+
 export type ContentType =
   | "STAGE"
   | "TOPIC"
@@ -224,7 +282,9 @@ const API_BASE = (configuredBase ?? "http://localhost:3000/api/v1/").replace(
   "/",
 );
 
-export class AdminApiClient implements AdminApi {
+export class AdminApiClient
+  implements AdminApi, ContentAdminApi, AccessAdminApi
+{
   private accessToken: string | null = null;
   private csrfToken: string | null = null;
   private restoreInFlight: Promise<AdminSession | null> | null = null;
@@ -278,6 +338,40 @@ export class AdminApiClient implements AdminApi {
       this.accessToken = null;
       this.csrfToken = null;
     }
+  }
+
+  async listUsers(
+    params: { q?: string; cursor?: string; limit?: number } = {},
+  ): Promise<AdminUserPage> {
+    return this.authorizedRequest(`admin/users${this.queryString(params)}`);
+  }
+
+  async setUserRole(userId: string, role: ApplicationRole): Promise<AdminUser> {
+    return this.authorizedRequest<AdminUser>(`admin/users/${userId}/roles`, {
+      method: "PUT",
+      body: JSON.stringify({ role }),
+    });
+  }
+
+  async removeUserRole(userId: string, role: ApplicationRole): Promise<void> {
+    await this.authorizedRequest(
+      `admin/users/${userId}/roles/${encodeURIComponent(role)}`,
+      { method: "DELETE" },
+    );
+  }
+
+  async setUserStatus(
+    userId: string,
+    status: "ACTIVE" | "DISABLED",
+  ): Promise<AdminUser> {
+    return this.authorizedRequest<AdminUser>(`admin/users/${userId}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+  }
+
+  async listAudit(filters: AuditFilters = {}): Promise<AuditPage> {
+    return this.authorizedRequest(`admin/audit${this.queryString(filters)}`);
   }
 
   async listItems(
@@ -504,6 +598,16 @@ export class AdminApiClient implements AdminApi {
   private saveAccessReply(reply: AccessReply): void {
     this.accessToken = reply.accessToken;
     this.csrfToken = reply.csrfToken;
+  }
+
+  private queryString(
+    values: Record<string, string | number | undefined>,
+  ): string {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(values)) {
+      if (value !== undefined && value !== "") query.set(key, String(value));
+    }
+    return query.size ? `?${query}` : "";
   }
 }
 

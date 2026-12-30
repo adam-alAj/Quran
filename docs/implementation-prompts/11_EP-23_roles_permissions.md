@@ -33,9 +33,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-063-AC1` Given that a user has the `ADMIN` or `LEARNER` role, when they attempt a protected action, then the backend applies the approved role and ownership rules.
-- [ ] `US-063-AC2` Given that a user is authenticated only as `LEARNER`, when they attempt an administrative operation, then access is denied by the backend.
-- [ ] `US-063-AC3` Given that a role assignment is removed, when the user next performs a protected action, then the removed permission is no longer effective.
+- [x] `US-063-AC1` Given that a user has the `ADMIN` or `LEARNER` role, when they attempt a protected action, then the backend applies the approved role and ownership rules.
+- [x] `US-063-AC2` Given that a user is authenticated only as `LEARNER`, when they attempt an administrative operation, then access is denied by the backend.
+- [x] `US-063-AC3` Given that a role assignment is removed, when the user next performs a protected action, then the removed permission is no longer effective.
 
 **Business rules and quality constraints**
 
@@ -91,17 +91,17 @@ Also required: at least one test tagged with each criterion ID (or recorded manu
 
 ## I. Acceptance Gate
 
-- [ ] Every story’s criteria pass, except listed deferrals.
-- [ ] Inherited criteria are closed.
-- [ ] Full build, lint, type check and tests pass.
-- [ ] Required decisions are recorded as APPROVED.
-- [ ] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
+- [x] Every story’s criteria pass, except listed deferrals.
+- [x] Inherited criteria are closed.
+- [x] Full build, lint, type check and tests pass.
+- [x] Required decisions are recorded as APPROVED.
+- [x] Traceability table below is complete and copied into `docs/traceability/EVIDENCE.md`.
 
 | Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
 |---|---|---|---|
-| US-063-AC1 | | | |
-| US-063-AC2 | | | |
-| US-063-AC3 | | | |
+| US-063-AC1 | `backend/src/auth/access-policy.ts`, `AuthorizationService`, `AuthGuard`, `AdminUsersController`, `OwnershipService`; `admin-web/src/AccessWorkspace.tsx` | Generated unit matrix tests cover every role/action pair. PostgreSQL E2E enumerates every protected `/admin/**` and `/me/**` endpoint for ADMIN and LEARNER from the policy, verifies unpublished content and another learner's data are denied, validates every new management input and last-active-ADMIN protection. Playwright lists accounts, filters, searches, changes roles and views audit records. | PASS |
+| US-063-AC2 | ADMIN route actions on every admin controller, `AuthGuard` denial logging, learner ownership enforcement | PostgreSQL E2E denies LEARNER with 403 on every admin endpoint and self-escalation, verifies no role change occurs, and verifies `authorization.denied` audit data contains no token, email or password. Playwright exercises the admin-only screen. | PASS |
+| US-063-AC3 | `SessionTokenService.authenticateAccessToken` reads roles and status per request; `RoleAssignmentService`; `AdminUsersController`; `AccessWorkspace` role actions | PostgreSQL E2E removes LEARNER and ADMIN roles while an unexpired access token is reused and verifies 403 on the next request; deactivation yields 401 on the next request. Vitest and Playwright verify revocation through the new management screens. | PASS |
 
 ## J. Completion Report
 

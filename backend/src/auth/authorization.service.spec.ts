@@ -3,25 +3,39 @@ import {
   AuthorizationService,
   OwnershipService,
 } from "./authorization.service.js";
-import { ROUTE_ACTION } from "./route-permissions.js";
+import {
+  ACTION_ALLOWED_ROLES,
+  APPLICATION_ROLES,
+  ROUTE_ACTIONS,
+  type RouteAction,
+} from "./access-policy.js";
 
 describe("AuthorizationService", () => {
   const authorization = new AuthorizationService();
 
-  it("allows exactly the role mapped to each route action", () => {
-    expect(
-      authorization.allows(["ADMIN"], ROUTE_ACTION.ADMIN_ROLE_MANAGEMENT),
-    ).toBe(true);
-    expect(
-      authorization.allows(["LEARNER"], ROUTE_ACTION.ADMIN_ROLE_MANAGEMENT),
-    ).toBe(false);
-    expect(
-      authorization.allows(["LEARNER"], ROUTE_ACTION.LEARNER_ME_ACCESS),
-    ).toBe(true);
-    expect(
-      authorization.allows(["ADMIN"], ROUTE_ACTION.LEARNER_ME_ACCESS),
-    ).toBe(false);
-    expect(authorization.allows([], ROUTE_ACTION.ADMIN_AUDIT_READ)).toBe(false);
+  it("generates every role/action allow and deny case from the D-17 matrix", () => {
+    for (const action of Object.values(ROUTE_ACTIONS) as RouteAction[]) {
+      for (const role of APPLICATION_ROLES) {
+        const expected = ACTION_ALLOWED_ROLES[action].includes(role);
+        expect(authorization.allows([role], action)).toBe(expected);
+        if (expected) {
+          expect(() =>
+            authorization.assertAllowed([role], action),
+          ).not.toThrow();
+        } else {
+          expect(() => authorization.assertAllowed([role], action)).toThrow();
+        }
+      }
+    }
+  });
+
+  it("denies a request with no roles", () => {
+    expect(authorization.allows([], ROUTE_ACTIONS.ADMIN_AUDIT_READ)).toBe(
+      false,
+    );
+    expect(authorization.allows([], ROUTE_ACTIONS.LEARNER_ME_ACCESS)).toBe(
+      false,
+    );
   });
 });
 

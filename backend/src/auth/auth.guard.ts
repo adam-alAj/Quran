@@ -7,8 +7,10 @@ import {
 } from "@nestjs/common";
 import { Reflector } from "@nestjs/core";
 import type { Request } from "express";
+import { AuditService } from "../audit/audit.service.js";
 import { SessionTokenService } from "./session-token.service.js";
 import { AuthorizationService } from "./authorization.service.js";
+import { allowedRolesFor } from "./access-policy.js";
 import {
   PUBLIC_ROUTE_KEY,
   ROUTE_ACTION_KEY,
@@ -21,6 +23,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly tokens: SessionTokenService,
     private readonly authorization: AuthorizationService,
+    private readonly audit: AuditService,
   ) {}
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
@@ -52,7 +55,24 @@ export class AuthGuard implements CanActivate {
     if (!token) throw new UnauthorizedException();
 
     const user = await this.tokens.authenticateAccessToken(token);
-    this.authorization.assertAllowed(user.roles, action);
+    if (!this.authorization.allows(user.roles, action)) {
+      // Log only the actor, route action and roles. Never record tokens,
+      // request bodies or other sensitive request data.
+      await this.audit.record({
+        actorId: user.userId,
+        action: "authorization.denied",
+        entityType: "route_action",
+        entityId: action,
+        data: {
+          routeAction: action,
+          requiredRoles: allowedRolesFor(action),
+          roles: user.roles,
+        },
+      });
+      throw new ForbiddenException(
+        "The current role cannot perform this action.",
+      );
+    }
     request.authUser = user;
     return true;
   }

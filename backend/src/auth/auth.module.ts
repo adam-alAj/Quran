@@ -11,9 +11,10 @@ import { AuthService } from "./auth.service.js";
 import { SessionController } from "./session.controller.js";
 import { WebAuthController } from "./web-auth.controller.js";
 import { MailerModule } from "../mailer/mailer.module.js";
+import { AuditModule } from "../audit/audit.module.js";
 
 @Module({
-  imports: [MailerModule],
+  imports: [MailerModule, AuditModule],
   controllers: [AuthController, SessionController, WebAuthController],
   providers: [
     AuthService,
