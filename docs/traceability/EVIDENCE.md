@@ -181,7 +181,7 @@ The Prompt 09 migration is additive and applied on the existing database. All fi
 |---|---|---|---|
 | US-051-AC1 | `ContentController`, `ContentService`, `ContentWorkspace` | PostgreSQL E2E created stage/topic/lesson, checked audit records and persisted reorder. Playwright created a full lesson and confirmed it after reload. | PASS |
 | US-051-AC2 | `ContentService.updateDraftVersion`, `audit_log`, optimistic `lockVersion` | PostgreSQL E2E verified edited payload, actor/time audit, lock increment, and stale-write HTTP 409. Playwright saved and reloaded lesson edits. | PASS |
-| US-051-AC3 | Deferred to Prompt 12 | Prompt 12 owns learner-catalog retirement/tombstone behavior. | DEFERRED -> 12 |
+| US-051-AC3 | `ContentService.temporarilyHide`, `CatalogService` published-only catalog queries | Closed in Prompt 12: PostgreSQL E2E confirmed a retired item and its children disappear from curriculum, topic lessons and lesson detail; reactivation requires a fresh review and approval. | PASS (closed in Prompt 12) |
 | US-051-AC4 | ADMIN-protected `ContentController` endpoints | E2E confirmed unauthenticated HTTP 401 and LEARNER HTTP 403 management denial. | PASS |
 | US-052-AC1 | Generic checksummed `QuranSourceImportService`, verse registry and lesson picker | Synthetic manifest exact-text/hash round-trip and imported verse reference passed against PostgreSQL. No production source or verse text was used; D-09 remains AWAITING CONTENT. | PASS |
 | US-052-AC2 | `ContentService` annotation checks and `highlight-contract.ts` | E2E accepted valid imported reference and rejected invalid grapheme split. Two shared synthetic vectors passed. | PASS |
@@ -258,3 +258,41 @@ Validation commands and outcomes:
 - `npm run db:migrate:deploy --workspace backend` - PASS; 6 migrations applied, no pending migrations. No schema change was needed.
 
 No new environment variables were needed; `.env.example` is unchanged. New routes use Swagger annotations for dynamically generated OpenAPI; no committed OpenAPI artifact exists. D-17 is approved and unchanged. D-19 qualification/evidence and rejection governance remain pending and are preserved as governance conditions; no third role, separate permission group or mandatory multi-person approval was added. Prompt 11 gate is **PASS**.
+
+## Prompt 12 — EP-20 content publication and updates
+
+D-28 is APPROVED (recorded 2026-12-30). D-28 temporary hide/disable is implemented with the existing `ContentItem.hiddenAt`; reactivation requires review and approval after the item was hidden. No schema change or migration was needed.
+
+Implemented:
+
+- `PublicationService` publishes an Approved version in one row-locked transaction: rechecks state, recomputes the content hash, runs the check registry, updates `publishedVersionId`, clears `hiddenAt` on reviewed reactivation, increments `visibilityRevision` and writes audit rows. A failure rolls back and leaves the previous published version live. Repeated publish of the live version is idempotent.
+- `PublishCheckRegistry` (`backend/src/publication/publish-checks.ts`) with seven pluggable default checks: verse integrity, human provenance, rights reference, non-withdrawn audio, valid spans, published parent and referenced rules, and unique sibling position.
+- `CatalogService`/`CatalogController` learner API: `GET /api/v1/catalog/curriculum`, `/catalog/topics/{id}/lessons`, `/catalog/lessons/{id}`, `/catalog/disclaimer`. Queries join only through `publishedVersionId`, exclude hidden items and children of hidden or unpublished parents, include `versionId`/version fields, and return strong ETags with `If-None-Match` 304 handling. Catalog requires the D-17 `LEARNER` role.
+- Admin web `PublishWorkspace` lists approved versions from `GET /api/v1/admin/publish-queue`, publishes through `POST /api/v1/admin/versions/{id}/publish`, shows pending state, maps publish failure codes and shows success only after server confirmation.
+- Added `LEARNER_CATALOG_ACCESS` to the D-17 route-action matrix and the generated route test.
+
+| Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
+|---|---|---|---|
+| US-056-AC1 | `PublicationService.publish` state check; `PublishCheckRegistry`; `CatalogService` | `backend/src/publication/publish-checks.spec.ts` (11 unit tests including every check); `publication-catalog.e2e-spec.ts` blocks Draft/Under Review publication (409 `CONTENT_NOT_APPROVED`), unpublished parent/rule, withdrawn audio, cleared rights and duplicate position (422 `PUBLISH_CHECKS_FAILED`). | PASS |
+| US-056-AC2 | `PublicationService.publish`; `PublicationController`; `PublishWorkspace` | E2E published an approved version as ADMIN, verified state `PUBLISHED`, `publishedVersionId`, audit row and idempotent retry; `PublishWorkspace.test.tsx` checks pending state and success only after confirmation; Playwright `publication.spec.ts` publishes after a failure retry. | PASS |
+| US-056-AC3 | `PublicationService` hash recomputation; immutable frozen versions; new-draft workflow | E2E rejected edits of an Approved version with 409, blocked publishing an unapproved revised draft until resubmitted and reapproved, and rejected an Approved row with a tampered hash (409 `CONTENT_HASH_MISMATCH`) while keeping the prior published version. | PASS |
+| US-057-AC1 | `PublicationService.publish`; `CatalogService` lesson detail/curriculum/topic lessons | E2E published as ADMIN and fetched the published lesson through the learner catalog with ETag and `versionId`; unauthorized and wrong-role requests rejected (401/403). | PASS |
+| US-057-AC2 | Transactional publish; `PublishWorkspace` pending state | E2E registered a check that throws mid-transaction; publish failed, the old `publishedVersionId` and catalog version stayed live with no publish audit row; retry after removing the failure succeeded. `PublishWorkspace` keeps old state and shows error on failure. | PASS |
+| US-057-AC3 | `CatalogService` joins via `publishedVersionId`; ETag changes on new version | E2E published a replacement version; catalog lesson detail and topic lessons returned the new version/title, ETag changed, old ETag revalidated to the new representation, new ETag returned 304. | PASS |
+| US-058-AC1 | Catalog API serving published updates without a client build | E2E fetched an updated approved published version from the same running backend and API contract with no client rebuild; ETag invalidation verified. | PASS |
+| US-058-AC2 | Deferred to Prompt 14 (learner app consumption of catalog updates) | Recorded deferral; no Android client was changed in this prompt. | DEFERRED -> 14 |
+| US-058-AC3 | Catalog queries use only `publishedVersionId` and `state = PUBLISHED` | E2E kept serving the prior published version while a new version was Under Review or Approved-but-not-published; leak test confirmed no draft/version identifiers or text appear in any catalog response. | PASS |
+| US-051-AC3 (inherited) | `ContentService.temporarilyHide`; `CatalogService` visibility filters | E2E retired a topic and lesson: removed from curriculum/topic lessons/lesson detail, child lesson hidden with parent, curriculum ETag changed; reactivation required approval after hiding. | PASS |
+
+Validation commands and outcomes:
+
+- `npm run format:check` - PASS.
+- `npm run build` - PASS (backend and admin-web production builds).
+- `npm run typecheck` - PASS.
+- `npm run lint` - PASS.
+- `npm test` - PASS (assessment-scope 6, backend 36, admin-web 9).
+- `npm run test:e2e --workspace backend` - PASS; 6 files, 37 PostgreSQL/MinIO E2E tests.
+- `npm run test:e2e --workspace admin-web` - PASS; 8 Chromium Playwright tests.
+- `npx --workspace backend prisma migrate status` - PASS; 6 migrations applied, no pending migrations. No schema change was needed.
+
+Known limitations: D-28 learner sync tombstone emission is delivered with the later offline sync epic; this prompt removes retired items from catalog responses and changes the catalog version/ETag. D-07 offline policy remains pending. The catalog is API-only in this prompt; Android learner consumption of the catalog is Prompt 14. No new environment variables; `.env.example` unchanged. New endpoints use Swagger annotations for dynamically generated OpenAPI; no committed OpenAPI artifact exists. D-19 and content inputs D-05/D-09/D-11 remain pending/AWAITING CONTENT; tests use synthetic non-Qur'anic fixtures only. Prompt 12 gate is **PASS** with US-058-AC2 deferred to Prompt 14.

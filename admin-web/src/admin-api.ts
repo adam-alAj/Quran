@@ -224,6 +224,48 @@ export type VersionDetail = {
   reviewRecords: ReviewRecord[];
 };
 
+export type PublishQueueEntry = {
+  id: string;
+  itemId: string;
+  number: number;
+  state: string;
+  lockVersion: number;
+  contentHash: string;
+  updatedAt: string;
+  item: {
+    id: string;
+    type: ContentType;
+    parentId: string | null;
+    position: number;
+    publishedVersionId: string | null;
+    hiddenAt: string | null;
+  };
+  author: { id: string; email: string };
+};
+
+export type PublishResult = {
+  item: {
+    id: string;
+    type: ContentType;
+    parentId: string | null;
+    position: number;
+    publishedVersionId: string | null;
+    hiddenAt: string | null;
+    visibilityRevision: number;
+  };
+  version: {
+    id: string;
+    itemId: string;
+    number: number;
+    state: string;
+    contentHash: string;
+    lockVersion: number;
+    updatedAt: string;
+  };
+  idempotent: boolean;
+  reactivated: boolean;
+};
+
 export type ImportedVerse = {
   id: string;
   surahNo: number;
@@ -274,6 +316,8 @@ export interface ContentAdminApi {
   getVersionDetail(versionId: string): Promise<VersionDetail>;
   approveVersion(versionId: string, comment?: string): Promise<unknown>;
   rejectVersion(versionId: string, comment: string): Promise<unknown>;
+  listPublishQueue(): Promise<PublishQueueEntry[]>;
+  publishVersion(versionId: string): Promise<PublishResult>;
 }
 
 const configuredBase = import.meta.env.VITE_API_BASE_URL as string | undefined;
@@ -474,6 +518,17 @@ export class AdminApiClient
       method: "POST",
       body: JSON.stringify({ comment }),
     });
+  }
+
+  async listPublishQueue(): Promise<PublishQueueEntry[]> {
+    return this.authorizedRequest("admin/publish-queue");
+  }
+
+  async publishVersion(versionId: string): Promise<PublishResult> {
+    return this.authorizedRequest<PublishResult>(
+      `admin/versions/${versionId}/publish`,
+      { method: "POST" },
+    );
   }
 
   private async restoreSession(): Promise<AdminSession | null> {

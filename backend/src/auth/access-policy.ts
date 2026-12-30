@@ -14,6 +14,7 @@ export const ROUTE_ACTIONS = {
   ADMIN_ROLE_MANAGEMENT: "admin.role-management",
   ADMIN_AUDIT_READ: "admin.audit-read",
   LEARNER_ME_ACCESS: "learner.me-access",
+  LEARNER_CATALOG_ACCESS: "learner.catalog-access",
 } as const;
 
 export type RouteAction = (typeof ROUTE_ACTIONS)[keyof typeof ROUTE_ACTIONS];
@@ -25,6 +26,7 @@ export const ACTION_ALLOWED_ROLES: Readonly<
   [ROUTE_ACTIONS.ADMIN_ROLE_MANAGEMENT]: ["ADMIN"],
   [ROUTE_ACTIONS.ADMIN_AUDIT_READ]: ["ADMIN"],
   [ROUTE_ACTIONS.LEARNER_ME_ACCESS]: ["LEARNER"],
+  [ROUTE_ACTIONS.LEARNER_CATALOG_ACCESS]: ["LEARNER"],
 };
 
 export function isApplicationRole(value: unknown): value is ApplicationRole {

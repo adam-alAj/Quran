@@ -12,10 +12,11 @@ Last updated: 2026-12-30
 | 09 | EP-18: Educational Content Creation and Editing | US-051, US-052 | PASS - all in-scope criteria passed; US-051-AC3 deferred to Prompt 12 and US-052-AC4 deferred to Prompt 10 | 2026-12-30 |
 | 10 | EP-19: Content Review and Approval Workflow | US-053, US-054, US-055 | PASS - all criteria passed; inherited US-052-AC4 closed | 2026-12-30 |
 | 11 | EP-23: ADMIN and LEARNER Access Controls | US-063 | PASS - all criteria passed; D-17 matrix test generated and role changes effective on next request | 2026-12-30 |
+| 12 | EP-20: Content Publication and Updates | US-056, US-057, US-058 | PASS - all in-scope criteria passed, US-051-AC3 closed, US-058-AC2 deferred to Prompt 14 | 2026-12-30 |
 | 03 | Phase 0: Project Understanding | Inventory verified: 65 stories, 205 story ACs; 62 FRs, 24 NFRs, 10 BRs | PASS â€” understanding report, source copies, risks, conflicts, blockers, and architecture fit recorded | 2026-12-25 |
 
 ## In progress
-No prompt currently in progress. Prompt 11 passed its acceptance gate. D-17 remains the approved two-role policy (ADMIN and LEARNER), with the D-17 matrix test as the final permission matrix. D-19 qualification/evidence and rejection-governance details remain pending as a governance condition; no separate reviewer role or mandatory multi-person approval was added. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/12_EP-20_publication_updates.md; follow its decision gate.
+No prompt currently in progress. Prompt 12 passed its acceptance gate. D-28 is approved: ADMIN can temporarily hide published content, and reactivation requires review and approval. The learner catalog API is published-only and returns ETags with version IDs. US-058-AC2 remains DEFERRED -> Prompt 14 (learner app consumption). D-17 remains the approved two-role policy. D-19 qualification/evidence and rejection-governance details remain pending as a governance condition. D-09 and D-11 content inputs remain pending and are recorded as AWAITING CONTENT. Next execution step: implementation-prompts/13_EP-03_curriculum_navigation.md; follow its decision gate.
 
 ## Prompt 10 implementation and final verification (2026-12-30)
 
@@ -34,6 +35,27 @@ No prompt currently in progress. Prompt 11 passed its acceptance gate. D-17 rema
 | `npm run db:migrate:deploy --workspace backend` | PASS - Prompt 10 migration applied. |
 | Governance and scope | D-17 approved; D-19 remains partially approved. Qualification/evidence and rejection-governance details are not invented. Publication remains Prompt 12. |
 | Prompt 10 gate | PASS - all US-053/US-054/US-055 criteria and inherited US-052-AC4 passed. |
+## Prompt 12 implementation and final verification (2026-12-30)
+
+| Check | Result |
+|---|---|
+| Publication | PASS - `POST /api/v1/admin/versions/{id}/publish` rechecks Approved state, recomputes the content hash, runs the pluggable check registry, and atomically sets `publishedVersionId` in one row-locked transaction. Failures roll back and leave the prior version live. Repeat publish is idempotent. Reactivation clears `hiddenAt` only after review and approval after hiding. Audit rows are written for publication and reactivation. |
+| Publish checks | PASS - `PublishCheckRegistry` with seven default checks: verse integrity, human provenance, rights reference, non-withdrawn audio, valid spans, published parent and referenced rules, unique sibling position. |
+| Admin publish queue and UI | PASS - `GET /api/v1/admin/publish-queue`; admin web `PublishWorkspace` shows pending state, confirms success only after the server replies, and maps failure codes including failed checks. |
+| Catalog API | PASS - `GET /api/v1/catalog/curriculum`, `/catalog/topics/{id}/lessons`, `/catalog/lessons/{id}`, `/catalog/disclaimer`; published-only joins through `publishedVersionId`; hidden items and children of hidden/unpublished parents excluded; version fields and strong ETags with `If-None-Match` 304. Learner role only per D-17. |
+| Access matrix | PASS - `LEARNER_CATALOG_ACCESS` added to `access-policy.ts` and the generated D-17 route test, which now enumerates `/api/v1/catalog` routes as well as `/admin` and `/me`. |
+| Device / database migration | PASS - no schema change and no migration required; 6 migrations applied and up to date. |
+| `npm run format:check` | PASS. |
+| `npm run build` | PASS - backend and admin-web production builds. |
+| `npm run typecheck` | PASS. |
+| `npm run lint` | PASS. |
+| `npm test` | PASS - assessment-scope 6, backend 36, admin-web 9. |
+| `npm run test:e2e --workspace backend` | PASS - 6 files, 37 PostgreSQL/MinIO E2E tests. New `publication-catalog.e2e-spec.ts` covers all in-scope criteria, tampered hash, simulated mid-transaction failure and retry, publish checks, catalog leak test, retirement and reactivation, ETags/304, authorization and validation. |
+| `npm run test:e2e --workspace admin-web` | PASS - 8 Chromium Playwright tests including the publish failure/retry flow. |
+| Deferred criteria | US-058-AC2 DEFERRED -> Prompt 14 (learner app consumes catalog updates). |
+| Known limitations | D-28 learner sync tombstone emission belongs to the later offline sync epic; this prompt removes retired items from catalog responses and changes the catalog version/ETag. D-07 remains pending. Catalog is API-only here. No new environment variables; `.env.example` unchanged. |
+| Prompt 12 gate | PASS - all in-scope criteria and inherited US-051-AC3 passed; US-058-AC2 is the listed deferral. |
+
 ## Prompt 11 implementation and final verification (2026-12-30)
 
 | Check | Result |

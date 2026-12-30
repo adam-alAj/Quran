@@ -35,9 +35,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-056-AC1` Given that content is Draft or Under Review, when a user attempts to publish it, then the system blocks publication.
-- [ ] `US-056-AC2` Given that content is Approved, when an authenticated ADMIN publishes it, then the approved version becomes Published.
-- [ ] `US-056-AC3` Given that content was changed after approval, when publication is attempted, then the changed version must be reviewed and approved again before publication.
+- [x] `US-056-AC1` Given that content is Draft or Under Review, when a user attempts to publish it, then the system blocks publication.
+- [x] `US-056-AC2` Given that content is Approved, when an authenticated ADMIN publishes it, then the approved version becomes Published.
+- [x] `US-056-AC3` Given that content was changed after approval, when publication is attempted, then the changed version must be reviewed and approved again before publication.
 
 **Business rules and quality constraints**
 
@@ -60,9 +60,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-057-AC1` Given that a content version is Approved and I am authenticated as ADMIN, when I publish it, then the approved version becomes available to learner clients.
-- [ ] `US-057-AC2` Given that publication fails because the service is unavailable, when I retry, then the system does not mark the version as published until confirmation succeeds.
-- [ ] `US-057-AC3` Given that a published version is replaced, when learners retrieve the content, then the newly approved published version is served.
+- [x] `US-057-AC1` Given that a content version is Approved and I am authenticated as ADMIN, when I publish it, then the approved version becomes available to learner clients.
+- [x] `US-057-AC2` Given that publication fails because the service is unavailable, when I retry, then the system does not mark the version as published until confirmation succeeds.
+- [x] `US-057-AC3` Given that a published version is replaced, when learners retrieve the content, then the newly approved published version is served.
 
 **Business rules and quality constraints**
 
@@ -85,9 +85,9 @@ Before starting, read files 00, 01, 02, `IMPLEMENTATION_STATUS.md` and the hando
 
 **Acceptance criteria**
 
-- [ ] `US-058-AC1` Given that an approved update is published, when a connected learner retrieves the content, then the updated version is served without requiring an app-store update.
-- [ ] `US-058-AC2` Given that the app binary has not changed, when content is updated, then the learner can access the new approved content.
-- [ ] `US-058-AC3` Given that an update is not approved, when learners retrieve content, then the prior approved published version remains available.
+- [x] `US-058-AC1` Given that an approved update is published, when a connected learner retrieves the content, then the updated version is served without requiring an app-store update.
+- [ ] `US-058-AC2` Given that the app binary has not changed, when content is updated, then the learner can access the new approved content. (DEFERRED -> 14)
+- [x] `US-058-AC3` Given that an update is not approved, when learners retrieve content, then the prior approved published version remains available.
 
 **Business rules and quality constraints**
 
@@ -106,7 +106,7 @@ Build the part possible now, record `DEFERRED`, and close later.
 
 ### Inherited criteria you must close
 
-- [ ] `US-051-AC3` (from prompt 09): Given that I retire an item, when learners next retrieve the curriculum, then it is no longer presented as available published content.
+- [x] `US-051-AC3` (from prompt 09): Given that I retire an item, when learners next retrieve the curriculum, then it is no longer presented as available published content.
 
 ## E. Implementation Tasks
 
@@ -167,15 +167,18 @@ Also required: at least one test tagged with each criterion ID (or recorded manu
 
 | Criterion | Implementation (files or symbols) | Verification (test or manual evidence) | Result |
 |---|---|---|---|
-| US-056-AC1 | | | |
-| US-056-AC2 | | | |
-| US-056-AC3 | | | |
-| US-057-AC1 | | | |
-| US-057-AC2 | | | |
-| US-057-AC3 | | | |
-| US-058-AC1 | | | |
-| US-058-AC2 | | | |
-| US-058-AC3 | | | |
+| US-056-AC1 | `PublicationService.publish`, `PublishCheckRegistry`, `CatalogService` | `publish-checks.spec.ts`; `publication-catalog.e2e-spec.ts` (Draft/Under Review 409, failed checks 422) | PASS |
+| US-056-AC2 | `PublicationService.publish`, `PublicationController`, `PublishWorkspace` | `publication-catalog.e2e-spec.ts`; `PublishWorkspace.test.tsx`; Playwright `publication.spec.ts` | PASS |
+| US-056-AC3 | `PublicationService` hash recheck; frozen approved versions; new-draft flow | `publication-catalog.e2e-spec.ts` edit rejection, re-approval, tampered hash 409 | PASS |
+| US-057-AC1 | `PublicationService.publish`, `CatalogService` | `publication-catalog.e2e-spec.ts` published lesson served to LEARNER with ETag | PASS |
+| US-057-AC2 | Transactional publish, `PublishWorkspace` pending state | `publication-catalog.e2e-spec.ts` simulated mid-transaction failure keeps old version; retry succeeds | PASS |
+| US-057-AC3 | `CatalogService` joins through `publishedVersionId`, ETag changes | `publication-catalog.e2e-spec.ts` replacement version served, old ETag revalidated | PASS |
+| US-058-AC1 | Catalog API serves new published version without client build | `publication-catalog.e2e-spec.ts` updated version served by running API | PASS |
+| US-058-AC2 | Deferred to Prompt 14 | Learner app consumption deferred | DEFERRED -> 14 |
+| US-058-AC3 | Catalog published-only queries | `publication-catalog.e2e-spec.ts` prior version served while update is unapproved; leak test | PASS |
+| US-051-AC3 (inherited) | `ContentService.temporarilyHide`, `CatalogService` visibility filters | `publication-catalog.e2e-spec.ts` hidden topic/lesson excluded from catalog; reactivation requires approval | PASS |
+
+Detailed evidence and command results are recorded in `docs/traceability/EVIDENCE.md` (Prompt 12 section). Gate: **PASS** with US-058-AC2 deferred to Prompt 14.
 
 ## J. Completion Report
 

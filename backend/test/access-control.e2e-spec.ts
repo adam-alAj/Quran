@@ -588,6 +588,9 @@ type EnumeratedRoute = { method: string; path: string };
 
 function actionForRoute(path: string): RouteAction {
   if (path.startsWith("/api/v1/me")) return ROUTE_ACTIONS.LEARNER_ME_ACCESS;
+  if (path.startsWith("/api/v1/catalog")) {
+    return ROUTE_ACTIONS.LEARNER_CATALOG_ACCESS;
+  }
   if (path.includes("/admin/users")) {
     return ROUTE_ACTIONS.ADMIN_ROLE_MANAGEMENT;
   }
@@ -631,7 +634,8 @@ function enumerateProtectedRoutes(
     const routePath = route.path;
     if (
       !routePath.startsWith("/api/v1/admin") &&
-      !routePath.startsWith("/api/v1/me")
+      !routePath.startsWith("/api/v1/me") &&
+      !routePath.startsWith("/api/v1/catalog")
     ) {
       return [];
     }
